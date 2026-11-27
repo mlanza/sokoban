@@ -50,4 +50,8 @@ export function sokoban(levels, level){
   return new Sokoban($state, $.hist($state), $.map(s.solved, $state), s.init(levels, level + 2), s.init(levels, level - 1));
 }
 
+export function init(levels, level){
+  return sokoban(levels, level);
+}
+
 export default sokoban;

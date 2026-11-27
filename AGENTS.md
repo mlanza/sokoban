@@ -29,9 +29,17 @@ This repo uses an FC/IS split.
 - It can import the `.sok` file as text and hand parsed data to the core.
 
 ### CLI
-- `sokoban/cli.js` will live here later.
-- It will be a command-line shell over the same core.
-- It should read text from `--file` or stdin, then hand that text to the core.
+- `sokoban/cli.js` is the command-line shell.
+- It is a Cliffy-based Deno program.
+- It follows command/query separation.
+- Commands change state and print the new world state as JSON.
+- Queries return JSON facts, but do not pretend to be the world state.
+- `init n` creates the world for level `n` from the Sok text source.
+- `move <direction>` takes state JSON on stdin, applies a move, and prints the new state.
+- The CLI uses the atom model: it wraps world state in an atom and may `_.deref` it before printing.
+- The CLI writes nothing to disk; the caller decides how to capture or persist state.
+- See `ATOMIC-CLI.md` for the CLI pattern, CQS split, return contract, and stderr / exit-code rules.
+- `sok-cli.js` at the repo root is just a thin wrapper for the real CLI.
 
 ### Boundary rules
 - Core code must stay pure.
