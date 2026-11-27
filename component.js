@@ -1,6 +1,5 @@
 import _ from "./libs/atomic_/core.js";
 import $ from "./libs/atomic_/shell.js";
-import dom from "./libs/atomic_/dom.js";
 import {dests, up, down, right, left} from "./sokoban.js";
 import * as s from "./sokoban.js";
 
@@ -42,9 +41,13 @@ $.doto(Sokoban,
   _.implement($.ISubscribe, {sub}),
   _.implement($.IEvented, {on, trigger}));
 
-export function sokoban(level){
-  const $state = _.chain(s.init(level), s.add({dests}), s.verify, $.atom);
-  return new Sokoban($state, $.hist($state), $.map(s.solved, $state), s.init(level + 2), s.init(level - 1));
+export function sokoban(levels, level){
+  const current = s.init(levels, level);
+  if (current == null) {
+    throw new Error(`Level not found: ${level}`);
+  }
+  const $state = _.chain(current, s.add({dests}), s.verify, $.atom);
+  return new Sokoban($state, $.hist($state), $.map(s.solved, $state), s.init(levels, level + 2), s.init(levels, level - 1));
 }
 
 export default sokoban;

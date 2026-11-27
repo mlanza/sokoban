@@ -2,7 +2,8 @@ import _ from "./libs/atomic_/core.js";
 import $ from "./libs/atomic_/shell.js";
 import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
-import {dests} from "./sokoban.js";
+import {parseSok} from "./libs/sok.js";
+import sokText from "./levels.sok" with { type: "text" };
 import * as s from "./sokoban.js";
 import * as c from "./component.js";
 
@@ -19,7 +20,9 @@ const src = dom.sel1("#source", el);
 dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
 dom.text(dom.sel1("span", lvl), level + 1);
 
-const $s = c.sokoban(level); //headless component!
+const data = s.structureSok(parseSok(sokText));
+
+const $s = c.sokoban(data.levels, level); //headless component!
 
 reg({$s, s});
 
@@ -143,7 +146,7 @@ function go(how){
   }
 }
 
-const unsub = $.does(
+const unsub = _.does(
   $.sub($keys, which(["ArrowUp"]), go("up")),
   $.sub($keys, which(["ArrowDown"]), go("down")),
   $.sub($keys, which(["ArrowLeft"]), go("left")),
