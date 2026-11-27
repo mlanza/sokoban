@@ -70,7 +70,7 @@ $.sub($s, function([curr, prior]){
     const lay = _.chain(fixtures, s.contents, _.mapa(function({what, coords}){
       const [x, y] = coords;
       return div({
-        "data-what": s.tile(what, s.locate(fixtures, [x, y - 1]), s.locate(fixtures, [x, y + 1])),
+        "data-what": s.tile(what, fixtures, coords),
         "data-x": x,
         "data-y": y
       });

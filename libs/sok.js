@@ -260,6 +260,7 @@ export function structureLevel(level) {
   const { source, ...attrs } = attributes;
   return {
     ...rest,
+    ...(source == null ? {} : { source }),
     attributes: attrs,
     data: structureLevelData(data),
   };
