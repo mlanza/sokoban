@@ -2,7 +2,7 @@
 
 import { Command } from "jsr:@cliffy/command";
 import { parseSok } from "./libs/sok.js";
-import { structureSok } from "./sokoban.js";
+import { structureSok } from "./sokoban/core.js";
 
 function pickLevels(model, indexes) {
   if (!indexes || indexes.length === 0) {
@@ -25,7 +25,7 @@ function pickLevels(model, indexes) {
 }
 
 await new Command()
-  .name('sok-cli')
+  .name('sok-read')
   .description('Load a .sok file from --file or stdin and emit JSON.')
   .option('-f, --file <file:string>', 'Read from a file path.')
   .option('-i, --index <index:number>', 'Return only the given level index (0-based; negative counts backward). Repeat to pick more than one.', { collect: true })

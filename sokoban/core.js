@@ -1,4 +1,4 @@
-import _ from "./libs/atomic_/core.js";
+import _ from "../libs/atomic_/core.js";
 
 const b = "#";
 const g = " ";
@@ -99,7 +99,7 @@ function structureToken(token, state, x, y) {
   }
 }
 
-export function splay(data, state) {
+function splay(data, state) {
   return Array.isArray(data) ? data.map(function (row, y) {
     return Array.from(String(row), function (token, x) {
       return structureToken(token, state, x, y);
@@ -107,7 +107,7 @@ export function splay(data, state) {
   }) : [];
 }
 
-export function expand(rows) {
+function expand(rows) {
   const rows1 = Array.isArray(rows) ? rows : [];
   const width = rows1.reduce(function (max, row) {
     return Math.max(max, Array.isArray(row) ? row.length : 0);
@@ -138,7 +138,7 @@ function neighbors([x, y]) {
   ];
 }
 
-export function flood(rows) {
+function flood(rows) {
   const board = Array.isArray(rows) ? rows.map(function (row) {
     return Array.isArray(row) ? row.slice() : [];
   }) : [];
@@ -195,7 +195,7 @@ export function flood(rows) {
   return board;
 }
 
-export function trim(rows) {
+function trim(rows) {
   const rows1 = Array.isArray(rows) ? rows : [];
   if (rows1.length <= 2) {
     return [];
@@ -208,7 +208,7 @@ export function trim(rows) {
 
 const structureFixtures = _.comp(trim, flood, expand);
 
-export function structureLevelData(data) {
+function structureLevelData(data) {
   const state = {
     worker: null,
     crates: [],

@@ -1,7 +1,7 @@
-import _ from "./libs/atomic_/core.js";
-import $ from "./libs/atomic_/shell.js";
-import {dests, up, down, right, left} from "./sokoban.js";
-import * as s from "./sokoban.js";
+import _ from "../libs/atomic_/core.js";
+import $ from "../libs/atomic_/shell.js";
+import {dests, up, down, right, left} from "./core.js";
+import * as s from "./core.js";
 
 function Sokoban($state, $hist, $solved, next, prev){
   this.$state = $state;

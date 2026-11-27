@@ -4,8 +4,8 @@ import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
 import {parseSok} from "./libs/sok.js";
 import sokText from "./levels.sok" with { type: "text" };
-import * as s from "./sokoban.js";
-import * as c from "./component.js";
+import * as s from "./sokoban/core.js";
+import * as c from "./sokoban/shell.js";
 
 const div = dom.tag('div');
 
