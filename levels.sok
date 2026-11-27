@@ -4,16 +4,16 @@
 :: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
 
 ``` text
- ####   
+ ####
  #  ####
  #  #  #
  # *   #
 ## ** @#
 #  %.###
-#  $  # 
-#  #  # 
-####  # 
-   #### 
+#  $  #
+#  #  #
+####  #
+   ####
 ```
 
 ## Level 2
@@ -28,4 +28,1088 @@
 # $  $ #
 #   # @#
 ########
+```
+
+## Level 3
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+   #####
+   #   #
+####   #
+#  $ $ #
+#..*%$ #
+##. @  #
+ #  #  #
+ #######
+```
+
+## Level 4
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+#####
+#   ####
+# #$ $ ##
+# #.@.  #
+#  $%$% #
+#  . .  #
+##  #####
+ ####
+```
+
+## Level 5
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+###########
+#     ##  #
+#  $ ..$.@#
+### ## # .#
+  #  # # ##
+  #  #$#  #
+  # $     #
+  #  ###  #
+  #### ####
+```
+
+## Level 6
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+    #####
+#####.  #
+#       #
+#.**## ##
+##  ##  #
+ #$ @ $ #
+ # #### #
+ #      #
+ ########
+```
+
+## Level 7
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+      ####
+      #  #
+      #  #
+      #  #
+    #### ##
+   ##  #  #
+   #      #
+   #  ## ######
+#####$ # ##   #
+#.* $  #  ..$ #
+#   ## #  #####
+##@##  ## ##
+    #      #
+    ####   #
+       #####
+```
+
+## Level 8
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+ #######
+ #     #
+ #.%%  ##
+## %% $ #
+# $  $$ #
+# ... # #
+#  #### #
+# @     #
+#########
+```
+
+## Level 9
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+#######
+#. .  #
+#. *  #
+## # ##
+# $$$ #
+#  @  #
+#######
+```
+
+## Level 10
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+         ####
+##########  #
+#   $   ... #
+#  $ $   %  #
+#### #### . #
+  # $  @  ###
+  #   #####
+  #####
+```
+
+## Level 11
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+    ####
+#####. #
+# .  $ #
+# ..#  ###
+## ###$  #
+ #  $@$  #
+ #   ##  #
+ #########
+```
+
+## Level 12
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+#####
+# @.#####
+# $.##  #
+##$  $  #
+ #..#$  #
+ #    ###
+ #  ###
+ ####
+```
+
+## Level 13
+
+``` text
+########
+#   #  #
+#      ##
+##$##.* #
+ #@$ .# #
+ #$# .  #
+ #   ####
+ #####
+```
+
+## Level 14
+
+``` text
+########
+# .#   #
+#  $$$ #
+#  # @ #
+#... ###
+#   $#
+###  #
+  ####
+```
+
+## Level 15
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+ #####
+ #   ###
+ #$% $ ##
+##  ... #
+#  ##.  #
+#  $  ###
+#  ##$ #
+#####  #
+    # @#
+    ####
+```
+
+## Level 16
+
+``` text
+  ######
+  # .. #
+  # #  #
+###$*. #
+#  @# ##
+#  $$  #
+#      #
+########
+```
+
+## Level 17
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+#########
+#     . #
+# $#### #
+##      #
+ #*.  .##
+## # ###
+#  #$  #
+#    $@#
+#  #  ##
+#######
+```
+
+## Level 18
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+ #######
+## .   #
+# $+$  #
+# #*# ##
+#  $  #
+## . ##
+ #   #
+ #####
+```
+
+## Level 19
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+      #####
+     ##   #
+     #    #
+    ##.%@##
+   ## .%  #
+  ##. .   #
+ ##  $ #  #
+##  $ #####
+#  $ ##
+# $ ##
+#  ##
+####
+```
+
+## Level 20
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+ ####
+ #  #####
+ #. $@$ #
+##.%% $ #
+# ..%%$ ##
+#        #
+######   #
+     #####
+```
+
+## Level 21
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+ ######
+##    ###
+# *%% $ #
+#@*   . #
+# *  % ##
+###    #
+  ######
+```
+
+## Level 22
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+  ####
+  #  ####
+###     #
+#    %% #
+# %.. % #
+# %%* % #
+#   *$$ #
+#### @###
+   ####
+```
+
+## Level 23
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+   ####
+####@ #
+#...  #
+# ##  #
+#  $.##
+## $ ##
+ #$$  #
+ #    #
+ ######
+```
+
+## Level 24
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+####
+#  ###
+#  @ #
+# $ *#
+##$# #
+# $. #
+#  . #
+## . #
+ #####
+```
+
+## Level 25
+
+``` text
+  ####
+  #@ ###
+  # .  #
+###$ $ #
+#   # ##
+# .$*  #
+##  .  #
+ #######
+```
+
+## Level 26
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+#### #####
+#  ###   #
+#  $     #
+#  #$##$##
+## #@    #
+ # #$# # ##
+ # # . .  #
+ #    %   #
+ #  #. .###
+ ########
+```
+
+## Level 27
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+  #######
+  #     #
+### ### #
+# $ $ # #
+#...@.# #
+# $ $ # #
+### ### #
+ #      #
+ #   ####
+ #####
+```
+
+## Level 28
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+ ####
+ #  ######
+ #       #
+## %%%%  #
+#@* %%% ##
+#  * %% #
+##  * % ##
+ ## .$%  #
+  ##     #
+   ####  #
+      ####
+```
+
+## Level 29
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+########
+#  #   #
+#      #
+#  ## ##
+## ##  #########
+ # ##  #       #
+ # ##  $ $ $ $ #
+## ### ####### #
+# .  . . .    @#
+#   ############
+#####
+```
+
+## Level 30
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+#####
+#. .#####
+#  .    #
+##$$@$  #
+## ######
+#  $ ##
+#   . #
+###   #
+  #####
+```
+
+## Level 31
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+####
+#  ###
+#    #
+# $  #
+### ###
+# $ $ #
+#..@..#
+#  $  #
+###  ##
+  ####
+```
+
+## Level 32
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+    ####
+#####@ #
+# $ $$$##
+#  .#.  #
+## ## # #
+ # . .  #
+ #   ####
+ #####
+```
+
+## Level 33
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+  ####
+  #@ #
+ ##$$#
+ #   ##
+##.#. #
+# * * ##
+#      #
+####   #
+   #####
+```
+
+## Level 34
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+######
+#    #
+#  .$#####
+##*+$    #
+## .$#   #
+ ##  #####
+  ####
+```
+
+## Level 35
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+     #####
+######   #
+#  $     #
+#  $### ##
+##.$. . .#
+ # $#    #
+ # @######
+ #  #
+ ####
+```
+
+## Level 36
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+ ### ###
+#. ### .#
+#.  #  .#
+#@$$#   #
+ #     #
+#  $# $ #
+#   #   #
+ ### ###
+```
+
+## Level 37
+
+``` text
+#########
+# .@.$. #
+# # $   #
+# ##$####
+#   $  ##
+### .   ##
+  ###    #
+    ##   #
+     #####
+```
+
+## Level 38
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+ ###########
+ #  #  # @ #
+ #  .$ #   #
+ #  #. # $##
+##$ # .#  #
+#   # $.  #
+#   #  #  #
+###########
+```
+
+## Level 39
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+  ####
+  #  #
+  # $####
+###. .  #
+# $ % $ #
+#  . .###
+####$ #
+   # @#
+   ####
+```
+
+## Level 40
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+    ####
+#####  #
+# $   $#
+#  .%. #
+## %%% ##
+ # .%.  #
+ #$ @ $ #
+ #  #####
+ ####
+```
+
+## Level 41
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+
+``` text
+   ######
+   #    #####
+#### ##     #
+#    .# ##  #
+#  #     # ##
+## ## #  # #
+ # ## . #  ###
+ #   ..#     #
+ #  #   $$$$ #
+ #######  @ ##
+       ######
+```
+
+## Level 42
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+ #####
+ # @ ###
+##$$$$ #
+#  # # #
+#  ....#
+#  #   #
+########
+```
+
+## Level 43
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+ ####
+ #  ###
+ #    #
+##    ###
+#  #***+#
+#   $ # #
+#  ##   #
+#########
+```
+
+## Level 44
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+   #######
+####     #
+#      # #
+# # # ## #
+# $$$$#  #
+### # # ##
+#   # # #
+# ### # #
+#....  @#
+#########
+```
+
+## Level 45
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+#####
+#   #  ####
+#   ####  #
+##  ....  #
+## #####  #
+#  # @ #$##
+#      # ##
+##  # ##  #
+ ####  #  #
+    # $#  #
+    # $ $ #
+    ####  #
+       ####
+```
+
+## Level 46
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+ ######
+ #    #
+ #$   #
+## # ####
+#  #  @ #
+#    $#$###
+##### #   #
+   # .*.. #
+   #   # ##
+   ###   #
+     #####
+```
+
+## Level 47
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+    ########
+    # .... #
+##### $$@$ #
+#   ## #######
+#      $     #
+#####   ##   #
+    ###  #####
+      #  #
+      #  #
+      ####
+```
+
+## Level 48
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+   ####
+#### ###
+#  #   #
+# $.*..#
+#    $ #
+#####$@#
+    #  #
+    ####
+```
+
+## Level 49
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+ #########
+ #       #
+## %%$## #
+#  %%  # #
+# $$.*.+ #
+#  #   # #
+## ##### #
+ #       #
+ #########
+```
+
+## Level 50
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+  ##########
+  #   ##   #
+ ## ....   #
+ #   # # ###
+ #   $ # #
+## ##$## ##
+#@$$      #
+#   ###   #
+##### #####
+```
+
+## Level 51
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+##### ####
+#   ###  #
+# $ #....##
+##$@$   $ #
+ #   ##   #
+ ##  ######
+  ####
+```
+
+## Level 52
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+   #####
+####   ##
+#  $ $  #
+#@ $ ## #
+### $ # #
+ ## # # #
+ # .... #
+ #     ##
+ #######
+```
+
+## Level 53
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+#####
+#   ###
+# $$$@#
+# % $ #
+# ....#
+###   #
+  #####
+```
+
+## Level 54
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+####
+#  ####
+#  $. #
+#  $. #
+#  $. #
+###$.##
+  #@ #
+  ####
+```
+
+## Level 55
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+  ####
+###  ###
+#      #
+# $***.#
+###    #
+  #@ ###
+  ####
+```
+
+## Level 56
+
+``` text
+  #######
+###     #
+#   ### #
+# %$* # #
+#  $. # #
+###$.   #
+  #@. ###
+  #####
+```
+
+## Level 57
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+  ######
+ ##    #
+## @%% #
+#  #  $###
+#  ....$ #
+#  # $   #
+######$ ##
+     #  #
+     ####
+```
+
+## Level 58
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+      ####
+      #  #
+#######  ####
+#  ##       #
+#     #.... #
+#  %%    # ##
+##$%   #   #
+#    % #####
+#  $$$ #
+###@ ###
+  ####
+```
+
+## Level 59
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+  ####
+ ##  #
+ #   ####
+##$ ..*.#
+# $  #$ #
+#    #@ #
+#########
+```
+
+## Level 60
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+  #########
+  #       #
+### ##### #
+#   #   # #
+#@$***. # #
+##      # #
+ #### ### #
+    #     #
+    #######
+```
+
+## Level 61
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+   ####
+   #  #
+   # .###
+   #$.  #
+#### .$ #
+#  $$.###
+#   @ #
+#######
+```
+
+## Level 62
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+######
+#    #
+# %%$###
+# % $  #
+# ..*. #
+##  $  #
+ #@% ###
+ #   #
+ #####
+```
+
+## Level 63
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+#################
+#               #
+# ############# #
+# #           # #
+# # ######### # #
+# # #       # # #
+# # # ##### # # #
+# # # #   # # #.#
+# $ $$$ %@# # #.#
+### # #   # # #.#
+  # # # ### # #.#
+  # #         # #
+  # ######### # #
+  #             #
+  ########### % #
+            #   #
+            #####
+```
+
+## Level 64
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+#####
+# @ #
+#$$$##
+# $  #
+#  # #
+#....#
+#    #
+######
+```
+
+## Level 65
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+ ####
+ #  ###
+ # *$ #
+ # .% #
+## *  #
+#  *@ #
+#   ###
+#####
+```
+
+## Level 66
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+ #####
+ #   #
+##   ###
+# $$$$ #
+# .... #
+## @ ###
+ #####
+```
+
+## Level 67
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+######
+#....#
+#   @#
+#$$$##
+# %  #
+# $  #
+#    #
+######
+```
+
+## Level 68
+:: Source: http://www.sokofun.de
+
+``` text
+#######
+# .  .####
+# $  $ $@#
+## %   % #
+ #*%%.%% #
+ #       #
+ #########
+```
+
+## Level 69
+:: Source: https://tse4.mm.bing.net/th?id=OIP.0wzcbuZd_Cgh2pgobqmg8QHaHv&pid=Api&f=1&ipt=cfd6d388eaebaae7532dab71fb5ce2235119d9237d5759b3af1f0154dba54acd&ipo=images
+
+``` text
+#######
+#     #
+# $ $ ##
+# .$.  #
+##... ##
+# $$  #
+# @    #
+########
+```
+
+## Level 70
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+     #####
+######   #
+#....    #
+# ###$# ##
+# @  $  #
+##  $$ ##
+ ##  ###
+  ####
+```
+
+## Level 71
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+ #######
+ #     #
+## %%% ###
+#  %   $ #
+#  ***.  #
+#  # % ###
+####  @ #
+   #    #
+   ######
+```
+
+## Level 72
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+``` text
+####
+#  ######
+# $     #
+#  #    #
+## #$#$##
+# ....$ #
+#@  #   #
+#########
+```
+
+## Level 73
+:: Source: https://tse3.mm.bing.net/th?id=OIP.qseWHhg7wRgoIC2DcwHnwAHaIy&pid=Api&f=1&ipt=290055f6cfa666b19430afa96dca0b7423c777f755bf07afc92824168301456f&ipo=images
+
+``` text
+  ######
+  #..  #
+##### @#
+#   $  #
+#  $ $ #
+### %% #
+  #   .#
+  ######
+```
+
+## Level 74
+
+``` text
+     ####
+###### @##
+# $      #
+# # ## # #
+# #  #$# #
+# #$ # # #
+# #  # $ #
+# ## # ###
+#  .... #
+#### ## #
+   #    #
+   ######
+```
+
+## Level 75
+:: Source: https://images.launchbox-app.com/1e648b5b-c413-46c2-9d99-92482f17d1c1.jpg
+
+``` text
+####    ###
+#. ###  #@#
+#.   #### ####
+#.     ## #  #
+### #       $#
+  #   # #### ##
+ ## # #       #
+ # $# # # $   #
+ #          ###
+ ############
 ```

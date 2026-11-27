@@ -1,15 +1,25 @@
 import {includes, partial} from "./libs/atomic/core.js";
 
-const b = "building";
-const g = "ground";
-const w = "water";
-const x = "dest";
+const b = "#";
+const g = " ";
+const w = "%";
+const x = ".";
 const bb = "back-building";
 const gw = "ground-water";
-const _ = "void";
+const _ = " ";
 
 export function tile(what, above, below){
-  return what === b ? (below === b ? what : bb) : what === w ? (includes([g, x], above) ? gw : what) : what;
+  return what === b
+    ? (below === b ? bb : "building")
+    : what === w
+      ? (includes([g, x], above) ? gw : "water")
+      : what === g
+        ? "ground"
+        : what === x
+          ? "dest"
+          : what === _
+            ? "void"
+            : what;
  }
 
 export const empty = partial(includes, [g, x]);

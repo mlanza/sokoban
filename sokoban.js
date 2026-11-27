@@ -1,16 +1,28 @@
 import _ from "./libs/atomic_/core.js";
 import * as l from "./levels.js";
+import { expand, flood, trim } from "./libs/sok.js";
 export {tile} from "./levels.js";
 
-export const init = _.get(l.levels, _);
+export function init(index) {
+  const level = _.get(l.levels, index);
+  if (level == null) {
+    return null;
+  }
+  return {
+    ...level,
+    fixtures: trim(flood(expand(level.fixtures))),
+  };
+}
 
 export function contents(fixtures){
-  return _.flatten(_.mapIndexed(function(y, row){
+  return _.filter(function({what}){
+    return what != null;
+  }, _.flatten(_.mapIndexed(function(y, row){
     return _.mapIndexed(function(x, what){
       const coords = [x, y];
       return {what, coords};
     }, row);
-  }, fixtures));
+  }, fixtures)));
 }
 
 const ordered = _.sort(_.asc(_.first), _.asc(_.second), _);
