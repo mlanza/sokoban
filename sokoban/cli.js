@@ -126,7 +126,7 @@ function toState(model, levelNumber) {
   return _.deref(shell.sokoban(levelNumber - 1, current, next, prev).$state);
 }
 
-async function moveState(state, directions) {
+async function move(state, directions) {
   const model = core.structureSok(parseSok(sokText));
   const {level} = state;
 
@@ -185,7 +185,7 @@ function makeCommandGroup() {
     .command("move <direction...>", "Move one or more times and print the updated world state as JSON.")
     .action(async function (_, ...directions) {
       const state = await readJsonFromStdin();
-      print(await moveState(state, directions));
+      print(await move(state, directions));
     });
 
   return group;
