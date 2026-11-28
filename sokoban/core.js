@@ -406,7 +406,7 @@ export function path(state, target) {
       reachable: false,
       distance: null,
       directions: [],
-      tiles: [],
+      path: [],
     };
   }
 
@@ -439,7 +439,7 @@ export function path(state, target) {
         reachable: true,
         distance: directions.length,
         directions: directions.reverse(),
-        tiles: [origin, ...tiles.reverse()],
+        path: [origin, ...tiles.reverse()],
       };
     }
 
@@ -461,7 +461,7 @@ export function path(state, target) {
     reachable: false,
     distance: null,
     directions: [],
-    tiles: [],
+    path: [],
   };
 }
 
@@ -517,11 +517,16 @@ export function moves(state, info = false, illegal = false) {
   ];
 }
 
-export function pushes(state) {
+export function pushes(state, target) {
   const reach = new Set(walkTiles(state).map(key));
   const options = [];
+  const crates = target == null
+    ? ordered(state.crates)
+    : state.crates.filter(function (crate) {
+      return crate[0] === target[0] && crate[1] === target[1];
+    });
 
-  for (const crate of ordered(state.crates)) {
+  for (const crate of crates) {
     for (const [direction, vector] of vectorEntries) {
       const worker = step(crate, vector, -1);
       const to = step(crate, vector);

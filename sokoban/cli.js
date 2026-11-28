@@ -4,7 +4,6 @@ import { Command } from "jsr:@cliffy/command";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import { parseSok } from "../libs/sok.js";
-import sokText from "../levels.sok" with { type: "text" };
 import * as core from "./core.js";
 import * as shell from "./shell.js";
 
@@ -24,7 +23,7 @@ async function readText(file) {
     }
   }
 
-  return sokText;
+  throw new CliError("Provide level text with --file or on stdin.");
 }
 
 class CliError extends Error {
@@ -69,13 +68,8 @@ function legend() {
 }
 
 function restore(state){
-  const {levels} = core.structureSok(parseSok(sokText));
   const {level} = state;
-  const {current, next, prev} = core.surrounding(levels, level);
-  if (current == null) {
-    throw new CliError("Level not found in restored state.");
-  }
-  return shell.sokoban(level, state, next, prev);
+  return shell.sokoban(level, state, null, null);
 }
 
 const print = _.comp(console.log, JSON.stringify);
@@ -177,7 +171,7 @@ Returns:
 - reachable: whether the target can be reached without moving crates
 - distance: number of steps when reachable
 - directions: the move names in order
-- tiles: the coordinate chain from start to finish`)
+- path: the coordinate chain from start to finish`)
     .action(function (_, x, y) {
       return qry(function (state) {
         return core.path(state, [x, y]);
@@ -185,8 +179,10 @@ Returns:
     });
 
   group
-    .command("pushes")
+    .command("pushes [x:number] [y:number]")
     .description(`Show the crate pushes that are available from the current state.
+
+Optionally pass x y to inspect one crate.
 
 Returns one entry per push:
 - direction: push direction
@@ -195,7 +191,15 @@ Returns one entry per push:
 - to: the crate destination tile
 - distance: walk steps before the push
 - walk: the worker walk sequence to reach the push point`)
-    .action(() => qry(core.pushes));
+    .action(function (_, x, y) {
+      if (x != null && y == null) {
+        throw new CliError("Provide both x and y, or neither.");
+      }
+
+      return qry(function (state) {
+        return x == null ? core.pushes(state) : core.pushes(state, [x, y]);
+      });
+    });
 
   group
     .command("deadlocks")
@@ -226,9 +230,11 @@ Returns:
 try {
   const cli = new Command()
     .name("sokoban")
-    .description("Get started by reviewing the legend, then choosing a level.\nUse commands to change 🤚 state. Use queries to inspect 👀 it.")
-    .command("init <n:number>", "Choose a level and print its world state as JSON.")
-    .option("-f, --file <file:string>", "Read level text from a file path.")
+    .description("Get started by reviewing the legend, then choosing a level.\nUse commands to change 🤚 state. Use queries to inspect 👀 it.");
+
+  const init = cli
+    .command("init <n:number>", "Choose a level from source text and print its world state as JSON.")
+    .option("-f, --file <file:string>", "Read level text from a file path; otherwise read stdin.")
     .action(async function (options, level) {
       const text = await readText(options.file);
       const model = core.structureSok(parseSok(text));
@@ -237,13 +243,16 @@ try {
         throw new CliError(`Level not found: ${level}`);
       }
       _.chain(shell.sokoban(level - 1, current, next, prev), _.deref, print);
-    })
+    });
+
+  init.example("stdin", "cat ./levels.sok | sokoban init 1");
+  init.example("file", "sokoban init 1 --file ./levels.sok");
+
+  cli
     .command("legend", "Show the meaning of the map tokens. Overlay tokens appear in source files, but when loaded into memory the worker, crates and dests are tracked as coordinates instead of overlays.")
     .action(() => print(legend()))
     .command("command", commands()).alias("c")
     .command("query", queries()).alias("q");
-
-  cli.example("pipeline", "sokoban init 1 | sokoban c move up");
 
   await cli.parse(Deno.args);
 } catch (err) {
