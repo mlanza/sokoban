@@ -1,10 +1,8 @@
-# AGENTS.md
-
-## Architecture: Functional Core, Imperative Shell
+# Architecture: Functional Core, Imperative Shell
 
 This repo uses an FC/IS split.
 
-### Functional core
+## Functional core
 - `sokoban/core.js` is the core.
 - It contains only pure functions.
 - No DOM.
@@ -15,7 +13,7 @@ This repo uses an FC/IS split.
 - Its job is to turn input data into game data and to make game rules explicit.
 - Examples: parsing-shaped transforms, map structure, tile logic, movement rules, validation.
 
-### Imperative shell
+## Imperative shell
 - `sokoban/shell.js` is the shell.
 - It is a headless engine/component.
 - It owns state changes and event wiring.
@@ -23,12 +21,12 @@ This repo uses an FC/IS split.
 - It may keep mutable state and expose events.
 - It depends on the core, not the other way around.
 
-### Outer app
+## Outer app
 - `main.js` is the UI shell.
 - It may load text, wire the browser, render the board, and handle page events.
 - It can import the `.sok` file as text and hand parsed data to the core.
 
-### CLI
+## CLI
 - `sokoban/cli.js` is the command-line shell.
 - It is a Cliffy-based Deno program.
 - It follows command/query separation.
@@ -39,9 +37,8 @@ This repo uses an FC/IS split.
 - The CLI uses the atom model: it wraps world state in an atom and may `_.deref` it before printing.
 - The CLI writes nothing to disk; the caller decides how to capture or persist state.
 - See `ATOMIC-CLI.md` for the CLI pattern, CQS split, return contract, and stderr / exit-code rules.
-- `sok-cli.js` at the repo root is just a thin wrapper for the real CLI.
 
-### Boundary rules
+## Boundary rules
 - Core code must stay pure.
 - Shell code may coordinate state and events.
 - Browser UI stays outside the headless shell.
