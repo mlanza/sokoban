@@ -146,18 +146,14 @@ function exitWithError(err) {
   Deno.exit(code);
 }
 
-async function cmd(f){
-  $.doto(
-    restore(await readJsonFromStdin()),
-    f,
-    _.comp(print, _.deref));
-}
+function commands() {
+  async function cmd(f){
+    $.doto(
+      restore(await readJsonFromStdin()),
+      f,
+      _.comp(print, _.deref));
+  }
 
-async function qry(f){
-  _.chain(await readJsonFromStdin(), f, print);
-}
-
-function makeCommandGroup() {
   const group = new Command().description("State-changing operations. Seed the world with init. Then keep piping state through commands; each one transforms and returns it.");
 
   group.example("pipeline", "sokoban c init 1 | sokoban c move up");
@@ -192,7 +188,11 @@ function makeCommandGroup() {
   return group;
 }
 
-function makeQueryGroup() {
+function queries() {
+  async function qry(f){
+    _.chain(await readJsonFromStdin(), f, print);
+  }
+
   const group = new Command().description("State-inspecting operations. Queries do not write state; they surface facts to help choose what comes next.");
 
   group
@@ -227,9 +227,9 @@ try {
   const cli = new Command()
     .name("sokoban")
     .description("Separates commands and queries.\nUse commands to change 🤚 state. Use queries to inspect 👀 it.")
-    .command("command", makeCommandGroup())
+    .command("command", commands())
     .alias("c")
-    .command("query", makeQueryGroup())
+    .command("query", queries())
     .alias("q");
 
   await cli.parse(Deno.args);
