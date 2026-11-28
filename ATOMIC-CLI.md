@@ -88,3 +88,5 @@ This repo uses a CLI style built around Atomic state containers.
 - It is a shell over the same core game rules used by the browser app.
 - Move-command failures and validation errors should be written to stderr, not stdout.
 - Keep stdout for successful JSON only.
+- Keep queries human intelligible, not just machine-friendly.
+- Prefer the fewest query shapes that still let both people and agents understand the board and choose the next move.

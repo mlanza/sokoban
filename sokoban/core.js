@@ -266,6 +266,315 @@ export function solved({ crates, dests }) {
   return _.eq(ordered(crates), dests);
 }
 
+const vectors = {
+  up: [0, -1],
+  down: [0, 1],
+  left: [-1, 0],
+  right: [1, 0],
+};
+
+const vectorEntries = Object.entries(vectors);
+const vectorOrder = Object.keys(vectors);
+
+function key([x, y]) {
+  return `${x},${y}`;
+}
+
+function stateKey(state) {
+  return `${key(state.worker)}|${ordered(state.crates).map(key).join(";")}`;
+}
+
+function step([x, y], [dx, dy], mult = 1) {
+  return [x + (dx * mult), y + (dy * mult)];
+}
+
+function whatAt(state, coords) {
+  return _.detect(_.eq(_, coords), state.crates) ? "crate" : locate(state.fixtures, coords);
+}
+
+function walkable(what) {
+  return empty(what);
+}
+
+function solid(what) {
+  return what == null || blocked(what);
+}
+
+function applyMove(state, direction) {
+  const vector = _.get(vectors, direction, null);
+  if (vector == null) {
+    return state;
+  }
+
+  const target = step(state.worker, vector);
+  const beyond = step(state.worker, vector, 2);
+  const targetWhat = whatAt(state, target);
+  const beyondWhat = whatAt(state, beyond);
+
+  if (blocked(targetWhat)) {
+    return state;
+  }
+
+  if (targetWhat === "crate") {
+    if (!empty(beyondWhat)) {
+      return state;
+    }
+
+    const idx = _.detectIndex(function (coords) {
+      return _.eq(coords, target);
+    }, state.crates);
+
+    if (idx == null) {
+      return state;
+    }
+
+    return _.chain(state,
+      _.assoc(_, "worker", target),
+      _.update(_, "crates", function (crates) {
+        return _.assoc(crates, idx, beyond);
+      }));
+  }
+
+  return empty(targetWhat) ? _.assoc(state, "worker", target) : state;
+}
+
+function applyMoves(state, directions) {
+  return directions.reduce(function (next, direction) {
+    return applyMove(next, direction);
+  }, state);
+}
+
+function walkTiles(state) {
+  const origin = state.worker;
+  const queue = [origin];
+  const seen = new Set([key(origin)]);
+  const tiles = [];
+
+  for (let i = 0; i < queue.length; i++) {
+    const pos = queue[i];
+    tiles.push(pos);
+
+    for (const [, vector] of vectorEntries) {
+      const next = step(pos, vector);
+      const nextKey = key(next);
+      if (seen.has(nextKey) || !walkable(whatAt(state, next))) {
+        continue;
+      }
+      seen.add(nextKey);
+      queue.push(next);
+    }
+  }
+
+  return tiles.sort(function ([ax, ay], [bx, by]) {
+    return ay - by || ax - bx;
+  });
+}
+
+export function reachable(state) {
+  const tiles = walkTiles(state);
+  return {
+    origin: state.worker,
+    count: tiles.length,
+    tiles,
+  };
+}
+
+export function path(state, target) {
+  const origin = state.worker;
+  const originKey = key(origin);
+  const targetKey = key(target);
+
+  if (targetKey !== originKey && !walkable(whatAt(state, target))) {
+    return {
+      from: origin,
+      to: target,
+      reachable: false,
+      distance: null,
+      directions: [],
+      tiles: [],
+    };
+  }
+
+  const queue = [origin];
+  const seen = new Set([originKey]);
+  const parent = new Map();
+
+  for (let i = 0; i < queue.length; i++) {
+    const pos = queue[i];
+    const posKey = key(pos);
+
+    if (posKey === targetKey) {
+      const tiles = [];
+      const directions = [];
+      let current = posKey;
+
+      while (current !== originKey) {
+        const step1 = parent.get(current);
+        if (step1 == null) {
+          break;
+        }
+        tiles.push(step1.to);
+        directions.push(step1.direction);
+        current = step1.from;
+      }
+
+      return {
+        from: origin,
+        to: target,
+        reachable: true,
+        distance: directions.length,
+        directions: directions.reverse(),
+        tiles: [origin, ...tiles.reverse()],
+      };
+    }
+
+    for (const [direction, vector] of vectorEntries) {
+      const next = step(pos, vector);
+      const nextKey = key(next);
+      if (seen.has(nextKey) || !walkable(whatAt(state, next))) {
+        continue;
+      }
+      seen.add(nextKey);
+      parent.set(nextKey, {from: posKey, to: next, direction});
+      queue.push(next);
+    }
+  }
+
+  return {
+    from: origin,
+    to: target,
+    reachable: false,
+    distance: null,
+    directions: [],
+    tiles: [],
+  };
+}
+
+export function pushes(state) {
+  const reach = new Set(walkTiles(state).map(key));
+  const options = [];
+
+  for (const crate of ordered(state.crates)) {
+    for (const [direction, vector] of vectorEntries) {
+      const worker = step(crate, vector, -1);
+      const to = step(crate, vector);
+      const workerPath = path(state, worker);
+
+      if (!reach.has(key(worker)) || !workerPath.reachable || !walkable(whatAt(state, to))) {
+        continue;
+      }
+
+      options.push({
+        direction,
+        crate,
+        worker,
+        to,
+        distance: workerPath.distance,
+        walk: workerPath.directions,
+      });
+    }
+  }
+
+  return options.sort(function (a, b) {
+    return vectorOrder.indexOf(a.direction) - vectorOrder.indexOf(b.direction)
+      || a.crate[1] - b.crate[1]
+      || a.crate[0] - b.crate[0];
+  });
+}
+
+export function deadlocks(state) {
+  const crates = [];
+
+  for (const crate of state.crates) {
+    if (_.detect(_.eq(_, crate), state.dests)) {
+      continue;
+    }
+
+    const up = solid(whatAt(state, step(crate, vectors.up)));
+    const down = solid(whatAt(state, step(crate, vectors.down)));
+    const left = solid(whatAt(state, step(crate, vectors.left)));
+    const right = solid(whatAt(state, step(crate, vectors.right)));
+    const corner = (up || down) && (left || right) && ((up && left) || (up && right) || (down && left) || (down && right));
+
+    if (corner) {
+      crates.push({crate, reason: "corner"});
+    }
+  }
+
+  return {
+    deadlocked: crates.length > 0,
+    count: crates.length,
+    crates,
+  };
+}
+
+export function solve(state) {
+  const start = {
+    state,
+    moves: [],
+    cost: 0,
+  };
+  const queue = [start];
+  const best = new Map([[stateKey(state), 0]]);
+  let explored = 0;
+
+  while (queue.length > 0) {
+    queue.sort(function (a, b) {
+      return a.cost - b.cost || stateKey(a.state).localeCompare(stateKey(b.state));
+    });
+
+    const current = queue.shift();
+    const currentKey = stateKey(current.state);
+    const known = best.get(currentKey);
+
+    if (known !== current.cost) {
+      continue;
+    }
+
+    explored += 1;
+
+    if (solved(current.state)) {
+      return {
+        solved: true,
+        steps: current.moves.length,
+        moves: current.moves,
+        explored,
+      };
+    }
+
+    if (deadlocks(current.state).deadlocked) {
+      continue;
+    }
+
+    for (const push of pushes(current.state)) {
+      const nextMoves = current.moves.concat(push.walk, push.direction);
+      const nextState = applyMoves(current.state, nextMoves.slice(current.moves.length));
+      const nextKey = stateKey(nextState);
+      const nextCost = current.cost + push.distance + 1;
+      const prevCost = best.get(nextKey);
+
+      if (prevCost != null && prevCost <= nextCost) {
+        continue;
+      }
+
+      best.set(nextKey, nextCost);
+      queue.push({
+        state: nextState,
+        moves: nextMoves,
+        cost: nextCost,
+      });
+    }
+  }
+
+  return {
+    solved: false,
+    steps: 0,
+    moves: [],
+    explored,
+    reason: "No solution found.",
+  };
+}
+
 export function verify(state) {
   if (!solvable(state)) {
     throw new Error("This map has a destinations to crates mismatch.");

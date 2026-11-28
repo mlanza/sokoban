@@ -66,14 +66,125 @@ function tileAt(state, coords) {
   return hasCrate(state, coords) ? "crate" : core.locate(state.fixtures, coords);
 }
 
-function moves(state) {
-  const vectors = {
-    up: [0, -1],
-    down: [0, 1],
-    left: [-1, 0],
-    right: [1, 0],
-  };
+const vectors = {
+  up: [0, -1],
+  down: [0, 1],
+  left: [-1, 0],
+  right: [1, 0],
+};
 
+const directions = Object.entries(vectors);
+
+function key([x, y]) {
+  return `${x},${y}`;
+}
+
+function walkable(state, coords) {
+  return core.empty(tileAt(state, coords));
+}
+
+function reachable(state) {
+  const origin = state.worker;
+  const queue = [origin];
+  const seen = new Set([key(origin)]);
+  const tiles = [];
+
+  for (let i = 0; i < queue.length; i++) {
+    const pos = queue[i];
+    tiles.push(pos);
+
+    for (const [, vector] of directions) {
+      const next = step(pos, vector);
+      const nextKey = key(next);
+      if (seen.has(nextKey) || !walkable(state, next)) {
+        continue;
+      }
+      seen.add(nextKey);
+      queue.push(next);
+    }
+  }
+
+  return {
+    origin,
+    count: tiles.length,
+    tiles: tiles.sort(function ([ax, ay], [bx, by]) {
+      return ay - by || ax - bx;
+    }),
+  };
+}
+
+function path(state, target) {
+  const origin = state.worker;
+  const targetKey = key(target);
+  const originKey = key(origin);
+
+  if (!walkable(state, target) && targetKey !== originKey) {
+    return {
+      from: origin,
+      to: target,
+      reachable: false,
+      distance: null,
+      directions: [],
+      tiles: [],
+    };
+  }
+
+  const queue = [origin];
+  const seen = new Set([originKey]);
+  const parent = new Map();
+
+  for (let i = 0; i < queue.length; i++) {
+    const pos = queue[i];
+    const posKey = key(pos);
+
+    if (posKey === targetKey) {
+      const tiles = [];
+      const directions1 = [];
+      let current = posKey;
+
+      while (current !== originKey) {
+        const step1 = parent.get(current);
+        if (step1 == null) {
+          break;
+        }
+        tiles.push(step1.to);
+        directions1.push(step1.direction);
+        current = step1.from;
+      }
+
+      return {
+        from: origin,
+        to: target,
+        reachable: true,
+        distance: directions1.length,
+        directions: directions1.reverse(),
+        tiles: [origin, ...tiles.reverse()],
+      };
+    }
+
+    for (const [direction, vector] of directions) {
+      const next = step(pos, vector);
+      const nextKey = key(next);
+      if (seen.has(nextKey) || !walkable(state, next)) {
+        continue;
+      }
+      seen.add(nextKey);
+      parent.set(nextKey, {from: posKey, to: next, direction});
+      queue.push(next);
+    }
+  }
+
+  return {
+    from: origin,
+    to: target,
+    reachable: false,
+    distance: null,
+    directions: [],
+    tiles: [],
+  };
+}
+
+function moves(state) {
   return Object.fromEntries(Object.entries(vectors).map(function ([direction, vector]) {
     const target = step(state.worker, vector);
     const beyond = step(state.worker, vector, 2);
@@ -117,6 +228,22 @@ function status(state) {
   };
 }
 
+function legend() {
+  return {
+    tokens: [
+      {token: "#", meaning: "wall", overlay: false},
+      {token: "%", meaning: "water", overlay: false},
+      {token: " ", meaning: "ground", overlay: false},
+      {token: ".", meaning: "destination", overlay: false},
+      {token: null, meaning: "void", overlay: false},
+      {token: "@", meaning: "worker on ground", overlay: true},
+      {token: "+", meaning: "worker on destination", overlay: true},
+      {token: "$", meaning: "crate on ground", overlay: true},
+      {token: "*", meaning: "crate on destination", overlay: true},
+    ],
+  };
+}
+
 function restore(state){
   const {levels} = core.structureSok(parseSok(sokText));
   const {level} = state;
@@ -152,7 +279,7 @@ function commands() {
       _.comp(print, _.deref));
   }
 
-  const group = new Command().description("State-changing operations. Keep piping state through commands; each one transforms and returns it.");
+  const group = new Command().description("State-changing operations. Pipe state into commands to get new state.");
 
   group
     .command("move <direction...>", "Move one or more times and print the updated world state as JSON.")
@@ -171,12 +298,13 @@ function commands() {
   return group;
 }
 
+// Query Support
 function queries() {
   async function qry(f){
     _.chain(restore(await readJsonFromStdin()), _.deref, f, print);
   }
 
-  const group = new Command().description("State-inspecting operations. Queries do not write state; they surface facts to help choose what comes next.");
+  const group = new Command().description("State-inspecting operations. Pipe state into queries to get answers that inform decisions.");
 
   group
     .command("status")
@@ -203,14 +331,76 @@ Returns one entry per direction:
 - reason: quick note about why it is legal or blocked`)
     .action(() => qry(moves));
 
+  group
+    .command("reachable")
+    .description(`Show every tile the worker can reach without moving crates.
+
+Returns:
+- origin: the worker coordinates
+- count: how many tiles are reachable, including the origin
+- tiles: the reachable coordinates, sorted top-to-bottom then left-to-right`)
+    .action(() => qry(core.reachable));
+
+  group
+    .command("path <x:number> <y:number>")
+    .description(`Show the shortest walk from the worker to a target tile.
+
+Returns:
+- from: the worker coordinates
+- to: the target coordinates
+- reachable: whether the target can be reached without moving crates
+- distance: number of steps when reachable
+- directions: the move names in order
+- tiles: the coordinate chain from start to finish`)
+    .action(function (_, x, y) {
+      return qry(function (state) {
+        return core.path(state, [x, y]);
+      });
+    });
+
+  group
+    .command("pushes")
+    .description(`Show the crate pushes that are available from the current state.
+
+Returns one entry per push:
+- direction: push direction
+- crate: the crate being pushed
+- worker: where the worker must stand first
+- to: the crate destination tile
+- distance: walk steps before the push
+- walk: the worker walk sequence to reach the push point`)
+    .action(() => qry(core.pushes));
+
+  group
+    .command("deadlocks")
+    .description(`Show crates that are stuck in a simple deadlock.
+
+Returns:
+- deadlocked: whether any crate is stuck
+- count: how many crates are stuck
+- crates: the stuck crate coordinates and reasons`)
+    .action(() => qry(core.deadlocks));
+
+  group
+    .command("solve")
+    .description(`Search for a move sequence that solves the level.
+
+Returns:
+- solved: whether a solution was found
+- steps: total move count in the returned sequence
+- moves: the move sequence
+- explored: how many states were checked
+- reason: present only when no solution was found`)
+    .action(() => qry(core.solve));
+
   return group;
 }
 
 try {
   const cli = new Command()
     .name("sokoban")
-    .description("Separates commands and queries.\nUse commands to change 🤚 state. Use queries to inspect 👀 it.")
-    .command("init <n:number>", "Initialize level n and print the world state as JSON.")
+    .description("Get started by reviewing the legend, then choosing a level.\nUse commands to change 🤚 state. Use queries to inspect 👀 it.")
+    .command("init <n:number>", "Choose a level and print its world state as JSON.")
     .option("-f, --file <file:string>", "Read level text from a file path.")
     .action(async function (options, level) {
       const text = await readText(options.file);
@@ -221,6 +411,8 @@ try {
       }
       _.chain(shell.sokoban(level - 1, current, next, prev), _.deref, print);
     })
+    .command("legend", "Show the meaning of the map tokens. Overlay tokens appear in source files, but when loaded into memory the worker, crates and dests are tracked as coordinates instead of overlays.")
+    .action(() => print(legend()))
     .command("command", commands()).alias("c")
     .command("query", queries()).alias("q");
 
