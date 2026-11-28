@@ -118,14 +118,12 @@ function status(state) {
 }
 
 function restore(state){
-  const model = core.structureSok(parseSok(sokText));
+  const {levels} = core.structureSok(parseSok(sokText));
   const {level} = state;
-
-  const {current, next, prev} = core.surrounding(model.levels, level);
+  const {current, next, prev} = core.surrounding(levels, level);
   if (current == null) {
     throw new CliError("Level not found in restored state.");
   }
-
   return shell.sokoban(level, state, next, prev);
 }
 
@@ -190,7 +188,7 @@ function commands() {
 
 function queries() {
   async function qry(f){
-    _.chain(await readJsonFromStdin(), f, print);
+    _.chain(restore(await readJsonFromStdin()), _.deref, f, print);
   }
 
   const group = new Command().description("State-inspecting operations. Queries do not write state; they surface facts to help choose what comes next.");
