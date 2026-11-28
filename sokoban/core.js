@@ -246,16 +246,15 @@ export function structureSok(model) {
   };
 }
 
-export function init(levels, index) {
+function pick(levels, index) {
   return _.get(levels, index, null);
 }
 
 export function surrounding(levels, index) {
-  const current = init(levels, index);
   return {
-    current: _.maybe(current, add({dests}), verify),
-    next: init(levels, index + 2),
-    prev: init(levels, index - 1),
+    current: _.maybe(pick(levels, index), add({dests}), verify),
+    next: pick(levels, index + 2),
+    prev: pick(levels, index - 1),
   };
 }
 

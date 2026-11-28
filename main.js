@@ -22,10 +22,6 @@ dom.text(dom.sel1("span", lvl), level + 1);
 
 const data = s.structureSok(parseSok(sokText));
 const {current, next, prev} = s.surrounding(data.levels, level);
-if (current == null) {
-  throw new Error(`Level not found: ${level + 1}`);
-}
-
 const $s = c.sokoban(level, current, next, prev); //headless component!
 
 reg({$s, s});

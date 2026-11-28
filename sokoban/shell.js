@@ -86,10 +86,9 @@ $.doto(Sokoban,
   _.implement($.IDispatch, {dispatch}));
 
 export function sokoban(level, current, next, prev){
-  if (level == null || current == null) {
-    throw new Error("Sokoban needs a level and current state.");
+  if (current == null) {
+    throw new Error(`Cannot find level ${level + 1}.`);
   }
-
   return new Sokoban(level, current, next, prev);
 }
 
