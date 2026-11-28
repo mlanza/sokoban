@@ -266,6 +266,18 @@ export function solved({ crates, dests }) {
   return _.eq(ordered(crates), dests);
 }
 
+export function status(state) {
+  const dests1 = state.dests ?? dests(state);
+  return {
+    solved: solved(state),
+    worker: state.worker,
+    crates: state.crates.length,
+    dests: dests1.length,
+    match: state.crates.length === dests1.length,
+  };
+}
+
+// Query Support
 const vectors = {
   up: [0, -1],
   down: [0, 1],
@@ -450,6 +462,39 @@ export function path(state, target) {
   };
 }
 
+export function moves(state) {
+  return Object.fromEntries(vectorEntries.map(function ([direction, vector]) {
+    const target = step(state.worker, vector);
+    const beyond = step(state.worker, vector, 2);
+    const targetWhat = whatAt(state, target);
+    const beyondWhat = whatAt(state, beyond);
+    const blockedTarget = blocked(targetWhat);
+    const clearTarget = empty(targetWhat);
+    const clearBeyond = empty(beyondWhat);
+    const legal = (clearTarget || clearBeyond) && !blockedTarget;
+    const push = legal && targetWhat === "crate";
+    const reason = blockedTarget
+      ? `blocked:${targetWhat ?? "void"}`
+      : push
+        ? "push"
+        : clearTarget
+          ? "walk"
+          : clearBeyond
+            ? "walk-through-gap"
+            : `blocked:${targetWhat ?? "void"}`;
+
+    return [direction, {
+      legal,
+      push,
+      target,
+      beyond,
+      targetWhat: targetWhat ?? "void",
+      beyondWhat: beyondWhat ?? "void",
+      reason,
+    }];
+  }));
+}
+
 export function pushes(state) {
   const reach = new Set(walkTiles(state).map(key));
   const options = [];
@@ -509,6 +554,18 @@ export function deadlocks(state) {
 }
 
 export function solve(state) {
+  const rootDeadlocks = deadlocks(state);
+  if (rootDeadlocks.deadlocked) {
+    return {
+      solved: false,
+      steps: 0,
+      moves: [],
+      explored: 1,
+      deadlocked: true,
+      reason: "Deadlocked state.",
+    };
+  }
+
   const start = {
     state,
     moves: [],
@@ -539,6 +596,8 @@ export function solve(state) {
         steps: current.moves.length,
         moves: current.moves,
         explored,
+        deadlocked: false,
+        reason: null,
       };
     }
 
@@ -547,10 +606,11 @@ export function solve(state) {
     }
 
     for (const push of pushes(current.state)) {
-      const nextMoves = current.moves.concat(push.walk, push.direction);
-      const nextState = applyMoves(current.state, nextMoves.slice(current.moves.length));
+      const delta = push.walk.concat(push.direction);
+      const nextMoves = current.moves.concat(delta);
+      const nextState = applyMoves(current.state, delta);
       const nextKey = stateKey(nextState);
-      const nextCost = current.cost + push.distance + 1;
+      const nextCost = current.cost + delta.length;
       const prevCost = best.get(nextKey);
 
       if (prevCost != null && prevCost <= nextCost) {
@@ -571,7 +631,8 @@ export function solve(state) {
     steps: 0,
     moves: [],
     explored,
-    reason: "No solution found.",
+    deadlocked: false,
+    reason: "No solution found from this state.",
   };
 }
 
