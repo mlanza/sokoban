@@ -254,7 +254,7 @@ export function surrounding(levels, index) {
   const current = init(levels, index);
 
   return {
-    current,
+    current: current == null ? null : _.chain(current, add({dests}), verify),
     next: current == null ? null : init(levels, index + 2),
     prev: current == null ? null : init(levels, index - 1),
   };

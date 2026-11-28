@@ -66,7 +66,7 @@ function tileAt(state, coords) {
   return hasCrate(state, coords) ? "crate" : core.locate(state.fixtures, coords);
 }
 
-function directionFacts(state) {
+function moves(state) {
   const vectors = {
     up: [0, -1],
     down: [0, 1],
@@ -106,7 +106,7 @@ function directionFacts(state) {
   }));
 }
 
-function statusFacts(state) {
+function status(state) {
   const dests = state.dests ?? core.dests(state);
   return {
     solved: core.solved(state),
@@ -115,15 +115,6 @@ function statusFacts(state) {
     dests: dests.length,
     match: state.crates.length === dests.length,
   };
-}
-
-function toState(model, levelNumber) {
-  const {current, next, prev} = core.surrounding(model.levels, levelNumber - 1);
-  if (current == null) {
-    throw new CliError(`Level not found: ${levelNumber}`);
-  }
-
-  return _.deref(shell.sokoban(levelNumber - 1, current, next, prev).$state);
 }
 
 function restore(state){
@@ -138,9 +129,7 @@ function restore(state){
   return shell.sokoban(level, state, next, prev);
 }
 
-function print(value) {
-  console.log(JSON.stringify(value, null, 2));
-}
+const print = _.comp(console.log, JSON.stringify);
 
 function isValidationError(err) {
   return err != null && (err.name === "ValidationError" || err.name === "UnknownTypeError");
@@ -157,6 +146,17 @@ function exitWithError(err) {
   Deno.exit(code);
 }
 
+async function cmd(f){
+  $.doto(
+    restore(await readJsonFromStdin()),
+    f,
+    _.comp(print, _.deref));
+}
+
+async function qry(f){
+  _.chain(await readJsonFromStdin(), f, print);
+}
+
 function makeCommandGroup() {
   const group = new Command().description("State-changing operations. Seed the world with init. Then keep piping state through commands; each one transforms and returns it.");
 
@@ -165,24 +165,28 @@ function makeCommandGroup() {
   group
     .command("init <n:number>", "Initialize level n and print the world state as JSON.")
     .option("-f, --file <file:string>", "Read level text from a file path.")
-    .action(async function (options, n) {
+    .action(async function (options, level) {
       const text = await readText(options.file);
       const model = core.structureSok(parseSok(text));
-      print(toState(model, n));
+      const {current, next, prev} = core.surrounding(model.levels, level - 1);
+      if (current == null) {
+        throw new CliError(`Level not found: ${level}`);
+      }
+      _.chain(shell.sokoban(level - 1, current, next, prev), _.deref, print);
     });
 
   group
     .command("move <direction...>", "Move one or more times and print the updated world state as JSON.")
-    .action(async function (v, ...directions) {
-      const $s = restore(await readJsonFromStdin());
-      directions.forEach(function (direction, idx) {
-        try {
-          $.dispatch($s, {type: "move", details: {direction}});
-        } catch (err) {
-          throw new CliError(`Move ${idx + 1} (${direction}): ${err.message}`, err.code ?? 64);
+    .action(function (_, ...directions) {
+      cmd(function($s){
+        for(const [idx, direction] of directions.entries()) {
+          try {
+            $.dispatch($s, {type: "move", details: {direction}});
+          } catch (err) {
+            throw new CliError(`Move ${idx + 1} (${direction}): ${err.message}`, err.code ?? 64);
+          }
         }
       });
-      print(_.deref($s));
     });
 
   return group;
@@ -201,10 +205,7 @@ Returns:
 - crates: crate count
 - dests: destination count
 - match: whether crate count matches destination count`)
-    .action(async function () {
-      const state = await readJsonFromStdin();
-      print(statusFacts(state));
-    });
+    .action(() => qry(status));
 
   group
     .command("moves")
@@ -217,10 +218,7 @@ Returns one entry per direction:
 - beyond: two steps away
 - targetWhat / beyondWhat: tile types at those spots
 - reason: quick note about why it is legal or blocked`)
-    .action(async function () {
-      const state = await readJsonFromStdin();
-      print(directionFacts(state));
-    });
+    .action(() => qry(moves));
 
   return group;
 }
