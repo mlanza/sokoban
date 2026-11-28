@@ -242,12 +242,22 @@ export const structureLevel = _.comp(withStructuredData, stripLevel);
 export function structureSok(model) {
   return {
     ...model,
-    levels: _.mapa(structureLevel, model.levels),
+    levels: _.toArray(model.levels).map(structureLevel),
   };
 }
 
 export function init(levels, index) {
   return _.get(levels, index, null);
+}
+
+export function surrounding(levels, index) {
+  const current = init(levels, index);
+
+  return {
+    current,
+    next: current == null ? null : init(levels, index + 2),
+    prev: current == null ? null : init(levels, index - 1),
+  };
 }
 
 function solvable({ crates, dests }) {

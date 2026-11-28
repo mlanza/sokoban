@@ -1,23 +1,61 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import {dests, up, down, right, left} from "./core.js";
+import {up, down, right, left} from "./core.js";
 import * as s from "./core.js";
 
-function Sokoban($state, $hist, $solved, next, prev){
-  this.$state = $state;
-  this.$hist = $hist;
-  this.$solved = $solved;
+const moveByDirection = {up, down, right, left};
+const validTriggers = ["next", "prev"];
+const validCommands = ["move", "reset"];
+
+function Sokoban(level, current, next, prev){
+  const state = _.assoc(current, "level", level);
+  this.$state = $.atom(state);
+  this.$hist = $.hist(this.$state);
+  this.$solved = $.map(s.solved, this.$state);
   this.events = {reset: [], next: [], prev: []};
-  this.can = {reset: true, next, prev};
+  this.can = {next, prev};
+}
+
+function emit(self, key, options){
+  const obs = key === "reset" ? self.events[key] : (self.can[key] ? self.events[key] : []);
+  $.each(_.invoke(_, options), obs);
 }
 
 function trigger(self, key, options){
-  if (_.includes(["reset", "next", "prev"], key)) {
-    const can = self.can[key];
-    const obs = can ? self.events[key] : [];
-    $.each(_.invoke(_, options), obs);
-  } else {
-    $.swap(self.$state, _.get({up, down, right, left}, key, _.identity));
+  if (!_.includes(validTriggers, key)) {
+    throw new Error(`Invalid trigger: ${key}`);
+  }
+
+  emit(self, key, options);
+}
+
+function move(self, details){
+  const direction = _.get(details, "direction");
+  const step = _.get(moveByDirection, direction, null);
+
+  if (step == null) {
+    throw new Error(`Invalid move direction: ${direction}`);
+  }
+
+  $.swap(self.$state, step);
+}
+
+function reset(self){
+  emit(self, "reset");
+}
+
+function dispatch(self, command){
+  const type = _.get(command, "type");
+
+  if (!_.includes(validCommands, type)) {
+    throw new Error(`Invalid command: ${type}`);
+  }
+
+  switch (type) {
+    case "move":
+      return move(self, _.get(command, "details", {}));
+    case "reset":
+      return reset(self);
   }
 }
 
@@ -39,19 +77,15 @@ function sub(self, obs){
 
 $.doto(Sokoban,
   _.implement($.ISubscribe, {sub}),
-  _.implement($.IEvented, {on, trigger}));
+  _.implement($.IEvented, {on, trigger}),
+  _.implement($.IDispatch, {dispatch}));
 
-export function sokoban(levels, level){
-  const current = s.init(levels, level);
-  if (current == null) {
-    throw new Error(`Level not found: ${level}`);
+export function sokoban(level, current, next, prev){
+  if (level == null || current == null) {
+    throw new Error("Sokoban needs a level and current state.");
   }
-  const $state = _.chain(current, s.add({dests}), s.verify, $.atom);
-  return new Sokoban($state, $.hist($state), $.map(s.solved, $state), s.init(levels, level + 2), s.init(levels, level - 1));
-}
 
-export function init(levels, level){
-  return sokoban(levels, level);
+  return new Sokoban(level, current, next, prev);
 }
 
 export default sokoban;

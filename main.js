@@ -21,8 +21,12 @@ dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
 dom.text(dom.sel1("span", lvl), level + 1);
 
 const data = s.structureSok(parseSok(sokText));
+const {current, next, prev} = s.surrounding(data.levels, level);
+if (current == null) {
+  throw new Error(`Level not found: ${level + 1}`);
+}
 
-const $s = c.sokoban(data.levels, level); //headless component!
+const $s = c.sokoban(level, current, next, prev); //headless component!
 
 reg({$s, s});
 
@@ -121,7 +125,7 @@ $.sub($keys, which(["ArrowDown", "ArrowRight"], true), function(e){
 
 $.sub($keys, which(["Escape"]), function(e){
   e.preventDefault();
-  $.trigger($s, "reset");
+  $.dispatch($s, {type: "reset"});
 });
 
 function debounce(func, timeout){
@@ -138,7 +142,7 @@ function go(how){
   }, 250);
   return function(e){
     e.preventDefault();
-    $.trigger($s, how);
+    $.dispatch($s, {type: "move", details: {direction: how}});
     const worker = dom.sel1("#worker", el);
     dom.addClass(worker, "walk");
     _.includes(["left", "right"], how) && dom.attr(worker, "data-facing", how);

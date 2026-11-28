@@ -18,6 +18,7 @@ h1 {
 }
 .solved #board {
   animation: bump .25s ease-in;
+  animation-delay: .5s;
 }
 #info {
   position: absolute;
@@ -31,6 +32,7 @@ h1 {
 }
 #source {
   font-size: 4pt;
+  color: beige;
 }
 #instruct {
   position: absolute;
@@ -42,7 +44,7 @@ h1 {
   text-align: center;
 }
 #source:visited {
-  color: white;
+  color: beige;
 }
 #solved {
   position: absolute;
@@ -59,6 +61,7 @@ h1 {
 }
 .solved #solved {
   visibility: visible;
+  transition: visibility 0s linear .5s;
 }
 [data-rows="6"] {
   height: 96px;
@@ -160,6 +163,7 @@ h1 {
 }
 .solved #worker {
   animation: glee .25s steps(2) forwards;
+  animation-delay: .25s;
 }
 #worker.walk {
   animation: walk .3s steps(5) infinite;

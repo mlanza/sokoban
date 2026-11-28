@@ -1,5 +1,18 @@
 # Sokoban
 
+## Level 0
+:: Source: https://www.sokobanonline.com/play/just-for-fun/25990_easy-level
+
+``` text
+ #####
+ #.. #
+###  #
+# $  #
+# $ ##
+#@  #
+#####
+```
+
 ## Level 1
 :: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
 

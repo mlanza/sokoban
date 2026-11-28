@@ -10,6 +10,10 @@ import * as shell from "./shell.js";
 
 async function readText(file) {
   if (file) {
+    if (/^https?:\/\//.test(file)) {
+      return await (await fetch(file)).text();
+    }
+
     return Deno.readTextFile(file);
   }
 
@@ -114,37 +118,34 @@ function statusFacts(state) {
 }
 
 function toState(model, levelNumber) {
-  const engine = shell.init(model.levels, levelNumber - 1);
-  if (engine == null) {
+  const {current, next, prev} = core.surrounding(model.levels, levelNumber - 1);
+  if (current == null) {
     throw new CliError(`Level not found: ${levelNumber}`);
   }
 
-  return _.deref(engine.$state);
+  return _.deref(shell.sokoban(levelNumber - 1, current, next, prev).$state);
 }
 
-function moveState(state, directions) {
-  const actions = {
-    up: core.up,
-    down: core.down,
-    left: core.left,
-    right: core.right,
-  };
+async function moveState(state, directions) {
+  const model = core.structureSok(parseSok(sokText));
+  const levelNumber = state.level;
 
-  const $state = $.atom(state);
-  directions.reduce(function (acc, direction, idx) {
-    const action = actions[direction];
-    if (!action) {
-      throw new CliError(`Move ${idx + 1} (${direction}): unknown move direction.`);
-    }
+  const {current, next, prev} = core.surrounding(model.levels, levelNumber);
+  if (current == null) {
+    throw new CliError("Level not found in restored state.");
+  }
 
+  const engine = shell.sokoban(levelNumber, state, next, prev);
+
+  directions.forEach(function (direction, idx) {
     try {
-      $.swap(acc, action);
-      return acc;
+      $.dispatch(engine, {type: "move", details: {direction}});
     } catch (err) {
       throw new CliError(`Move ${idx + 1} (${direction}): ${err.message}`, err.code ?? 64);
     }
-  }, $state);
-  return _.deref($state);
+  });
+
+  return _.deref(engine.$state);
 }
 
 function print(value) {
@@ -184,7 +185,7 @@ function makeCommandGroup() {
     .command("move <direction...>", "Move one or more times and print the updated world state as JSON.")
     .action(async function (_, ...directions) {
       const state = await readJsonFromStdin();
-      print(moveState(state, directions));
+      print(await moveState(state, directions));
     });
 
   return group;
