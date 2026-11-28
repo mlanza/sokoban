@@ -126,7 +126,7 @@ function toState(model, levelNumber) {
   return _.deref(shell.sokoban(levelNumber - 1, current, next, prev).$state);
 }
 
-async function move(state, directions) {
+function restore(state){
   const model = core.structureSok(parseSok(sokText));
   const {level} = state;
 
@@ -135,17 +135,7 @@ async function move(state, directions) {
     throw new CliError("Level not found in restored state.");
   }
 
-  const $s = shell.sokoban(level, state, next, prev);
-
-  directions.forEach(function (direction, idx) {
-    try {
-      $.dispatch($s, {type: "move", details: {direction}});
-    } catch (err) {
-      throw new CliError(`Move ${idx + 1} (${direction}): ${err.message}`, err.code ?? 64);
-    }
-  });
-
-  return _.deref($s);
+  return shell.sokoban(level, state, next, prev);
 }
 
 function print(value) {
@@ -183,9 +173,16 @@ function makeCommandGroup() {
 
   group
     .command("move <direction...>", "Move one or more times and print the updated world state as JSON.")
-    .action(async function (_, ...directions) {
-      const state = await readJsonFromStdin();
-      print(await move(state, directions));
+    .action(async function (v, ...directions) {
+      const $s = restore(await readJsonFromStdin());
+      directions.forEach(function (direction, idx) {
+        try {
+          $.dispatch($s, {type: "move", details: {direction}});
+        } catch (err) {
+          throw new CliError(`Move ${idx + 1} (${direction}): ${err.message}`, err.code ?? 64);
+        }
+      });
+      print(_.deref($s));
     });
 
   return group;
