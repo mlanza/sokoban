@@ -465,8 +465,8 @@ export function path(state, target) {
   };
 }
 
-export function moves(state) {
-  return Object.fromEntries(vectorEntries.map(function ([direction, vector]) {
+export function moves(state, info = false, illegal = false) {
+  const options = vectorEntries.map(function ([direction, vector]) {
     const target = step(state.worker, vector);
     const beyond = step(state.worker, vector, 2);
     const targetWhat = whatAt(state, target);
@@ -485,17 +485,36 @@ export function moves(state) {
           : clearBeyond
             ? "walk-through-gap"
             : `blocked:${targetWhat ?? "void"}`;
+    const move = {
+      type: "move",
+      details: { direction },
+    };
 
-    return [direction, {
-      legal,
-      push,
-      target,
-      beyond,
-      targetWhat: targetWhat ?? "void",
-      beyondWhat: beyondWhat ?? "void",
-      reason,
-    }];
-  }));
+    if (info) {
+      move.info = {
+        legal,
+        push,
+        target,
+        beyond,
+        targetWhat: targetWhat ?? "void",
+        beyondWhat: beyondWhat ?? "void",
+        reason,
+      };
+    }
+
+    return { move, legal };
+  });
+
+  return [
+    { type: "reset" },
+    ...options
+      .filter(function ({ legal }) {
+        return illegal || legal;
+      })
+      .map(function ({ move }) {
+        return move;
+      }),
+  ];
 }
 
 export function pushes(state) {

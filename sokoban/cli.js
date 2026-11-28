@@ -144,16 +144,18 @@ Returns:
 
   group
     .command("moves")
-    .description(`Show which directions are legal right now.
+    .option("-i, --info", "Include diagnostic info on move commands.")
+    .option("-l, --illegal", "Include illegal moves too.")
+    .description(`Show the currently available commands.
 
-Returns one entry per direction:
-- legal: move is allowed
-- push: move would push a crate
-- target: one step away
-- beyond: two steps away
-- targetWhat / beyondWhat: tile types at those spots
-- reason: quick note about why it is legal or blocked`)
-    .action(() => qry(core.moves));
+Returns an array of dispatch-shaped commands.
+Use --info to include the extra planning details for each move.
+Use --illegal to include moves even when they are blocked.`)
+    .action(function (options) {
+      return qry(function (state) {
+        return core.moves(state, options.info, options.illegal);
+      });
+    });
 
   group
     .command("reachable")
@@ -207,7 +209,7 @@ Returns:
 
   group
     .command("solve")
-    .description(`Fast solve from the current state.
+    .description(`Find a solution from the current position.
 
 Returns:
 - solved: whether a solution was found
