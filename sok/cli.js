@@ -1,8 +1,8 @@
 #!/usr/bin/env -S deno run --allow-read --allow-net
 
 import { Command } from "jsr:@cliffy/command";
-import { parseSok } from "./libs/sok.js";
-import { structureSok } from "./sokoban/core.js";
+import { parse } from "./parse.js";
+import { structureSok } from "../sokoban/core.js";
 
 function pickLevels(model, indexes) {
   if (!indexes || indexes.length === 0) {
@@ -25,7 +25,7 @@ function pickLevels(model, indexes) {
 }
 
 await new Command()
-  .name('sok-read')
+  .name('sok')
   .description('Load a .sok file from --file or stdin and emit JSON.')
   .option('-f, --file <file:string>', 'Read from a file path.')
   .option('-i, --index <index:number>', 'Return only the given level index (0-based; negative counts backward). Repeat to pick more than one.', { collect: true })
@@ -34,7 +34,7 @@ await new Command()
     const text = options.file
       ? await Deno.readTextFile(options.file)
       : await new Response(Deno.stdin.readable).text();
-    const model = parseSok(text);
+    const model = parse(text);
     const picked = { ...model, levels: pickLevels(model, options.index) };
     const output = options.structure ? structureSok(picked) : picked;
     console.log(JSON.stringify(output, null, 2));

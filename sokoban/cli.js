@@ -3,7 +3,7 @@
 import { Command } from "jsr:@cliffy/command";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { parseSok } from "../libs/sok.js";
+import { parse } from "../sok/parse.js";
 import * as core from "./core.js";
 import * as shell from "./shell.js";
 
@@ -237,7 +237,7 @@ try {
     .option("-f, --file <file:string>", "Read level text from a file path; otherwise read stdin.")
     .action(async function (options, level) {
       const text = await readText(options.file);
-      const model = core.structureSok(parseSok(text));
+      const model = core.structureSok(parse(text));
       const {current, next, prev} = core.surrounding(model.levels, level - 1);
       if (current == null) {
         throw new CliError(`Level not found: ${level}`);

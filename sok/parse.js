@@ -31,7 +31,7 @@ function isFence(line) {
   return line.startsWith('```');
 }
 
-export function parseSok(text) {
+export function parse(text) {
   const collection = makeNode('Sokoban');
   collection.levels = [];
 

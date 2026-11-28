@@ -2,7 +2,7 @@ import _ from "./libs/atomic_/core.js";
 import $ from "./libs/atomic_/shell.js";
 import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
-import {parseSok} from "./libs/sok.js";
+import {parse} from "./sok/parse.js";
 import sokText from "./levels.sok" with { type: "text" };
 import * as s from "./sokoban/core.js";
 import * as c from "./sokoban/shell.js";
@@ -20,7 +20,7 @@ const src = dom.sel1("#source", el);
 dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
 dom.text(dom.sel1("span", lvl), level + 1);
 
-const data = s.structureSok(parseSok(sokText));
+const data = s.structureSok(parse(sokText));
 const {current, next, prev} = s.surrounding(data.levels, level);
 const $s = c.sokoban(level, current, next, prev); //headless component!
 
