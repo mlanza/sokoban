@@ -76,7 +76,7 @@ function sub(self, obs){
 }
 
 function deref(self){
-  return _.deref(self.$state);
+  return _.assoc(_.deref(self.$state), "solved", _.deref(self.$solved));
 }
 
 $.doto(Sokoban,

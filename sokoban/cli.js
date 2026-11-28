@@ -221,10 +221,8 @@ try {
       }
       _.chain(shell.sokoban(level - 1, current, next, prev), _.deref, print);
     })
-    .command("command", commands())
-    .alias("c")
-    .command("query", queries())
-    .alias("q");
+    .command("command", commands()).alias("c")
+    .command("query", queries()).alias("q");
 
   cli.example("pipeline", "sokoban init 1 | sokoban c move up");
 
