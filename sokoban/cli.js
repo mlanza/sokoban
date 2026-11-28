@@ -230,7 +230,7 @@ Returns:
 try {
   const cli = new Command()
     .name("sokoban")
-    .description("Get started by reviewing the legend, then choosing a level.\nUse commands to change 🤚 state. Use queries to inspect 👀 it.");
+    .description("Get started by reviewing the legend, then choosing a level.\nUse commands to change 🤚 state. Use queries to inspect 👀 it.\nWritten for humans and robots alike.");
 
   const init = cli
     .command("init <n:number>", "Choose a level from source text and print its world state as JSON.")
