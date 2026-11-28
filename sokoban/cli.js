@@ -145,7 +145,7 @@ async function moveState(state, directions) {
     }
   });
 
-  return _.deref($s.$state);
+  return _.deref($s);
 }
 
 function print(value) {

@@ -75,7 +75,12 @@ function sub(self, obs){
   return $.sub(self.$hist, obs);
 }
 
+function deref(self){
+  return _.deref(self.$state);
+}
+
 $.doto(Sokoban,
+  _.implement(_.IDeref, {deref}),
   _.implement($.ISubscribe, {sub}),
   _.implement($.IEvented, {on, trigger}),
   _.implement($.IDispatch, {dispatch}));
