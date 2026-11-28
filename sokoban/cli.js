@@ -152,22 +152,7 @@ function commands() {
       _.comp(print, _.deref));
   }
 
-  const group = new Command().description("State-changing operations. Seed the world with init. Then keep piping state through commands; each one transforms and returns it.");
-
-  group.example("pipeline", "sokoban c init 1 | sokoban c move up");
-
-  group
-    .command("init <n:number>", "Initialize level n and print the world state as JSON.")
-    .option("-f, --file <file:string>", "Read level text from a file path.")
-    .action(async function (options, level) {
-      const text = await readText(options.file);
-      const model = core.structureSok(parseSok(text));
-      const {current, next, prev} = core.surrounding(model.levels, level - 1);
-      if (current == null) {
-        throw new CliError(`Level not found: ${level}`);
-      }
-      _.chain(shell.sokoban(level - 1, current, next, prev), _.deref, print);
-    });
+  const group = new Command().description("State-changing operations. Keep piping state through commands; each one transforms and returns it.");
 
   group
     .command("move <direction...>", "Move one or more times and print the updated world state as JSON.")
@@ -225,10 +210,23 @@ try {
   const cli = new Command()
     .name("sokoban")
     .description("Separates commands and queries.\nUse commands to change 🤚 state. Use queries to inspect 👀 it.")
+    .command("init <n:number>", "Initialize level n and print the world state as JSON.")
+    .option("-f, --file <file:string>", "Read level text from a file path.")
+    .action(async function (options, level) {
+      const text = await readText(options.file);
+      const model = core.structureSok(parseSok(text));
+      const {current, next, prev} = core.surrounding(model.levels, level - 1);
+      if (current == null) {
+        throw new CliError(`Level not found: ${level}`);
+      }
+      _.chain(shell.sokoban(level - 1, current, next, prev), _.deref, print);
+    })
     .command("command", commands())
     .alias("c")
     .command("query", queries())
     .alias("q");
+
+  cli.example("pipeline", "sokoban init 1 | sokoban c move up");
 
   await cli.parse(Deno.args);
 } catch (err) {
