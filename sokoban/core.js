@@ -252,11 +252,10 @@ export function init(levels, index) {
 
 export function surrounding(levels, index) {
   const current = init(levels, index);
-
   return {
-    current: current == null ? null : _.chain(current, add({dests}), verify),
-    next: current == null ? null : init(levels, index + 2),
-    prev: current == null ? null : init(levels, index - 1),
+    current: _.maybe(current, add({dests}), verify),
+    next: init(levels, index + 2),
+    prev: init(levels, index - 1),
   };
 }
 
