@@ -1,4 +1,7 @@
 import _ from "../libs/atomic_/core.js";
+import { solve } from "./solve.js";
+
+export { solve };
 
 const b = "#";
 const g = " ";
@@ -550,89 +553,6 @@ export function deadlocks(state) {
     deadlocked: crates.length > 0,
     count: crates.length,
     crates,
-  };
-}
-
-export function solve(state) {
-  const rootDeadlocks = deadlocks(state);
-  if (rootDeadlocks.deadlocked) {
-    return {
-      solved: false,
-      steps: 0,
-      moves: [],
-      explored: 1,
-      deadlocked: true,
-      reason: "Deadlocked state.",
-    };
-  }
-
-  const start = {
-    state,
-    moves: [],
-    cost: 0,
-  };
-  const queue = [start];
-  const best = new Map([[stateKey(state), 0]]);
-  let explored = 0;
-
-  while (queue.length > 0) {
-    queue.sort(function (a, b) {
-      return a.cost - b.cost || stateKey(a.state).localeCompare(stateKey(b.state));
-    });
-
-    const current = queue.shift();
-    const currentKey = stateKey(current.state);
-    const known = best.get(currentKey);
-
-    if (known !== current.cost) {
-      continue;
-    }
-
-    explored += 1;
-
-    if (solved(current.state)) {
-      return {
-        solved: true,
-        steps: current.moves.length,
-        moves: current.moves,
-        explored,
-        deadlocked: false,
-        reason: null,
-      };
-    }
-
-    if (deadlocks(current.state).deadlocked) {
-      continue;
-    }
-
-    for (const push of pushes(current.state)) {
-      const delta = push.walk.concat(push.direction);
-      const nextMoves = current.moves.concat(delta);
-      const nextState = applyMoves(current.state, delta);
-      const nextKey = stateKey(nextState);
-      const nextCost = current.cost + delta.length;
-      const prevCost = best.get(nextKey);
-
-      if (prevCost != null && prevCost <= nextCost) {
-        continue;
-      }
-
-      best.set(nextKey, nextCost);
-      queue.push({
-        state: nextState,
-        moves: nextMoves,
-        cost: nextCost,
-      });
-    }
-  }
-
-  return {
-    solved: false,
-    steps: 0,
-    moves: [],
-    explored,
-    deadlocked: false,
-    reason: "No solution found from this state.",
   };
 }
 

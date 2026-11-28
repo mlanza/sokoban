@@ -207,13 +207,14 @@ Returns:
 
   group
     .command("solve")
-    .description(`Search for a move sequence that solves the level.
+    .description(`Fast solve from the current state.
 
 Returns:
 - solved: whether a solution was found
 - steps: total move count in the returned sequence
 - moves: the move sequence
 - explored: how many states were checked
+- deadlocked: whether the starting state was already deadlocked
 - reason: present only when no solution was found`)
     .action(() => qry(core.solve));
 
