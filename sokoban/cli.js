@@ -128,24 +128,24 @@ function toState(model, levelNumber) {
 
 async function moveState(state, directions) {
   const model = core.structureSok(parseSok(sokText));
-  const levelNumber = state.level;
+  const {level} = state;
 
-  const {current, next, prev} = core.surrounding(model.levels, levelNumber);
+  const {current, next, prev} = core.surrounding(model.levels, level);
   if (current == null) {
     throw new CliError("Level not found in restored state.");
   }
 
-  const engine = shell.sokoban(levelNumber, state, next, prev);
+  const $s = shell.sokoban(level, state, next, prev);
 
   directions.forEach(function (direction, idx) {
     try {
-      $.dispatch(engine, {type: "move", details: {direction}});
+      $.dispatch($s, {type: "move", details: {direction}});
     } catch (err) {
       throw new CliError(`Move ${idx + 1} (${direction}): ${err.message}`, err.code ?? 64);
     }
   });
 
-  return _.deref(engine.$state);
+  return _.deref($s.$state);
 }
 
 function print(value) {
