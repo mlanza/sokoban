@@ -29,7 +29,7 @@ make_icns() {
 }
 
 mkdir -p "$stage_resources/icons"
-cp "$repo_root/index.html" "$stage_resources/"
+cp "$script_dir/index.html" "$stage_resources/index.html"
 cp "$repo_root/main.css" "$stage_resources/"
 cp -R "$repo_root/images" "$stage_resources/"
 cp -R "$repo_root/libs" "$stage_resources/"
@@ -37,8 +37,12 @@ cp -R "$repo_root/sok" "$stage_resources/"
 cp -R "$repo_root/sokoban" "$stage_resources/"
 cp "$icon_png" "$stage_resources/icons/appIcon.png"
 
-cp "$repo_root/main.js" "$stage_resources/main.js"
+cp "$repo_root/main.js" "$stage_resources/web-main.js"
+cp "$script_dir/main.js" "$stage_resources/main.js"
 cp "$repo_root/levels.sok" "$stage_resources/levels.sok"
+mkdir -p "$stage_resources/js"
+npm install --prefix "$stage_dir" --no-save @neutralinojs/lib@6.11.0 >/dev/null
+cp "$stage_dir/node_modules/@neutralinojs/lib/dist/neutralino.js" "$stage_resources/js/neutralino.js"
 cp "$script_dir/neutralino.config.json" "$stage_dir/neutralino.config.json"
 
 cd "$stage_dir"

@@ -74,6 +74,12 @@ $.sub($s, function([curr, prior]){
     }
   } else {
     dom.attr(src, "href", source);
+    src.addEventListener("click", async function(evt) {
+      if (window.Neutralino) {
+        evt.preventDefault();
+        await Neutralino.os.open(src.href);
+      }
+    });
 
     const lay = _.chain(fixtures, s.contents, _.mapa(function({what, coords}){
       const [x, y] = coords;

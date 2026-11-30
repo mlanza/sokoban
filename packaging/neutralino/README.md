@@ -5,6 +5,8 @@ This folder is the Neutralino workflow for Sokoban.
 ## Layout
 
 - `build-macos-app.sh` — stages the web app, runs Neutralino, then assembles a Finder app
+- `main.js` — tiny Neutralino bootstrap; it exits cleanly and loads the web app module
+- `index.html` — desktop shell HTML that loads the Neutralino client library
 - `dist/` — Neutralino build output and the final `.app` bundle
 - `neutralino.config.json` — the Neutralino app config
 - `../../images/appIcon.png` — the app icon used for Neutralino staging and the mac bundle
@@ -51,6 +53,10 @@ That produces a real Finder app at:
 ```
 
 The bundle is self-contained: it is built from files in this repo only. No external repo is needed at build time.
+
+The desktop shell has its own HTML so the web app stays free of Neutralino glue.
+
+The desktop wrapper adds a top-level Sokoban menu with About Sokoban and Quit Sokoban. The web app itself stays free of Neutralino code.
 
 Double-click that bundle, or launch it from Terminal:
 
