@@ -3,7 +3,6 @@ import $ from "./libs/atomic_/shell.js";
 import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
 import {parse} from "./sok/parse.js";
-import sokText from "./levels.sok" with { type: "text" };
 import * as s from "./sokoban/core.js";
 import * as c from "./sokoban/shell.js";
 
@@ -20,6 +19,29 @@ const src = dom.sel1("#source", el);
 dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
 dom.text(dom.sel1("span", lvl), level + 1);
 
+async function loadSokText(){
+  const urls = [
+    new URL("./levels.sok", import.meta.url),
+    "/resources/levels.sok",
+    "/levels.sok",
+    "./levels.sok"
+  ];
+  let lastError = null;
+  for (const url of urls) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} ${response.statusText}`);
+      }
+      return await response.text();
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw new Error(`Failed to load levels.sok (${String(lastError)})`);
+}
+
+const sokText = await loadSokText();
 const data = s.structureSok(parse(sokText));
 const {current, next, prev} = s.surrounding(data.levels, level);
 const $s = c.sokoban(level, current, next, prev); //headless component!
