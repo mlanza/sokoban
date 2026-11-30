@@ -19,29 +19,12 @@ const src = dom.sel1("#source", el);
 dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
 dom.text(dom.sel1("span", lvl), level + 1);
 
-async function loadSokText(){
-  const urls = [
-    new URL("./levels.sok", import.meta.url),
-    "/resources/levels.sok",
-    "/levels.sok",
-    "./levels.sok"
-  ];
-  let lastError = null;
-  for (const url of urls) {
-    try {
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status} ${response.statusText}`);
-      }
-      return await response.text();
-    } catch (error) {
-      lastError = error;
-    }
+const sokText = await fetch("./levels.sok").then(function(r){
+  if (!r.ok) {
+    throw new Error(`Failed to load levels.sok: ${r.status} ${r.statusText}`);
   }
-  throw new Error(`Failed to load levels.sok (${String(lastError)})`);
-}
-
-const sokText = await loadSokText();
+  return r.text();
+});
 const data = s.structureSok(parse(sokText));
 const {current, next, prev} = s.surrounding(data.levels, level);
 const $s = c.sokoban(level, current, next, prev); //headless component!
