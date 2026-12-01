@@ -1,53 +1,218 @@
 # Atomic CLI
 
-This note describes a family of related protocols for tools that treat state as a buffer and divide the surface into three categories:
-- `init`
-- `command`
-- `query`
+## TODO
 
-The same model works at the command line proper and inside a virtual command line in a JS runtime or browser shell.
+[ ] Create a headless sokoban api
+[ ] Build a CLI around that (the other CLI is Atomic because state lives externally)
 
-What changes is the carrier:
-- the CLI speaks in text
-- the virtual command line speaks in objects, usually JSON-serializable ones
+## Overview
 
-What stays the same is the shape of the API:
-- a way to begin
-- a way to transform state
-- a way to inspect state
+This note describes a small family of protocols for apps that keep state in one place and expose it through short-lived turns.
 
-The protocol has three verbs:
-- `defs`
-- `messages`
-- `validate`
+The core split is still:
+- begin the world
+- change the world
+- inspect the world
 
-Both forms are meant to be introspectible by agents so the agent can absorb its options before acting. Progressive docs and skills can help disclose the surface over time, not just the immediate command list.
-A system one model can take the choice list, pick a full item when one is available, and route a partial item to another model for completion before validate-and-execute.
+But the verbs have shifted.
+
+## Current verb set
+The user-facing protocol now has three verbs:
+- `help` — help, in the usual `--help` sense
+- `cmds` — the viable commands, meaning the side-effecting moves the app can take right now
+- `validate` — check whether a proposed message fits the current app rules
+
+Queries are not part of `cmds`.
+Queries are always viable, so they do not need to be advertised as candidates for action.
+That was the wrong turn before. It blurred the line between things the app can do and things the app can answer.
 
 ## Shared model
-- Keep world or session state in an atom or similar state holder.
-- Treat state as a buffer that can be read, transformed, and replaced.
-- `init` creates the starting world or session state.
+- Keep the current world or session in an atom or similar state holder.
+- Treat state as something that can be read, transformed, and replaced.
+- `init` creates the starting state.
 - `command` changes that state.
-- `query` inspects that state without pretending to be the world itself.
+- `query` reads it without pretending to be the world itself.
 - In a CLI, `init` is a top-level constructor surface, while `command` and `query` live under nested subcommands.
-- In the virtual form, the same three categories show up as inspectable message types.
+- In the headless form, the same split shows up as inspectable commands and requests.
 
-## Command line proper
-This is the original Atomic CLI shape.
+## Help and command surface
+`help` is the help surface.
+It maps to the kind of thing a human expects from `--help`: what exists, what it means, and how to call it.
 
-The structure is deliberate:
-- `init` is top level
-- `legend` is also top level
-- `command` is a top-level subcommand for state-changing commands
-- `query` is a top-level subcommand for state-inspecting queries
+`cmds` is the command surface.
+It presents the currently viable commands — the ones that change state or cause other side effects.
 
-In Cliffy, the tree looks like this in spirit:
+That leaves queries out of the candidate list.
+They are always there, so they do not need to be discovered as if they were conditional actions.
+
+That separation feels cleaner and closer to real CLIs:
+- help tells you what the tool is
+- commands tell you what it can do
+- queries tell you what it knows
+
+## Look as a dense peek
+I used to think I needed `look` as a raw dump of current world state, basically a `_.deref` of the atom.
+That is too blunt for larger worlds.
+
+`look` should mean a compact view, not a full mirror.
+It should show the most useful facts and leave the rest behind.
+
+Examples:
+- if the world has many tables, `look` might show the first 10 rows from each table
+- each table could carry metadata like `{ "displayed": 10, "of": 1000 }`
+- large collections could be summarized, sliced, or grouped into a useful scan
+
+The point is a quick, dense peek.
+It gives the model a workable view without flooding the context window.
+Then the model can use queries to navigate and ask for more detail where needed.
+
+Think of it like a grid on a screen.
+A screen does not show everything. It shows enough to steer by.
+The model should get that kind of reduction: a useful frame, not the whole warehouse.
+
+## Who does what
+There is a clean split between orchestration and model choice.
+
+The dev or shell layer controls things like:
+- session state
+- the current frame or look
+- how help is rendered
+- how command candidates are presented
+- when a new look is built after a turn
+
+The model controls the next move from what it is handed.
+It does not own the loop.
+It gets a frame, reads it, chooses, and returns.
+
+A practical first turn might be:
+- `look`
+- `help`
+- `cmds`
+
+That gives the model enough to know:
+- what the world looks like in compact form
+- what the tool means
+- what side-effecting steps are viable now
+
+## Keep It External
+The headless turn solved the virtual CLI dilemma.
+
+If the CLI lived inside the running program, it would need a full harness of its own:
+- memory
+- loop control
+- session state
+- message routing
+- turn management
+
+That is a lot of machinery to bury inside the app itself.
+So instead, keep the app headless and let an external agent run beside it in its own harness, whether that harness is pi or something custom.
+This separate harness is better than embedding the harness inside the app.
+
+The app becomes the thing being steered.
+The harness becomes the thing doing the steering.
+
+The user of the GUI sends messages over a channel.
+The harness catches them and passes them along to the external agent.
+The agent responds back through the same path.
+That keeps the model outside the app runtime, where it can keep its own memory and turn loop without polluting the program.
+
+There is a tradeoff, though.
+If the agent is off to the side, the user can lose sight of what it is doing.
+That matters.
+A user should still have a good sense of the operations the agent ran, not just the final result.
+
+So the system should surface the agent's path in a visible way:
+- show the current look
+- show the commands it chose
+- show the queries it ran
+- show the result of each turn
+
+It may even make sense to let the user drive the CLI directly.
+That gives a human a straight path when they want it and a mediated path when they do not.
+
+The app is written so it can be steered and monitored from the outside.
+That is the point.
+
+## Manual Transmission
+Memory is the part I have not fully solved yet.
+
+Agents that keep chugging along need memory reclaimed over time.
+Compaction is not optional; it is part of the work.
+Usually the user is the one who has to think about it, and that is awkward but real.
+
+One path is to automate it with a trampoline that trims memory as it goes.
+That is a fair goal.
+But it is a bit like an automatic transmission.
+Nice when it works, but not the only sane way to drive.
+
+The manual version is to make memory management visible and deliberate.
+The user decides when to compact, what to keep, and what to drop.
+That keeps the memory layer honest and gives the operator control when the model starts to get crowded.
+
+So this belongs in the memory management layer, not buried in the app logic.
+It is part of the harness work.
+
+## Following Along
+Letting the agent drive the CLI does not mean the human GUI must mirror every move on its own.
+
+Without hooks, the agent can page through a large table, jump across screens, or do a run of quiet work without the GUI animating each step.
+That is not a bug in the first cut.
+It is just the thinness of the outer layer.
+
+If the right hooks exist, the GUI can follow along more closely.
+It can show page turns, screen changes, or other visible signs that something happened.
+But that is a second layer, not the first job.
+
+The important part now is not full visual replay.
+It is that the app can be steered externally at all.
+
+But the GUI cannot go stale.
+At minimum it must visibly surface changes so the user is not staring at old data and thinking it is current.
+That means basic signs of movement are required, even if the follow-along layer is thin.
+
+In the beginning, the GUI may only need to show that new screens opened or that some background state changed.
+That is enough to keep the user oriented.
+The rest can stay thin and minimal until there is a real need for more.
+
+Following along in the GUI is a nice enhancement for later.
+It is useful, but low priority.
+
+## Session model
+A short-lived CLI can still work over a long-lived headless instance.
+The CLI call gets a session id for the instance and passes it in on each invocation.
+
+So the shape becomes:
+- create or resume a session
+- ask for a compact `look`
+- ask for `help` when you need help
+- ask for `cmds` when you need viable commands
+- issue one command per turn
+- exit
+
+That fits the Atomic CLI idea better than an interactive loop does.
+Agents should not have to cede control of their loop to a TTY.
+They need a glimpse, a choice, and a clean end.
+
+## What this buys us
+- The app stays headless and portable.
+- The model stays outside the app runtime.
+- The session object can be managed by the harness, not improvised in the app.
+- `look` can stay compact instead of dumping everything.
+- `help` stays aligned with help.
+- `cmds` stays aligned with side effects.
+- Queries stay always available, so they do not clutter the command list.
+
+## CLI shape
+The original CLI pattern still makes sense.
+
+A representative tree looks like this:
 
 ```text
 sokoban
 ├─ init <n>
-├─ legend
+├─ help
+├─ cmds
+├─ look
 ├─ command
 │  └─ move <direction...>
 └─ query
@@ -60,116 +225,19 @@ sokoban
    └─ solve
 ```
 
-That is the Cliffy shape used in `sokoban/cli.js --help`.
-It keeps Command-Query Segregation visible in the command tree itself.
+That shape keeps command-query segregation visible.
+The command side is the part that matters for `cmds`.
+The query side remains available, but not mixed into the command surface.
 
-- The current state lives in an atom or similar container.
-- At any point, `_.deref(atom)` yields the current state.
-- A CLI may expose more than one constructor.
-- Constructors may use dependency injection.
-- This is the CLI version of creating and manipulating objects.
-- A command may replace that state, then print the new state as JSON.
-- A query may inspect state and print JSON facts.
-- The CLI itself does not write files or manage persistence.
-- Commands are meant to be piped, captured, or stored by the caller.
-- If a command is rejected or any other failure occurs, write the error text to stderr and return a nonzero exit code.
-- Use one exit code for usage or validation failures and another for unexpected internal failures.
-
-### Why this shape
-- It keeps the program honest about state changes.
-- It gives callers a clear snapshot after each command.
-- It lets the caller decide how to save or compare state.
-- It fits a functional-core / imperative-shell split cleanly.
-
-### Shape of a good CLI
-- Separate state-changing commands from read-only queries.
-- Make the noninteractive path obvious.
-- Keep stdout for successful JSON only.
-- Keep stderr for errors and diagnostics.
-- Prefer a small set of query shapes that still lets both people and agents understand what is going on.
-- Make help match the command structure.
-- Keep the segregation visible in the top-level command tree.
-- Use examples that show piping and composition.
-- Keep the output stable enough for scripts.
-
-## Virtual command line
-This is the same model rendered as an inspectable API inside a JS runtime or browser shell.
-
-It is a spiritual sibling of the CLI shape: the same split of concerns, the same state-first view, and the same idea of a top-level constructor surface with nested command and query surfaces. The carrier is different, though, so the layout is object-shaped rather than text-shaped.
-
-### The model
-- The shell exposes an inspectable API of message schemas.
-- The virtual protocol has three categories:
-  - `init`
-  - `command`
-  - `query`
-- The virtual protocol has three verbs:
-  - `defs`
-  - `messages`
-  - `validate`
-- A message may be full or partial.
-- A partial message is a proper hint, but not yet complete.
-- `defs` lists what is available now, with descriptions and schemas.
-- `messages` lists the same surface for selection and filtering.
-- `validate` checks semantic correctness.
-- `$.dispatch` runs a command, but `dispatch` lives in another protocol.
-- `_.query` reads a query, but `query` also lives in another protocol.
-- Both belong here conceptually, even when their execution lives elsewhere.
-
-### Message protocol
-This protocol names the things the system can answer to.
-It does not promise a complete plan or option tree.
-It gives a useful view of the current surface so an actor can decide what to do next.
-The list is a schema of available messages, not just a set of actions.
-That fits both humans and agents.
-
-### Message shapes
-A message is a JSON object with a stable shape, for example:
-
-```json
-{ "type": "move", "details": { "direction": "up" } }
-```
-
-A partial message is a real message shape that is not yet ready because it lacks required parts:
-
-```json
-{ "type": "move", "details": { "piece": "bishop", "from": "B3" } }
-```
-
-In that case, the missing `to` value means the message is partial.
-
-A full message is one that is not partial.
-You can derive that by comparing a message to its template.
-
-Examples:
-- Sokoban: `direction` may be enough for a full move
-- Chess: `from` and `to` may both be required
-- Other apps: a message may need several fields, options, or later resolution
-
-### Defs and messages
-`defs` and `messages` take the same filters.
-
-Useful filters include:
-- `--category init`
-- `--category command`
-- `--category query`
-- `--type move`
-
-`defs` returns the schemas and descriptions of the available messages.
-`messages` returns the available messages themselves, grouped or filtered the same way.
-
-The schema that `defs` offers is comparable to a Pi tool call schema: it tells you what kinds of inputs exist, what shape they take, and how to narrow or inspect them before choosing one. It is the structured version of `--help`.
-A system one model can read that list as a choice set. If it picks a full message, the shell can validate and dispatch it. If it picks a partial message, another model can flesh it out first.
-
-### Validation
-The shell should support a `validate` operation that checks a message without dispatching it.
+## Validation
+The shell should still support a `validate` operation that checks a message without dispatching it.
 
 Recommended shape:
 - return `null` when the message is valid
 - return an array of issues when it is not
 
 This is semantic validation.
-It checks the meaning and fit of the message in the current app state.
+It checks whether the message makes sense in the current app state.
 
 Example:
 
@@ -185,43 +253,11 @@ or
 ]
 ```
 
-### Harness
-The virtual shell often needs a harness that propels the current actor.
-
-The actor may run in one of two broad modes:
-- a loop with autonomy, moving toward a version of done that it can detect, either deterministically or probabilistically
-- a trigger-driven turn, where one nudge produces one action and may lead to the next turn
-
-The program needs to know who the current actor is.
-It also needs to know whether that actor is an agent or may use agentic supports.
-That choice shapes whether the shell keeps looping, waits for a nudge, or stops.
-
-### Full check
-A cheap check can answer whether a message is full before deeper validation runs.
-
-Recommended name:
-- `full`
-
-This check returns a boolean. It only answers whether the message is not partial. It confirms that all required parts are present. It goes no farther than that.
-
-That can be derived from the message template and does not need to be a separate protocol verb.
-
-### Cheap shape check vs deeper validation
-A useful split is:
-- **shape validation** or **structural validation**: is this JSON shaped like a message?
-- **semantic validation**: does this message make sense in the current app state?
-
-If you want a cheap check, `shape validation` or `structural validation` is the usual name.
-If you want the richer check that reasons about state and rules, that is semantic validation.
-
-You may also call the cheap check **schema validation** if it is driven by a schema.
-
 ## Notes
-- The CLI and virtual halves are related, but not the same.
-- The CLI half speaks in text and JSON output.
-- The virtual half speaks in object schemas and inspectable messages.
-- Both divide the surface into `init`, `command`, and `query`.
-- Both make the current state the main lens for what is available now.
-- Both can feed a system one model first, then a second model when a partial item needs completion.
-- `defs` is the structured analogue of `--help`.
-- `dispatch` and `query` belong conceptually here, even though each has its own protocol.
+- `help` is help.
+- `cmds` is viable commands.
+- Queries are always viable and should not be smuggled into the command list.
+- `look` is a compact peek, not a raw state dump.
+- The app should be headless first, then wrapped.
+- The model lives outside the app runtime, ideally in a harness like pi.
+- The harness owns the loop and memory; the app owns the world.
