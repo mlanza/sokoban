@@ -33,6 +33,34 @@ The live process can have subscribers and make real-time views possible.  Simple
 
 I am trying to write something more akin to serverless, turn-based, where there is no need for a long-running process. It can be on demand just like a serverless function.  This is simpler.
 
+### Adapter Choice
+
+The core stays the same. The question is which edge offers best suits the mode of interaction.  This is classic Ports & Adapters.
+
+Ask:
+
+- Is this request-response or background work?
+- Is the caller human, CLI, browser, other service, or scheduler?
+- Who owns the state?
+    - client
+    - server
+    - shared store
+- Does state need to survive process death?
+- Is the work short-lived or long-running?
+- How often will it be called?
+- What latency is acceptable?
+- Do we need HTTP, CLI, queue, job, or session semantics?
+- Do we need a live service or a turn-based run?
+- Can the adapter stay thin, or does the use case need a richer shell?
+
+If the answers point to:
+- immediate response → HTTP server / function
+- one-off execution → job / task
+- persistent interaction → service / session server
+- human or script control → CLI
+
+Regardless, in this model the controls surround a functional core (long-lived or reconstituted, in-memory story).  But understanding the use case of the interaction shapes the adapter and mechanics of the port.
+
 ### Concurrency Checks
 
 Session and app state can be persisted somewhere.  The agent client glimpse can track data becomes stale, something typical of all client-server apps.  Thus, a concurrency model is used to checks whether data has become stale.
