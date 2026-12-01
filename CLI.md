@@ -35,11 +35,12 @@ I am trying to write something more akin to serverless, turn-based, where there 
 
 ### Adapter Choice
 
-The core stays the same. The question is which edge offers best suits the mode of interaction.  This is classic Ports & Adapters.
+The core libraries stay the same. This is a classic Ports & Adapters question: which edge best suits the mode of interaction?
 
 Ask:
 
 - Is this request-response or background work?
+- Is this destined to run in a certain environment (e.g., a harness)?
 - Is the caller human, CLI, browser, other service, or scheduler?
 - Who owns the state?
     - client
@@ -59,7 +60,7 @@ If the answers point to:
 - persistent interaction → service / session server
 - human or script control → CLI
 
-Regardless, in this model the controls surround a functional core (long-lived or reconstituted, in-memory story).  But understanding the use case of the interaction shapes the adapter and mechanics of the port.
+Regardless, in this model the controls wrap a functional core housing a long-lived or reconstituted, in-memory store.  The interaction use case shapes the adapter and mechanics of the port which gets implemented.
 
 ### Concurrency Checks
 
