@@ -121,6 +121,20 @@ That lets the UI:
 - animate the change
 - catch up after a disconnect
 
+## Event kinds
+
+The word *event* is overloaded. Keep these apart:
+
+- **Domain event**: a business fact inside the core. Example: `PieceMoved`.
+- **Integration event**: a message sent to other parts of the system. Example: `GameChanged`.
+- **Notification**: a light poke that says something changed and the client should reconcile. Example: `state-changed` or `version-42`.
+
+Do not blur them together.
+
+If the browser only needs to stay fresh, a notification over SSE is enough. The browser can then fetch the new snapshot over normal HTTP.
+
+If you need replay, audit, or animation, keep real events in addition to the snapshot.
+
 ## Practical rule
 
 - **Need final state only?** Use snapshots.
