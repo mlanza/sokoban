@@ -1,16 +1,21 @@
 # TODO
 
-This note is the planning stub for the next cut of the Sokoban headless server.
+This note is the planning stub for the next cut of the Sokoban app shell.
 
 It is intentionally not broken into detailed tasks yet. The point here is to name the shape of the work and the reason for it.
 
 ## Goal
 
-Build a **headless server** that owns **multiple sessions of game state** and serves **multiple clients**.
+Build front end options that share the same basic shape:
 
-The server should support:
+- one `index.html` path that can run the core directly, without a headless service
+- one path that uses a headless service
 
-- a browser front end
+The app should still feel like the same system in both cases, not like a massive infrastructural fork.
+
+The front end should support:
+
+- a browser UI
 - a CLI client
 - multiple simultaneous viewers
 - replayable change history for animation
@@ -24,21 +29,24 @@ This is a proof of concept for a more serious app where:
 
 - the core stays stable
 - the UI is only one front end
+- the same core can run directly in the browser or behind a service
 - a CLI can also drive changes
 - the server publishes change notices to keep clients honest
 - the front end can animate discrete moves, not just snap to final state
+- the shape stays familiar even when the deployment model changes
 
 ## Shape
 
 The intended shape is:
 
 - **many sessions**
-- **one headless server**
+- **one direct-browser mode**
+- **one headless-server mode**
 - **many clients**
 - **stateful core**
 - **event log / replayable events**
-- **SSE for client notifications**
-- **normal HTTP for commands**
+- **SSE for client notifications** when a service is in play
+- **normal HTTP for commands** when a service is in play
 
 ## Design note
 

@@ -5,13 +5,13 @@ These concepts are not fully baked.
 ## Overview
 
 CLIs:
-- Atomic CLI: world state lives independently
+- Stateless CLI: world state lives separately from the CLI and is passed in and out per operation
+- Stateful CLI: operations are anchored to a session id so the same state can be resumed over time
 - Integrated CLI: already deprecated, but historically useful
-- Session CLI: a session begins and every subsequent operation uses reuses the initial session id
 
 CLIs are treated as a universal and simple interface that allow agents to inspect and drive work.
 
-The Atomic CLI requires worlds state but makes no effort internally to keep or recall it where as a Session CLI does.
+The stateless CLI requires world state but makes no effort internally to keep or recall it. The stateful CLI does keep that anchor, but the storage and transport details are a separate concern.
 
 ### Headless Session Manager
 
@@ -69,15 +69,17 @@ Session and app state can be persisted somewhere.  The agent client glimpse can 
 
 Consider that the Atomic CLI returns a single blob of world state. That state is persisted somewhere and can be recreated on subsequent invocations.  From that blob a hash is generated.  It is appended to the state and is grabbed and kept to faciliate concurrency checks.  That hash is sent along with with requests (like an etag) so it can be checked before an operation is applied.  This is a simple concurrency model.
 
-## Atomic CLI
+## Stateless CLI
 
-The Atomic CLI is the one that works on full world state JSON.  While it seeds world state (via `init`), it makes not effort to keep it.
+The Stateless CLI works on full world state JSON. While it seeds world state (via `init`), it makes no effort to keep it.
 
-Rather that state, returned on STDOUT, is piped into queries and commands. Queries return facts to inform decisions. Commands return replacement world state.  Persistence is an external concern managed by the operator and/or the environment itself.
+The state is kept outside the CLI and is piped into queries and commands. Queries return facts to inform decisions. Commands return replacement world state. Persistence is an external concern managed by the operator and/or the environment itself. In other words, this is BYOD: bring your own data and manage it yourself.
 
-The CLI help lists the `init` function and `command` and `query` subcommands which are further divided into the actual commands and queries.  This revolves around Command-Query Separation (CQS) a design principle for programs.
+This is also a loose alias for what I was calling the Atomic CLI: the emphasis is on atomic operations, like `swap`-style updates over a whole value.
 
-Queries are not part of `cmds`. They are always viable, so they do not need to included in that list.
+The CLI help lists the `init` function and `command` and `query` subcommands which are further divided into the actual commands and queries. This revolves around Command-Query Separation (CQS), a design principle for programs.
+
+Queries are not part of `cmds`. They are always viable, so they do not need to be included in that list.
 
 The categorical split for ops is:
 - `init`: begin the world
@@ -105,7 +107,7 @@ sokoban
 
 ### Persistence Layer
 
-This layer is optional.  It persists world state per a session id.  This is not an option on top of the normal Atomic CLI. Rather it is likely a separate CLI that operates over sessions — though both models may share a core library.
+This layer is optional. It may persist world state separately, but that is not what makes the CLI stateless. Server backing is also optional; either CLI can be file-backed, process-backed, or served over the network. The backing model is a separate concern from whether the CLI is stateful or stateless.
 
 ## Integrated CLI
 
@@ -173,18 +175,20 @@ It can be automated, like an automatic transmission.  But a manual transmission 
 
 Letting the agent drive the CLI does not mean the human GUI must mirror every move on its own.  It is possible to animate the agent's actions, make the work feel collaborative, but that animation layer will be complex to build.  This is nice to have, but something to initially defer.  The only necessity is the GUI keeps the data current.
 
-## Session CLI
+## Stateful CLI
 
-The other CLI sits on top of an ongoing session.
+The Stateful CLI sits on top of an identifiable session.
 
-It does not stay live.  It is turn based.  It is persistent in the sense that the session can be resumed and advanced over time.  That makes it a good fit for keeping state that develops over turns.
+It does not stay live. It is turn based. It is persistent in the sense that the same state can be resumed and advanced over time. That makes it a good fit for keeping state that develops over turns. It implies the data management is already provided; this is not BYOD.
+
+A stateful CLI requires a session id. That id is the anchor that identifies which state is being worked on.
 
 Since state can change while someone is looking at it, it can become stale. In a shared session, updates may come from a human, an agent, or both. Without some way to subscribe to changes, a view can go stale. That is not a corner case. It's normal.
 
-It can be useful to keep a separate admin tool (CLI) to managing sessions.
+It can be useful to keep a separate admin tool (CLI) for managing sessions.
 
 ### Session State
 
-The idea behind an integrated CLI was that collaboration was orchestrated inside the same runtime environment, inside the app itself.  So it brought the CLI api into that space instead of a separate text shell. It spoke in objects instead of text.  But that was before I understood the need for the full harness.  The better way of sharing is tracking a session and persisting and recalling app state.
+The idea behind an integrated CLI was that collaboration was orchestrated inside the same runtime environment, inside the app itself. So it brought the CLI API into that space instead of a separate text shell. It spoke in objects instead of text. But that was before I understood the need for the full harness. The better way of sharing is tracking a session and persisting and recalling app state.
 
-Agents were meant to operate turn-based, non-blocking CLIs. Thus, the CLI is not a real-time view, but a glimpse.  It is possible to write processes that subscribe to state change and allow operations to be hooked into these triggers.  Keeping real-time views is a harder problem.  It is cheaper to use concurrency hashes.  This approach requires no subscription layer, no events.
+Agents were meant to operate turn-based, non-blocking CLIs. Thus, the CLI is not a real-time view, but a glimpse. It is possible to write processes that subscribe to state change and allow operations to be hooked into these triggers. Keeping real-time views is a harder problem. It is cheaper to use concurrency hashes. This approach requires no subscription layer, no events.
