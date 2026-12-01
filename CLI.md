@@ -41,19 +41,19 @@ Ask:
 
 - Is this request-response or background work?
 - Is this destined to run in a certain environment (e.g., a harness)?
-- Are mutliple actors interacting with the same state?
+- Are mutliple actors (front ends) interacting with the same state?
+  - If so, how is each kept abreast of change?
 - Is the caller human, CLI, browser, other service, or scheduler?
 - Who owns the state?
-    - client
-    - server
-    - shared store
+  - client
+  - server
+  - shared store
 - Does state need to survive process death?
 - Is the work short-lived or long-running?
 - How often will it be called?
 - What latency is acceptable?
 - Do we need HTTP, CLI, queue, job, or session semantics?
 - Do we need a live service or a turn-based run?
-- Can the adapter stay thin, or does the use case need a richer shell?
 
 If the answers point to:
 - immediate response → HTTP server / function
