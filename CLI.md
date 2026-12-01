@@ -41,6 +41,7 @@ Ask:
 
 - Is this request-response or background work?
 - Is this destined to run in a certain environment (e.g., a harness)?
+- Are mutliple actors interacting with the same state?
 - Is the caller human, CLI, browser, other service, or scheduler?
 - Who owns the state?
     - client
@@ -60,7 +61,7 @@ If the answers point to:
 - persistent interaction → service / session server
 - human or script control → CLI
 
-Regardless, in this model the controls wrap a functional core housing a long-lived or reconstituted, in-memory store.  The interaction use case shapes the adapter and mechanics of the port which gets implemented.
+Regardless, in this model the controls wrap a functional core housing a long-lived or reconstituted, in-memory store.  The interaction use case shapes the adapter and mechanics of the port being implemented.
 
 ### Concurrency Checks
 
