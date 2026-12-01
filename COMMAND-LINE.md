@@ -50,13 +50,13 @@ Recommended shape:
 - return `null` when the command is valid
 - return an array of issues when it is not
 
-## Well-formed check
-A cheap check can answer whether the command is well formed before deeper validation runs.
+## Full check
+A cheap check can answer whether the command is full before deeper validation runs.
 
 Recommended name:
-- `wellFormed`
+- `full`
 
-This check should only look at structure. It should not apply app rules or current-state logic.
+This check returns a boolean. It only answers whether the command is not partial. It confirms that all required parts are present. It goes no farther than that.
 
 That keeps the contract small and easy to use.
 
@@ -131,4 +131,4 @@ That end check may be deterministic or probabilistic.
 - It should help reduce the choice set without pretending to solve every case up front.
 - It works best when the core keeps the rules pure and the shell handles dispatch and validation.
 - It can be used by a browser UI, a CLI-like shell, or an AI loop.
-- `commands`, `wellFormed`, and `validate` form the prep layer before dispatch happens elsewhere.
+- `commands`, `full`, and `validate` form the prep layer before dispatch happens elsewhere.
