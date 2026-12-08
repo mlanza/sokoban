@@ -4,9 +4,8 @@
 Sokoban moved from a **simple shell component** to a **message-aware actor**.
 The key progression was:
 1. start with plain functions that mutate state through the shell,
-2. add `act` as the public message gate,
-3. add `actuate` as the state-transition step,
-4. keep an internal **event record** so the game can be replayed from the initial snapshot.
+2. move to an `IActor` stage where `act` vets commands, `actuate` records events and applies them, and the shell keeps an internal event record,
+3. keep replay available from the initial snapshot plus the event record.
 
 This is now part of the repo’s **functional core, imperative shell** shape:
 - the core stays pure and rules-focused,
@@ -60,23 +59,17 @@ This was the simpler approach:
 That stage is useful because it keeps the game small and testable.
 It also gives a clear starting point before adding structure.
 
-### Stage 2: command messages
-The next step was to let the shell accept messages.
-Commands became the visible input surface.
-The shell began to distinguish between:
-- a message being received,
-- a message being accepted,
-- a message producing a state change.
+### Stage 2: `IActor`
+This is the main message-aware stage.
+Commands and events belong together here.
+The shell exposes the actor API:
+- `act(command)` vets the incoming message
+- `actuate(event)` records the event and applies it
 
-### Stage 3: event actuation
-Once commands were vetted, they were turned into events.
-That is where the actor idea became real.
-A command is not the same thing as an event:
-- command = request
-- event = recorded fact
+A command is still a request, and an event is still a recorded fact, but they are both part of the same actor protocol stage.
 
-### Stage 4: replay
-The shell now keeps an event history.
+### Stage 3: replay
+The shell keeps an event history.
 That gives a clean recovery path:
 - initial snapshot + event record = current world
 - no command history needed for replay
@@ -145,8 +138,8 @@ Otherwise, destructure for clarity.
 If we return to this later, remember the shape:
 
 - the shell was upgraded in steps,
-- messages became commands,
-- commands became events,
+- messages became the actor protocol,
+- commands and events lived together in `IActor`,
 - events became replayable history,
 - the browser and CLI still share the same actor surface,
 - and the code should stay readable by favoring destructuring over helper noise.
