@@ -20,6 +20,7 @@ The work is in a good place. The main question now is what shape to grow next wi
   - keep the command/help surface honest and obvious
 
 - [ ] **Defer the daemon / multi-session future until the shell is proven solid**
+  - see [`daemon.md`](./daemon.md) for the intended shape
   - the daemon is a hard line and only happens when the core/shell jobs are done
   - keep the headless component dependable wherever it lives
   - when the time comes, think through whether sessions share only source, or more than source

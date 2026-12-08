@@ -15,7 +15,7 @@ cat ./levels.sok | sok
 
 ## Sokoban CLI
 
-Run the game via the command line to give agents a useful command surface.  See [ATOMIC-CLI.md](./ATOMIC-CLI.md).
+Run the game via the command line to give agents a useful command surface.  See [ATOMIC-CLI.md](./ATOMIC-CLI.md) and the future multi-session note in [daemon.md](./daemon.md).
 
 Load a level and make a few moves:
 

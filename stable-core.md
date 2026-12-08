@@ -25,6 +25,7 @@ The UI layer is separate:
 - it may use dependency injection or data to specialize behavior
 - it may coordinate small steps around the component lifecycle
 - but it should stay light and mostly defer to the core and shell
+- for the future multi-session daemon shape, see [`daemon.md`](./daemon.md)
 
 ## What “stable” means here
 

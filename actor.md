@@ -150,6 +150,7 @@ If we return to this later, remember the shape:
 - `state` is the convention for that comprehensive atom value,
 - `boot` owns startup fetching and returns raw source for later loading,
 - the browser and CLI still share the same actor surface,
+- the shell is still a single-session headless component; a future multi-session daemon belongs in [`daemon.md`](./daemon.md),
 - and the code should stay readable by favoring destructuring over helper noise.
 
 That is the whole move in miniature.

@@ -25,6 +25,9 @@ The wrappers should configure and orchestrate lightly; they should not become se
   - They wire input/output.
   - They supply configuration.
   - They react to events.
+- [`daemon.md`](./daemon.md) captures the planned future multi-session wrapper shape.
+  - The shell remains a single-session headless component.
+  - A daemon can manage many shell instances later.
 
 ## What we clarified
 
