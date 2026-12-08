@@ -46,7 +46,7 @@ cat state.json | sokoban c move down > state.json # overwrite as desired
 Trim a loaded state when an agent wants a smaller payload to carry between turns:
 
 ```sh
-sokoban init 1 --file ./levels.sok | sokoban c boot | sokoban c trim
+sokoban --agent init 1 --file ./levels.sok | sokoban --agent c boot | sokoban --agent c trim
 ```
 
 ## License

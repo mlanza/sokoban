@@ -68,6 +68,7 @@ function legend() {
   };
 }
 
+const agentMode = Deno.args.includes("--agent") || Deno.args.includes("-a");
 const catalog = sourceCatalog();
 
 function restore(state){
@@ -142,13 +143,15 @@ function commands() {
       });
     });
 
-  group
-    .command("trim", "Drop parsed level data after a level is in play and print the updated world state as JSON.")
-    .action(function () {
-      return cmd(function($s){
-        _.act($s, {type: "trim"});
+  if (agentMode) {
+    group
+      .command("trim", "Drop parsed level data after a level is in play and print the updated world state as JSON.")
+      .action(function () {
+        return cmd(function($s){
+          _.act($s, {type: "trim"});
+        });
       });
-    });
+  }
 
   group
     .command("next", "Load the next level and print the updated world state as JSON.")
@@ -288,6 +291,7 @@ Returns:
 try {
   const cli = new Command()
     .name("sokoban")
+    .globalOption("-a, --agent", "Mark this invocation as agent-run.")
     .description("Get started by reviewing the legend, then choosing a level.\nUse commands to change 🤚 state. Use queries to inspect 👀 it.\nWritten for humans and robots alike.");
 
   const init = cli
