@@ -1,11 +1,29 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import { IActor } from "../libs/atomic/core.js";
-import { up, down, right, left, actuate as applyEvent, replay, solved } from "./core.js";
+import { parse } from "../sok/parse.js";
+import { levelAt, surrounding, structureSok, up, down, right, left, actuate as applyEvent, replay, solved } from "./core.js";
 
 const moveByDirection = { up, down, right, left };
 const validTriggers = ["boot", "booted", "next", "prev", "loaded"];
 const validCommands = ["boot", "move", "reset", "load", "next", "prev"];
+
+async function readText(file) {
+  if (file == null) {
+    throw new Error("Cannot boot without a file.");
+  }
+
+  if (typeof Deno !== "undefined" && typeof Deno.readTextFile === "function" && !/^https?:\/\//.test(file)) {
+    return await Deno.readTextFile(file);
+  }
+
+  const response = await fetch(file);
+  if (!response.ok) {
+    throw new Error(`Failed to load ${file}: ${response.status} ${response.statusText}`);
+  }
+
+  return await response.text();
+}
 
 function Sokoban(seed) {
   this.$state = $.atom(seed);
@@ -40,7 +58,7 @@ function applyWorldEvent(self, event) {
     throw new Error("No board loaded.");
   }
 
-  const events = state.events.concat([event]);
+  const events = (state.events ?? []).concat([event]);
   const board = replay(initial, events);
   const nextState = {
     ...state,
@@ -77,9 +95,24 @@ function move(self, details) {
   return applyWorldEvent(self, { type: "moved", details: { direction } });
 }
 
-function boot(self) {
+async function boot(self) {
+  const state = _.deref(self.$state);
   emit(self, "boot");
-  return _.deref(self.$state);
+
+  const text = await readText(state.file);
+  const model = structureSok(parse(text));
+  const levels = model.levels;
+  const current = levelAt(levels, state.level);
+
+  if (current == null) {
+    throw new Error(`Cannot find level ${state.level + 1}.`);
+  }
+
+  const { prev, next } = surrounding(levels, state.level);
+  $.reset(self.$state, { ...state, levels });
+  const loaded = load(self, { current, level: state.level, prev, next });
+  emit(self, "booted");
+  return loaded;
 }
 
 function reset(self) {
@@ -111,14 +144,35 @@ function load(self, details = {}) {
   return nextState;
 }
 
+function navigate(self, offset) {
+  const state = _.deref(self.$state);
+  const levels = state.levels;
+
+  if (levels == null) {
+    throw new Error("No levels loaded.");
+  }
+
+  const index = state.level + offset;
+  const current = levelAt(levels, index);
+
+  if (current == null) {
+    return state;
+  }
+
+  const { prev, next } = surrounding(levels, index);
+  return load(self, { current, level: index, prev, next });
+}
+
 function next(self) {
+  const state = navigate(self, 1);
   emit(self, "next");
-  return _.deref(self.$state);
+  return state;
 }
 
 function prev(self) {
+  const state = navigate(self, -1);
   emit(self, "prev");
-  return _.deref(self.$state);
+  return state;
 }
 
 function act(self, command) {

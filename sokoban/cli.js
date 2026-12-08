@@ -3,28 +3,8 @@
 import { Command } from "jsr:@cliffy/command";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { parse } from "../sok/parse.js";
 import * as core from "./core.js";
 import * as shell from "./shell.js";
-
-async function readText(file) {
-  if (file) {
-    if (/^https?:\/\//.test(file)) {
-      return await (await fetch(file)).text();
-    }
-
-    return Deno.readTextFile(file);
-  }
-
-  if (!Deno.stdin.isTerminal()) {
-    const text = await new Response(Deno.stdin.readable).text();
-    if (text.trim().length > 0) {
-      return text;
-    }
-  }
-
-  throw new CliError("Provide level text with --file or on stdin.");
-}
 
 class CliError extends Error {
   constructor(message, code = 64) {
@@ -90,13 +70,20 @@ function exitWithError(err) {
 
 function commands() {
   async function cmd(f){
-    $.doto(
-      restore(await readJsonFromStdin()),
-      f,
-      _.comp(print, _.deref));
+    const $s = restore(await readJsonFromStdin());
+    await f($s);
+    print(_.deref($s));
   }
 
   const group = new Command().description("State-changing operations. Pipe state into commands to get new state.");
+
+  group
+    .command("boot", "Load the current level from the staged file and print the updated world state as JSON.")
+    .action(function () {
+      return cmd(async function($s){
+        await _.act($s, {type: "boot"});
+      });
+    });
 
   group
     .command("reset", "Reset the current game state and print the updated world state as JSON.")
@@ -117,6 +104,22 @@ function commands() {
             throw new CliError(`Move ${idx + 1} (${direction}): ${err.message}`, err.code ?? 64);
           }
         }
+      });
+    });
+
+  group
+    .command("next", "Load the next level and print the updated world state as JSON.")
+    .action(function () {
+      return cmd(function($s){
+        _.act($s, {type: "next"});
+      });
+    });
+
+  group
+    .command("prev", "Load the previous level and print the updated world state as JSON.")
+    .action(function () {
+      return cmd(function($s){
+        _.act($s, {type: "prev"});
       });
     });
 
@@ -247,24 +250,8 @@ try {
   const init = cli
     .command("init <n:number>", "Choose a level from source text and print its world state as JSON.")
     .option("-f, --file <file:string>", "Read level text from a file path; otherwise read stdin.")
-    .action(async function (options, level) {
-      const text = await readText(options.file);
-      const model = core.structureSok(parse(text));
-      const current = core.levelAt(model.levels, level - 1);
-      const { prev, next } = core.surrounding(model.levels, level - 1);
-      if (current == null) {
-        throw new CliError(`Level not found: ${level}`);
-      }
-
-      const $s = shell.sokoban(core.init({
-        file: options.file ?? null,
-        level: level - 1,
-        prev,
-        next,
-      }));
-
-      _.act($s, { type: "load", details: { current, level: level - 1, prev, next } });
-      print(_.deref($s));
+    .action(function (options, level) {
+      print(core.init({ file: options.file ?? null, level: level - 1 }));
     });
 
   init.example("stdin", "cat ./levels.sok | sokoban init 1");

@@ -2,7 +2,6 @@ import _ from "./libs/atomic_/core.js";
 import $ from "./libs/atomic_/shell.js";
 import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
-import {parse} from "./sok/parse.js";
 import * as s from "./sokoban/core.js";
 import * as c from "./sokoban/shell.js";
 
@@ -24,43 +23,7 @@ const $s = c.sokoban(s.init({
   level,
 })); //headless component!
 
-let data = null;
 let solvedTimer = null;
-
-function loadLevel(index) {
-  if (data == null) {
-    return;
-  }
-
-  const current = s.levelAt(data.levels, index);
-  const { prev, next } = s.surrounding(data.levels, index);
-
-  if (current == null) {
-    return;
-  }
-
-  if (solvedTimer != null) {
-    clearTimeout(solvedTimer);
-    solvedTimer = null;
-  }
-
-  dom.removeClass(document.body, "solved");
-  _.act($s, { type: "load", details: { current, level: index, prev, next } });
-}
-
-$.on($s, "boot", async function(){
-  const { file, level } = _.deref($s);
-  const sokText = await fetch(file).then(function(r){
-    if (!r.ok) {
-      throw new Error(`Failed to load levels.sok: ${r.status} ${r.statusText}`);
-    }
-    return r.text();
-  });
-
-  data = s.structureSok(parse(sokText));
-  loadLevel(level);
-  $.trigger($s, "booted");
-});
 
 reg({$s, s});
 
@@ -73,18 +36,18 @@ $.on($s, "reset", function(){
   },1000);
 });
 
-$.on($s, "next", function(){
+$.on($s, "loaded", function(){
   const state = _.deref($s);
-  if (state.next != null) {
-    loadLevel(state.next);
-  }
-});
 
-$.on($s, "prev", function(){
-  const state = _.deref($s);
-  if (state.prev != null) {
-    loadLevel(state.prev);
+  dom.text(dom.sel1("title"), `Level ${state.level + 1} | Sokoban`);
+  dom.text(dom.sel1("span", lvl), state.level + 1);
+
+  if (solvedTimer != null) {
+    clearTimeout(solvedTimer);
+    solvedTimer = null;
   }
+
+  dom.removeClass(document.body, "solved");
 });
 
 $.on($s, "solved", function(){
@@ -168,8 +131,6 @@ $.sub($s, function([curr, prior]){
   }
 });
 
-loadLevel(level);
-
 //wire up controls
 const $keys = $.chan(document, "keydown");
 
@@ -224,4 +185,4 @@ const unsub = _.does(
 
 $.on($s, "solved", unsub);
 
-_.act($s, {type: "boot"});
+await _.act($s, {type: "boot"});
