@@ -1,5 +1,7 @@
 {
   "tasks": {
-    "serve": "deno run --allow-net --allow-read serve.js"
+    "serve": "deno run --allow-net --allow-read serve.js",
+    "check-cli-agent": "deno run --allow-read --allow-run scripts/check-cli-agent.js",
+    "check": "deno check main.js sokoban/boot.js sokoban/shell.js sokoban/core.js sokoban/cli.js sokoban/catalog.js && deno task check-cli-agent"
   }
 }

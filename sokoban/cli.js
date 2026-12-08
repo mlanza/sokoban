@@ -111,7 +111,9 @@ function commands() {
     });
   }
 
-  const group = new Command().description("State-changing operations. Pipe state into commands to get new state.");
+  const group = new Command().description(agentMode
+    ? "State-changing operations. Pipe state into commands to get new state."
+    : "State-changing operations. Pipe state into commands to get new state.");
 
   group
     .command("boot", "Load the current level from the staged file and print the updated world state as JSON.")
@@ -145,7 +147,7 @@ function commands() {
 
   if (agentMode) {
     group
-      .command("trim", "Drop parsed level data after a level is in play and print the updated world state as JSON.")
+      .command("trim", "Agent-only: drop parsed level data after a level is in play and print the updated world state as JSON.")
       .action(function () {
         return cmd(function($s){
           _.act($s, {type: "trim"});
@@ -292,7 +294,7 @@ try {
   const cli = new Command()
     .name("sokoban")
     .globalOption("-a, --agent", "Mark this invocation as agent-run.")
-    .description("Get started by reviewing the legend, then choosing a level.\nUse commands to change 🤚 state. Use queries to inspect 👀 it.\nWritten for humans and robots alike.");
+    .description("Get started by reviewing the legend, then choosing a level.\nUse commands to change 🤚 state. Use queries to inspect 👀 it.\nWritten for humans and robots alike.\nUse --agent for machine-run invocations.");
 
   const init = cli
     .command("init <n:number>", "Choose a level from source text and print its world state as JSON.")

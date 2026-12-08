@@ -29,9 +29,21 @@ function assert(condition, message) {
   }
 }
 
+function stripAnsi(text) {
+  return text.replace(/\x1B\[[0-9;]*m/g, "");
+}
+
 const help = await run(["--help"]);
 assert(help.code === 0, "Expected --help to exit successfully.");
-assert(help.stdout.includes("--agent"), "Expected help to advertise --agent.");
+assert(stripAnsi(help.stdout).includes("--agent"), "Expected help to advertise --agent.");
+
+const commandHelp = await run(["c", "--help"]);
+assert(commandHelp.code === 0, "Expected command help to exit successfully.");
+assert(!/\n\s+trim\s/m.test(stripAnsi(commandHelp.stdout)), "Expected trim to stay hidden without --agent.");
+
+const agentCommandHelp = await run(["--agent", "c", "--help"]);
+assert(agentCommandHelp.code === 0, "Expected agent command help to exit successfully.");
+assert(/\n\s+trim\s/m.test(stripAnsi(agentCommandHelp.stdout)), "Expected trim to appear in agent mode.");
 
 const init = await run(["--agent", "init", "1", "--file", "./levels.sok"]);
 assert(init.code === 0, `Expected init to succeed: ${init.stderr}`);
@@ -54,5 +66,11 @@ assert(move.code === 0, `Expected move to succeed after trim: ${move.stderr}`);
 const status = await run(["--agent", "q", "status"], move.stdout);
 assert(status.code === 0, `Expected status to succeed: ${status.stderr}`);
 assert(/"match":true/.test(status.stdout), "Expected a playable world state after move.");
+
+const next = await run(["--agent", "c", "next"], trim.stdout);
+assert(next.code === 0, `Expected next to remain stable after trim: ${next.stderr}`);
+const nextState = JSON.parse(next.stdout);
+assert(nextState.level === JSON.parse(trim.stdout).level, "Expected next to be a no-op after trim.");
+assert(nextState.board != null, "Expected next to preserve the live board after trim.");
 
 console.log("CLI agent contract checks passed.");
