@@ -148,7 +148,7 @@ If we return to this later, remember the shape:
 - events became replayable history,
 - `core.init(...)` seeds the full world state,
 - `state` is the convention for that comprehensive atom value,
-- `boot` owns startup fetching and loading,
+- `boot` owns startup fetching and returns raw source for later loading,
 - the browser and CLI still share the same actor surface,
 - and the code should stay readable by favoring destructuring over helper noise.
 

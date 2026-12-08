@@ -2,6 +2,7 @@ import _ from "./libs/atomic_/core.js";
 import $ from "./libs/atomic_/shell.js";
 import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
+import {parse} from "./sok/parse.js";
 import * as s from "./sokoban/core.js";
 import boot from "./sokoban/boot.js";
 import * as c from "./sokoban/shell.js";
@@ -24,7 +25,33 @@ const $s = c.sokoban(s.init({
   level,
 }), boot); //headless component!
 
+let data = null;
 let solvedTimer = null;
+
+function loadLevel(index) {
+  if (data == null) {
+    return;
+  }
+
+  const current = s.levelAt(data.levels, index);
+  const { prev, next } = s.surrounding(data.levels, index);
+
+  if (current == null) {
+    return;
+  }
+
+  _.act($s, {
+    type: "load",
+    details: {
+      current,
+      level: index,
+      prev,
+      next,
+      levels: data.levels,
+      events: [],
+    },
+  });
+}
 
 reg({$s, s});
 
@@ -35,6 +62,12 @@ $.on($s, "reset", function(){
   setTimeout(function(){
     location.reload(true);
   },1000);
+});
+
+$.on($s, "booted", function(){
+  const state = _.deref($s);
+  data = s.structureSok(parse(state.source));
+  loadLevel(state.level);
 });
 
 $.on($s, "loaded", function(){

@@ -270,6 +270,7 @@ export function init({ file = null, level = 0, prev = null, next = null } = {}) 
     level,
     prev,
     next,
+    source: null,
     levels: null,
     board: null,
     initial: null,

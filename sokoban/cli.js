@@ -3,6 +3,7 @@
 import { Command } from "jsr:@cliffy/command";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
+import { parse } from "../sok/parse.js";
 import * as core from "./core.js";
 import boot from "./boot.js";
 import * as shell from "./shell.js";
@@ -95,13 +96,37 @@ function commands() {
     print(_.deref($s));
   }
 
+  async function bootAndLoad($s) {
+    await _.act($s, {type: "boot"});
+    const state = _.deref($s);
+    const model = core.structureSok(parse(state.source));
+    const current = core.levelAt(model.levels, state.level);
+
+    if (current == null) {
+      throw new CliError(`Level not found: ${state.level + 1}.`);
+    }
+
+    const { prev, next } = core.surrounding(model.levels, state.level);
+    await _.act($s, {
+      type: "load",
+      details: {
+        current,
+        level: state.level,
+        prev,
+        next,
+        levels: model.levels,
+        events: [],
+      },
+    });
+  }
+
   const group = new Command().description("State-changing operations. Pipe state into commands to get new state.");
 
   group
     .command("boot", "Load the current level from the staged file and print the updated world state as JSON.")
     .action(function () {
       return cmd(async function($s){
-        await _.act($s, {type: "boot"});
+        await bootAndLoad($s);
       });
     });
 

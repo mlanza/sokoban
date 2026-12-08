@@ -1,6 +1,3 @@
-import { parse } from "../sok/parse.js";
-import { levelAt, surrounding, structureSok } from "./core.js";
-
 async function readText(file) {
   if (file == null) {
     throw new Error("Cannot boot without a file.");
@@ -20,22 +17,10 @@ async function readText(file) {
 
 const boot = {
   async boot(state) {
-    const text = await readText(state.file);
-    const model = structureSok(parse(text));
-    const levels = model.levels;
-    const current = levelAt(levels, state.level);
-
-    if (current == null) {
-      throw new Error(`Cannot find level ${state.level + 1}.`);
-    }
-
-    const { prev, next } = surrounding(levels, state.level);
+    const source = await readText(state.file);
     return {
       ...state,
-      levels,
-      current,
-      prev,
-      next,
+      source,
     };
   },
 };

@@ -88,9 +88,15 @@ async function boot(self) {
 
   emit(self, "boot");
   const nextState = await adapter.boot(state);
-  const loaded = load(self, nextState);
+  const merged = {
+    ...state,
+    ...nextState,
+    events: _.toArray(nextState.events ?? state.events ?? []),
+  };
+
+  $.reset(self.$state, merged);
   emit(self, "booted");
-  return loaded;
+  return _.deref(self.$state);
 }
 
 function reset(self) {
@@ -140,7 +146,7 @@ function navigate(self, offset) {
 
   const prev = _.get(levels, index - 1, null) == null ? null : index - 1;
   const next = _.get(levels, index + 1, null) == null ? null : index + 1;
-  return load(self, { current, level: index, prev, next });
+  return load(self, { current, level: index, prev, next, events: [] });
 }
 
 function next(self) {
