@@ -153,6 +153,14 @@ function commands() {
     });
 
   group
+    .command("trim", "Drop parsed level data after a level is in play and print the updated world state as JSON.")
+    .action(function () {
+      return cmd(function($s){
+        _.act($s, {type: "trim"});
+      });
+    });
+
+  group
     .command("next", "Load the next level and print the updated world state as JSON.")
     .action(function () {
       return cmd(function($s){

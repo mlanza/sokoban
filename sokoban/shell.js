@@ -5,7 +5,7 @@ import { up, down, right, left, actuate as applyEvent, replay, solved } from "./
 
 const moveByDirection = { up, down, right, left };
 const validTriggers = ["boot", "booted", "loaded"];
-const validCommands = ["boot", "move", "reset", "load", "next", "prev"];
+const validCommands = ["boot", "move", "reset", "load", "trim", "next", "prev"];
 
 function Sokoban(seed, boot = null) {
   this.$state = $.atom(seed);
@@ -129,6 +129,19 @@ function load(self, details = {}) {
   return nextState;
 }
 
+function trim(self) {
+  const state = _.deref(self.$state);
+  const nextState = {
+    ...state,
+    levels: null,
+    prev: null,
+    next: null,
+  };
+
+  $.reset(self.$state, nextState);
+  return nextState;
+}
+
 function navigate(self, offset) {
   const state = _.deref(self.$state);
   const levels = state.levels;
@@ -173,6 +186,8 @@ function act(self, command) {
       return reset(self);
     case "load":
       return load(self, command.details ?? {});
+    case "trim":
+      return trim(self);
     case "next":
       return next(self);
     case "prev":
