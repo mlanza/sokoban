@@ -29,12 +29,10 @@ const $s = c.sokoban(s.init({
 
 let solvedTimer = null;
 
-function loadLevel(index) {
+function loadLevel(level) {
   _.act($s, {
     type: "load",
-    details: {
-      level: index,
-    },
+    details: { level },
   });
 }
 
