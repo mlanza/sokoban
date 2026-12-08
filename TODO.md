@@ -1,92 +1,44 @@
 # TODO
 
-This note is the planning stub for the next cut of the Sokoban app shell.
+This is the next-session sketch, not a detailed task list.
 
-It is intentionally not broken into detailed tasks yet. The point here is to name the shape of the work and the reason for it.
+The work is in a good place. The main question now is what shape to grow next without losing the stable-core / thin-wrapper design.
 
-## Goal
+## Broad stroke ideas
 
-Build front end options that share the same basic shape:
+- [ ] **Keep the shell universal**
+  - preserve `sokoban/shell.js` as the shared live component
+  - avoid letting wrapper-specific policy leak back into it
 
-- one `index.html` path that can run the core directly, without a headless service
-- one path that uses a headless service
+- [ ] **Decide how far the catalog adapter should go**
+  - keep level resolution separate from boot
+  - decide whether other lookup strategies deserve the same adapter shape later
 
-The app should still feel like the same system in both cases, not like a massive infrastructural fork.
+- [ ] **Keep the CLI agent contract explicit**
+  - `--agent` stays the universal machine-run flag
+  - `trim` remains agent-only tooling for context conservation, not gameplay
+  - keep the command/help surface honest and obvious
 
-The front end should support:
+- [ ] **Prepare for a daemon / multi-session future**
+  - think through whether sessions share only source, or more than source
+  - keep live world state per session
+  - leave room for a supervisor process without baking it into the shell
 
-- a browser UI
-- a CLI client
-- multiple simultaneous viewers
-- replayable change history for animation
-- a thin adapter layer at the edge
+- [ ] **Explore the direct-browser path**
+  - a browser mode that can run with less orchestration
+  - keep the UI light so it only wires inputs, outputs, and a little event response
 
-## Why
+- [ ] **Keep the event chronicle useful**
+  - preserve the idea that `events` are an audit trail first
+  - replay is a capability, but the chronicle should stay easy to inspect
 
-Sokoban is the demo, but it is not the real target.
+- [ ] **Tighten docs as the next shape settles**
+  - keep `stable-core.md` current
+  - keep `architecture.md` current
+  - keep `README.md` aligned with actual command usage
 
-This is a proof of concept for a more serious app where:
+## Good stopping rule
 
-- the core stays stable
-- the UI is only one front end
-- the same core can run directly in the browser or behind a service
-- a CLI can also drive changes
-- the server publishes change notices to keep clients honest
-- the front end can animate discrete moves, not just snap to final state
-- the shape stays familiar even when the deployment model changes
+If a future change starts to feel like a second engine, stop and re-check the boundary.
 
-## Shape
-
-The intended shape is:
-
-- **many sessions**
-- **one direct-browser mode**
-- **one headless-server mode**
-- **many clients**
-- **stateful core**
-- **event log / replayable events**
-- **SSE for client notifications** when a service is in play
-- **normal HTTP for commands** when a service is in play
-
-## Design note
-
-This is more than a plain request-response API.
-
-A client needs to know about each meaningful side effect so it can:
-
-- animate the move
-- stay in sync after a pause
-- reconcile if it falls behind
-- let both browser and CLI participate without special cases
-
-That implies a replayable event stream, not just a final state snapshot.
-
-## Relation to Atomic
-
-This follows the same general instinct as Atomic:
-
-- keep the core small and direct
-- let the browser act like a cheap CLI when possible
-- avoid fat adapters
-
-The difference is that this version is a full implementation with a real headless server and SSE-based fan-out to clients.
-
-## Caution
-
-For Sokoban this is likely overkill.
-
-That is fine. The point is to build a miniature version of the communication model that can later be reused in a more serious system.
-
-## Later TODOs
-
-Break this into concrete tasks later:
-
-- server shape
-- session state model
-- event log
-- command handling
-- snapshot + replay flow
-- SSE subscription
-- browser client sync
-- CLI client sync
-- validation and recovery
+If it still feels like a thin wrapper around the same core, it is probably on the right track.
