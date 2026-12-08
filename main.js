@@ -83,18 +83,18 @@ $.on($s, "solved", function(){
 });
 
 $.sub($s, function([curr, prior]){
-  const { board, level } = curr;
-  if (board == null) {
+  const { board: gameBoard, level } = curr;
+  if (gameBoard == null) {
     return;
   }
 
-  const { worker, crates, fixtures, source } = board;
+  const { worker, crates, fixtures, source } = gameBoard;
   const [x, y] = worker;
 
   if (prior?.board) {
     const { board: priorBoard, level: priorLevel } = prior;
     if (level === priorLevel) {
-      if (board.crates !== priorBoard.crates) {
+      if (gameBoard.crates !== priorBoard.crates) {
         $.eachIndexed(function(idx, crate){
           const [x, y] = crate;
           const old = priorBoard.crates[idx];
@@ -103,9 +103,9 @@ $.sub($s, function([curr, prior]){
               dom.attr(_, "data-x", x),
               dom.attr(_, "data-y", y));
           }
-        }, board.crates);
+        }, gameBoard.crates);
       }
-      if (board.worker !== priorBoard.worker) {
+      if (gameBoard.worker !== priorBoard.worker) {
         $.doto(dom.sel1("#worker", board),
           dom.attr(_, "data-x", x),
           dom.attr(_, "data-y", y));
