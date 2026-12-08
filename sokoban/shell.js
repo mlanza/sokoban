@@ -131,7 +131,7 @@ function load(self, details = {}) {
 
 function trim(self) {
   const state = _.deref(self.$state);
-  const { source, levels, prev, next, ...nextState } = state;
+  const nextState = _.dissoc(state, "source", "levels", "prev", "next");
 
   $.reset(self.$state, nextState);
   return nextState;
