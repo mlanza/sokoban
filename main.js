@@ -25,16 +25,17 @@ const $s = c.sokoban(s.init({
   level,
 }), boot); //headless component!
 
-let data = null;
+let sourceText = null;
 let solvedTimer = null;
 
 function loadLevel(index) {
-  if (data == null) {
+  if (sourceText == null) {
     return;
   }
 
-  const current = s.levelAt(data.levels, index);
-  const { prev, next } = s.surrounding(data.levels, index);
+  const model = s.structureSok(parse(sourceText));
+  const current = s.levelAt(model.levels, index);
+  const { prev, next } = s.surrounding(model.levels, index);
 
   if (current == null) {
     return;
@@ -47,7 +48,7 @@ function loadLevel(index) {
       level: index,
       prev,
       next,
-      levels: data.levels,
+      levels: model.levels,
       events: [],
     },
   });
@@ -66,7 +67,7 @@ $.on($s, "reset", function(){
 
 $.on($s, "booted", function(){
   const state = _.deref($s);
-  data = s.structureSok(parse(state.source));
+  sourceText = state.source;
   loadLevel(state.level);
 });
 
