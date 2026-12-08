@@ -3,6 +3,7 @@ import $ from "./libs/atomic_/shell.js";
 import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
 import * as s from "./sokoban/core.js";
+import boot from "./sokoban/boot.js";
 import * as c from "./sokoban/shell.js";
 
 const div = dom.tag('div');
@@ -21,7 +22,7 @@ dom.text(dom.sel1("span", lvl), level + 1);
 const $s = c.sokoban(s.init({
   file: "./levels.sok",
   level,
-})); //headless component!
+}), boot); //headless component!
 
 let solvedTimer = null;
 

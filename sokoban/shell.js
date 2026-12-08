@@ -1,32 +1,15 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import { IActor } from "../libs/atomic/core.js";
-import { parse } from "../sok/parse.js";
-import { levelAt, surrounding, structureSok, up, down, right, left, actuate as applyEvent, replay, solved } from "./core.js";
+import { up, down, right, left, actuate as applyEvent, replay, solved } from "./core.js";
 
 const moveByDirection = { up, down, right, left };
 const validTriggers = ["boot", "booted", "loaded"];
 const validCommands = ["boot", "move", "reset", "load", "next", "prev"];
 
-async function readText(file) {
-  if (file == null) {
-    throw new Error("Cannot boot without a file.");
-  }
-
-  if (typeof Deno !== "undefined" && typeof Deno.readTextFile === "function" && !/^https?:\/\//.test(file)) {
-    return await Deno.readTextFile(file);
-  }
-
-  const response = await fetch(file);
-  if (!response.ok) {
-    throw new Error(`Failed to load ${file}: ${response.status} ${response.statusText}`);
-  }
-
-  return await response.text();
-}
-
-function Sokoban(seed) {
+function Sokoban(seed, boot = null) {
   this.$state = $.atom(seed);
+  this.$boot = boot;
   this.$hist = $.hist(this.$state);
   this.$solved = $.map(function (state) {
     return state.board != null && solved(state.board);
@@ -97,22 +80,24 @@ function move(self, details) {
 
 async function boot(self) {
   const state = _.deref(self.$state);
-  emit(self, "boot");
+  const adapter = self.$boot;
 
-  const text = await readText(state.file);
-  const model = structureSok(parse(text));
-  const levels = model.levels;
-  const current = levelAt(levels, state.level);
-
-  if (current == null) {
-    throw new Error(`Cannot find level ${state.level + 1}.`);
+  if (adapter == null || typeof adapter.boot !== "function") {
+    throw new Error("No boot adapter provided.");
   }
 
-  const { prev, next } = surrounding(levels, state.level);
-  $.reset(self.$state, { ...state, levels });
-  const loaded = load(self, { current, level: state.level, prev, next });
+  emit(self, "boot");
+  const nextState = await adapter.boot(state);
+  const merged = {
+    ...state,
+    ...nextState,
+    events: _.toArray(nextState.events ?? state.events ?? []),
+  };
+
+  $.reset(self.$state, merged);
+  load(self, merged);
   emit(self, "booted");
-  return loaded;
+  return _.deref(self.$state);
 }
 
 function reset(self) {
@@ -153,13 +138,14 @@ function navigate(self, offset) {
   }
 
   const index = state.level + offset;
-  const current = levelAt(levels, index);
+  const current = _.get(levels, index, null);
 
   if (current == null) {
     return state;
   }
 
-  const { prev, next } = surrounding(levels, index);
+  const prev = _.get(levels, index - 1, null) == null ? null : index - 1;
+  const next = _.get(levels, index + 1, null) == null ? null : index + 1;
   return load(self, { current, level: index, prev, next });
 }
 
@@ -234,8 +220,8 @@ $.doto(Sokoban,
   _.implement($.IEvented, { on, trigger }),
   _.implement($.IDispatch, { dispatch }));
 
-export function sokoban(seed) {
-  return new Sokoban(seed);
+export function sokoban(seed, boot = null) {
+  return new Sokoban(seed, boot);
 }
 
 export default sokoban;

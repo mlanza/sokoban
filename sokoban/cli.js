@@ -4,7 +4,27 @@ import { Command } from "jsr:@cliffy/command";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import * as core from "./core.js";
+import boot from "./boot.js";
 import * as shell from "./shell.js";
+
+async function readText(file) {
+  if (file) {
+    if (/^https?:\/\//.test(file)) {
+      return await (await fetch(file)).text();
+    }
+
+    return Deno.readTextFile(file);
+  }
+
+  if (!Deno.stdin.isTerminal()) {
+    const text = await new Response(Deno.stdin.readable).text();
+    if (text.trim().length > 0) {
+      return text;
+    }
+  }
+
+  throw new CliError("Provide level text with --file or on stdin.");
+}
 
 class CliError extends Error {
   constructor(message, code = 64) {
@@ -48,7 +68,7 @@ function legend() {
 }
 
 function restore(state){
-  return shell.sokoban(state);
+  return shell.sokoban(state, boot);
 }
 
 const print = _.comp(console.log, JSON.stringify);
