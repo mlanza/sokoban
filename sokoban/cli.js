@@ -68,8 +68,26 @@ function legend() {
   };
 }
 
+const catalog = {
+  resolve(state, index) {
+    if (state.source == null) {
+      return null;
+    }
+
+    const model = core.structureSok(parse(state.source));
+    const current = core.levelAt(model.levels, index);
+
+    if (current == null) {
+      return null;
+    }
+
+    const { prev, next } = core.surrounding(model.levels, index);
+    return { current, prev, next };
+  },
+};
+
 function restore(state){
-  return shell.sokoban(state, boot);
+  return shell.sokoban(state, boot, catalog);
 }
 
 const print = _.comp(console.log, JSON.stringify);
@@ -99,22 +117,10 @@ function commands() {
   async function bootAndLoad($s) {
     await _.act($s, {type: "boot"});
     const state = _.deref($s);
-    const model = core.structureSok(parse(state.source));
-    const current = core.levelAt(model.levels, state.level);
-
-    if (current == null) {
-      throw new CliError(`Level not found: ${state.level + 1}.`);
-    }
-
-    const { prev, next } = core.surrounding(model.levels, state.level);
     await _.act($s, {
       type: "load",
       details: {
-        current,
         level: state.level,
-        prev,
-        next,
-        levels: model.levels,
         events: [],
       },
     });

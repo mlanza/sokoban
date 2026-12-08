@@ -7,9 +7,10 @@ const moveByDirection = { up, down, right, left };
 const validTriggers = ["boot", "booted", "loaded"];
 const validCommands = ["boot", "move", "reset", "load", "trim", "next", "prev"];
 
-function Sokoban(seed, boot = null) {
+function Sokoban(seed, boot = null, catalog = null) {
   this.$state = $.atom(seed);
   this.$boot = boot;
+  this.$catalog = catalog;
   this.$hist = $.hist(this.$state);
   this.$solved = $.map(function (state) {
     return state.board != null && solved(state.board);
@@ -31,6 +32,30 @@ function trigger(self, key, options) {
   }
 
   emit(self, key, options);
+}
+
+function resolveLevel(self, state, index) {
+  const catalog = self.$catalog;
+
+  if (catalog != null && typeof catalog.resolve === "function") {
+    return catalog.resolve(state, index);
+  }
+
+  const levels = state.levels;
+
+  if (levels == null) {
+    throw new Error("No levels loaded.");
+  }
+
+  const current = _.get(levels, index, null);
+
+  if (current == null) {
+    return null;
+  }
+
+  const prev = _.get(levels, index - 1, null) == null ? null : index - 1;
+  const next = _.get(levels, index + 1, null) == null ? null : index + 1;
+  return { current, prev, next, levels };
 }
 
 function applyWorldEvent(self, event) {
@@ -107,7 +132,9 @@ function reset(self) {
 
 function load(self, details = {}) {
   const state = _.deref(self.$state);
-  const board = details.current ?? details.board ?? null;
+  const index = details.level ?? state.level;
+  const resolved = details.current == null ? resolveLevel(self, state, index) : details;
+  const board = details.current ?? resolved?.current ?? details.board ?? null;
 
   if (board == null) {
     throw new Error("Cannot load without board data.");
@@ -115,14 +142,22 @@ function load(self, details = {}) {
 
   const nextState = {
     ...state,
-    levels: details.levels ?? state.levels,
-    level: details.level ?? state.level,
-    prev: details.prev ?? null,
-    next: details.next ?? null,
+    level: index,
+    prev: details.prev ?? resolved?.prev ?? null,
+    next: details.next ?? resolved?.next ?? null,
     board,
     initial: details.initial ?? board,
     events: _.toArray(details.events ?? state.events ?? []),
   };
+
+  if (details.levels != null) {
+    nextState.levels = details.levels;
+  } else if (self.$catalog == null && resolved?.levels != null) {
+    nextState.levels = resolved.levels;
+  } else {
+    nextState.levels = undefined;
+    delete nextState.levels;
+  }
 
   $.reset(self.$state, nextState);
   emit(self, "loaded");
@@ -139,22 +174,14 @@ function trim(self) {
 
 function navigate(self, offset) {
   const state = _.deref(self.$state);
-  const levels = state.levels;
-
-  if (levels == null) {
-    throw new Error("No levels loaded.");
-  }
-
   const index = state.level + offset;
-  const current = _.get(levels, index, null);
+  const resolved = resolveLevel(self, state, index);
 
-  if (current == null) {
+  if (resolved == null || resolved.current == null) {
     return state;
   }
 
-  const prev = _.get(levels, index - 1, null) == null ? null : index - 1;
-  const next = _.get(levels, index + 1, null) == null ? null : index + 1;
-  return load(self, { current, level: index, prev, next, events: [] });
+  return load(self, { level: index, ...resolved, events: [] });
 }
 
 function next(self) {
@@ -230,8 +257,8 @@ $.doto(Sokoban,
   _.implement($.IEvented, { on, trigger }),
   _.implement($.IDispatch, { dispatch }));
 
-export function sokoban(seed, boot = null) {
-  return new Sokoban(seed, boot);
+export function sokoban(seed, boot = null, catalog = null) {
+  return new Sokoban(seed, boot, catalog);
 }
 
 export default sokoban;

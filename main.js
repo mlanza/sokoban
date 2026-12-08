@@ -23,32 +23,33 @@ dom.text(dom.sel1("span", lvl), level + 1);
 const $s = c.sokoban(s.init({
   file: "./levels.sok",
   level,
-}), boot); //headless component!
+}), boot, catalog); //headless component!
 
-let sourceText = null;
+const catalog = {
+  resolve(state, index) {
+    if (state.source == null) {
+      return null;
+    }
+
+    const model = s.structureSok(parse(state.source));
+    const current = s.levelAt(model.levels, index);
+
+    if (current == null) {
+      return null;
+    }
+
+    const { prev, next } = s.surrounding(model.levels, index);
+    return { current, prev, next };
+  },
+};
+
 let solvedTimer = null;
 
 function loadLevel(index) {
-  if (sourceText == null) {
-    return;
-  }
-
-  const model = s.structureSok(parse(sourceText));
-  const current = s.levelAt(model.levels, index);
-  const { prev, next } = s.surrounding(model.levels, index);
-
-  if (current == null) {
-    return;
-  }
-
   _.act($s, {
     type: "load",
     details: {
-      current,
       level: index,
-      prev,
-      next,
-      levels: model.levels,
       events: [],
     },
   });
@@ -67,7 +68,6 @@ $.on($s, "reset", function(){
 
 $.on($s, "booted", function(){
   const state = _.deref($s);
-  sourceText = state.source;
   loadLevel(state.level);
 });
 
