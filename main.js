@@ -134,9 +134,8 @@ $.sub($s, function([curr, prior]){
   const rows = _.count(fixtures),
         cols = _.chain(fixtures, _.first, _.count);
 
-  $.doto(board,
-    dom.attr(_, "data-rows", rows),
-    dom.attr(_, "data-cols", cols));
+  dom.attr(board, "data-rows", rows);
+  dom.attr(board, "data-cols", cols);
 
   dom.html(board,
     _.chain(lay,
