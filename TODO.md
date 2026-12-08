@@ -19,8 +19,10 @@ The work is in a good place. The main question now is what shape to grow next wi
   - `trim` remains agent-only tooling for context conservation, not gameplay
   - keep the command/help surface honest and obvious
 
-- [ ] **Prepare for a daemon / multi-session future**
-  - think through whether sessions share only source, or more than source
+- [ ] **Defer the daemon / multi-session future until the shell is proven solid**
+  - the daemon is a hard line and only happens when the core/shell jobs are done
+  - keep the headless component dependable wherever it lives
+  - when the time comes, think through whether sessions share only source, or more than source
   - keep live world state per session
   - leave room for a supervisor process without baking it into the shell
 
