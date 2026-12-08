@@ -32,7 +32,9 @@ A few ideas are now better separated:
 - `catalog` is lookup.
 - `load` is level installation.
 - `trim` is an agent aid for conserving context, not a real game action.
-- `events` are a chronicle for audit and reconstruction, not mainly a replay gimmick.
+- `events` are a perfect audit trail: they show how the state came to be and let us inspect provenance.
+  - They are not being treated as the primary replay mechanism right now.
+  - `init` seeds the log empty, and `load` can reset it for a fresh level.
 - `--agent` is the universal machine-run flag for the CLI.
 
 That separation makes the system easier to read and reason about.

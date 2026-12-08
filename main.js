@@ -34,7 +34,6 @@ function loadLevel(index) {
     type: "load",
     details: {
       level: index,
-      events: [],
     },
   });
 }
