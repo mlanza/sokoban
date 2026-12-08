@@ -5,7 +5,7 @@ import { parse } from "../sok/parse.js";
 import { levelAt, surrounding, structureSok, up, down, right, left, actuate as applyEvent, replay, solved } from "./core.js";
 
 const moveByDirection = { up, down, right, left };
-const validTriggers = ["boot", "booted", "next", "prev", "loaded"];
+const validTriggers = ["boot", "booted", "loaded"];
 const validCommands = ["boot", "move", "reset", "load", "next", "prev"];
 
 async function readText(file) {
@@ -31,7 +31,7 @@ function Sokoban(seed) {
   this.$solved = $.map(function (state) {
     return state.board != null && solved(state.board);
   }, this.$state);
-  this.listeners = { boot: [], booted: [], reset: [], next: [], prev: [], loaded: [] };
+  this.listeners = { boot: [], booted: [], reset: [], loaded: [] };
 }
 
 function emit(self, key, options) {
@@ -136,7 +136,7 @@ function load(self, details = {}) {
     next: details.next ?? null,
     board,
     initial: details.initial ?? board,
-    events: _.toArray(details.events ?? []),
+    events: _.toArray(details.events ?? state.events ?? []),
   };
 
   $.reset(self.$state, nextState);
@@ -164,15 +164,11 @@ function navigate(self, offset) {
 }
 
 function next(self) {
-  const state = navigate(self, 1);
-  emit(self, "next");
-  return state;
+  return navigate(self, 1);
 }
 
 function prev(self) {
-  const state = navigate(self, -1);
-  emit(self, "prev");
-  return state;
+  return navigate(self, -1);
 }
 
 function act(self, command) {
@@ -217,8 +213,6 @@ function on(self, key, callback) {
     case "boot":
     case "booted":
     case "reset":
-    case "next":
-    case "prev":
     case "loaded":
       self.listeners[key].push(callback);
       break;
