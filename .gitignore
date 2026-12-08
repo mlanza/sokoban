@@ -2,3 +2,6 @@
 .DS_Store
 dist/
 packaging/neutralino/bin/
+
+.env
+.env.*

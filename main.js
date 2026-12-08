@@ -26,8 +26,23 @@ const sokText = await fetch("./levels.sok").then(function(r){
   return r.text();
 });
 const data = s.structureSok(parse(sokText));
-const {current, next, prev} = s.surrounding(data.levels, level);
-const $s = c.sokoban(level, current, next, prev); //headless component!
+const $s = c.sokoban(s.init({
+  file: "./levels.sok",
+  level,
+  ...s.surrounding(data.levels, level),
+})); //headless component!
+
+function loadLevel(index) {
+  const current = s.levelAt(data.levels, index);
+  const { prev, next } = s.surrounding(data.levels, index);
+
+  if (current == null) {
+    return;
+  }
+
+  dom.removeClass(document.body, "solved");
+  _.act($s, { type: "load", details: { current, level: index, prev, next } });
+}
 
 reg({$s, s});
 
@@ -41,33 +56,59 @@ $.on($s, "reset", function(){
 });
 
 $.on($s, "next", function(){
-  location.search = `?level=${level + 2}`;
+  const world = _.deref($s);
+  if (world.next != null) {
+    loadLevel(world.next);
+  }
 });
 
 $.on($s, "prev", function(){
-  location.search = `?level=${level}`;
+  const world = _.deref($s);
+  if (world.prev != null) {
+    loadLevel(world.prev);
+  }
 });
+
+let solvedTimer = null;
 
 $.on($s, "solved", function(){
   dom.addClass(document.body, "solved");
+
+  if (solvedTimer != null) {
+    clearTimeout(solvedTimer);
+  }
+
+  solvedTimer = setTimeout(function(){
+    solvedTimer = null;
+    if (_.deref($s).next != null) {
+      _.act($s, {type: "next"});
+    }
+  }, 3000);
 });
 
 $.sub($s, function([curr, prior]){
-  const {worker, crates, fixtures, source} = curr;
+  const boardState = curr.board;
+  if (boardState == null) {
+    return;
+  }
+
+  const {worker, crates, fixtures, source} = boardState;
   const [x, y] = worker;
-  if (prior) {
-    if (curr.crates !== prior.crates) {
+
+  if (prior?.board && curr.level === prior.level) {
+    const priorBoard = prior.board;
+    if (boardState.crates !== priorBoard.crates) {
       $.eachIndexed(function(idx, crate){
         const [x, y] = crate;
-        const old = prior.crates[idx];
+        const old = priorBoard.crates[idx];
         if (_.notEq(crate, old)) {
           $.doto(dom.sel1(`[data-what='crate'][data-x='${old[0]}'][data-y='${old[1]}']`, board),
             dom.attr(_, "data-x", x),
             dom.attr(_, "data-y", y));
         }
-      }, curr.crates);
+      }, boardState.crates);
     }
-    if (curr.worker !== prior.worker) {
+    if (boardState.worker !== priorBoard.worker) {
       $.doto(dom.sel1("#worker", board),
         dom.attr(_, "data-x", x),
         dom.attr(_, "data-y", y));
@@ -111,6 +152,8 @@ $.sub($s, function([curr, prior]){
   }
 });
 
+loadLevel(level);
+
 //wire up controls
 const $keys = $.chan(document, "keydown");
 
@@ -122,12 +165,12 @@ function which(keys, shift = false){
 
 $.sub($keys, which(["ArrowUp", "ArrowLeft"], true), function(e){
   e.preventDefault();
-  $.trigger($s, "prev");
+  _.act($s, {type: "prev"});
 });
 
 $.sub($keys, which(["ArrowDown", "ArrowRight"], true), function(e){
   e.preventDefault();
-  $.trigger($s, "next");
+  _.act($s, {type: "next"});
 });
 
 $.sub($keys, which(["Escape"]), function(e){

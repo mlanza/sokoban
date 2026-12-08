@@ -253,11 +253,26 @@ function pick(levels, index) {
   return _.get(levels, index, null);
 }
 
+export function levelAt(levels, index) {
+  return _.maybe(pick(levels, index), add({dests}), verify);
+}
+
 export function surrounding(levels, index) {
   return {
-    current: _.maybe(pick(levels, index), add({dests}), verify),
-    next: pick(levels, index + 2),
-    prev: pick(levels, index - 1),
+    prev: pick(levels, index - 1) == null ? null : index - 1,
+    next: pick(levels, index + 1) == null ? null : index + 1,
+  };
+}
+
+export function init({ file = null, level = 0, prev = null, next = null } = {}) {
+  return {
+    file,
+    level,
+    prev,
+    next,
+    board: null,
+    initial: null,
+    events: [],
   };
 }
 

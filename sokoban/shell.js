@@ -2,29 +2,25 @@ import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import { IActor } from "../libs/atomic/core.js";
 import { up, down, right, left, actuate as applyEvent, replay, solved } from "./core.js";
-import * as s from "./core.js";
 
 const moveByDirection = { up, down, right, left };
-const validTriggers = ["next", "prev"];
-const validCommands = ["move", "reset"];
+const validTriggers = ["next", "prev", "loaded"];
+const validCommands = ["move", "reset", "load", "next", "prev"];
 
-function Sokoban(level, current, next, prev) {
-  const { initial: seeded = current, events: priorEvents = [] } = current ?? {};
-  const initial = _.assoc(seeded, "level", level);
-  const events = _.toArray(priorEvents);
-  const state = replay(initial, events);
-
-  this.$initial = initial;
-  this.$events = events;
-  this.$state = $.atom(state);
+function Sokoban(seed) {
+  this.$state = $.atom(seed);
   this.$hist = $.hist(this.$state);
-  this.$solved = $.map(solved, this.$state);
-  this.listeners = { reset: [], next: [], prev: [] };
-  this.can = { next, prev };
+  this.$solved = $.map(function (state) {
+    return state.board != null && solved(state.board);
+  }, this.$state);
+  this.listeners = { reset: [], next: [], prev: [], loaded: [] };
 }
 
 function emit(self, key, options) {
-  const obs = key === "reset" ? self.listeners[key] : (self.can[key] ? self.listeners[key] : []);
+  const state = _.deref(self.$state);
+  const obs = key === "loaded" || key === "reset"
+    ? self.listeners[key]
+    : (state[key] == null ? [] : self.listeners[key]);
   $.each(_.invoke(_, options), obs);
 }
 
@@ -36,10 +32,25 @@ function trigger(self, key, options) {
   emit(self, key, options);
 }
 
-function actuate(self, event) {
-  self.$events = self.$events.concat([event]);
-  $.reset(self.$state, replay(self.$initial, self.$events));
-  return _.deref(self.$state);
+function applyWorldEvent(self, event) {
+  const state = _.deref(self.$state);
+  const initial = state.initial ?? state.board;
+
+  if (initial == null) {
+    throw new Error("No board loaded.");
+  }
+
+  const events = state.events.concat([event]);
+  const board = replay(initial, events);
+  const nextState = {
+    ...state,
+    board,
+    initial,
+    events,
+  };
+
+  $.reset(self.$state, nextState);
+  return nextState;
 }
 
 function move(self, details) {
@@ -50,20 +61,59 @@ function move(self, details) {
     throw new Error(`Invalid move direction: ${direction}`);
   }
 
-  const prior = _.deref(self.$state);
-  const next = applyEvent(prior, { type: "moved", details: { direction } }, self.$initial);
+  const state = _.deref(self.$state);
+  const board = state.board;
 
-  if (next === prior) {
-    return prior;
+  if (board == null) {
+    throw new Error("No board loaded.");
   }
 
-  return actuate(self, { type: "moved", details: { direction } });
+  const next = applyEvent(board, { type: "moved", details: { direction } }, state.initial ?? board);
+
+  if (next === board) {
+    return state;
+  }
+
+  return applyWorldEvent(self, { type: "moved", details: { direction } });
 }
 
 function reset(self) {
-  const state = actuate(self, { type: "resetted" });
+  const state = applyWorldEvent(self, { type: "resetted" });
   emit(self, "reset");
   return state;
+}
+
+function load(self, details = {}) {
+  const state = _.deref(self.$state);
+  const board = details.current ?? details.board ?? null;
+
+  if (board == null) {
+    throw new Error("Cannot load without board data.");
+  }
+
+  const nextState = {
+    ...state,
+    level: details.level ?? state.level,
+    prev: details.prev ?? null,
+    next: details.next ?? null,
+    board,
+    initial: details.initial ?? board,
+    events: _.toArray(details.events ?? []),
+  };
+
+  $.reset(self.$state, nextState);
+  emit(self, "loaded");
+  return nextState;
+}
+
+function next(self) {
+  emit(self, "next");
+  return _.deref(self.$state);
+}
+
+function prev(self) {
+  emit(self, "prev");
+  return _.deref(self.$state);
 }
 
 function act(self, command) {
@@ -78,6 +128,12 @@ function act(self, command) {
       return move(self, command.details ?? {});
     case "reset":
       return reset(self);
+    case "load":
+      return load(self, command.details ?? {});
+    case "next":
+      return next(self);
+    case "prev":
+      return prev(self);
   }
 }
 
@@ -86,7 +142,7 @@ function dispatch(self, command) {
 }
 
 function events(self) {
-  return _.toArray(self.$events);
+  return _.toArray(_.deref(self.$state).events);
 }
 
 function undone() {
@@ -100,6 +156,7 @@ function on(self, key, callback) {
     case "reset":
     case "next":
     case "prev":
+    case "loaded":
       self.listeners[key].push(callback);
       break;
   }
@@ -110,25 +167,18 @@ function sub(self, obs) {
 }
 
 function deref(self) {
-  return _.assoc(
-    _.assoc(_.deref(self.$state), "initial", self.$initial),
-    "events",
-    _.toArray(self.$events),
-  );
+  return _.deref(self.$state);
 }
 
 $.doto(Sokoban,
   _.implement(_.IDeref, { deref }),
-  _.implement(IActor, { act, actuate, undone, events }),
+  _.implement(IActor, { act, actuate: applyWorldEvent, undone, events }),
   _.implement($.ISubscribe, { sub }),
   _.implement($.IEvented, { on, trigger }),
   _.implement($.IDispatch, { dispatch }));
 
-export function sokoban(level, current, next, prev) {
-  if (current == null) {
-    throw new Error(`Cannot find level ${level + 1}.`);
-  }
-  return new Sokoban(level, current, next, prev);
+export function sokoban(seed) {
+  return new Sokoban(seed);
 }
 
 export default sokoban;

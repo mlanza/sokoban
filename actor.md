@@ -86,12 +86,14 @@ It preserves the split:
   - move logic
   - replay logic
   - event-to-state transforms
+  - the initial world shape via `init`
 
 - **Imperative shell**
   - message receipt
   - event recording
   - current state ownership
   - browser and CLI wiring
+  - no shape invention; `state` comes from `core.init(...)`
 
 The shell is still small, but it now speaks in actor terms.
 That gives a clean path from simple state changes to message-driven behavior.
@@ -141,6 +143,8 @@ If we return to this later, remember the shape:
 - messages became the actor protocol,
 - commands and events lived together in `IActor`,
 - events became replayable history,
+- `core.init(...)` seeds the full world state,
+- `state` is the convention for that comprehensive atom value,
 - the browser and CLI still share the same actor surface,
 - and the code should stay readable by favoring destructuring over helper noise.
 

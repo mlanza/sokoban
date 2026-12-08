@@ -68,8 +68,7 @@ function legend() {
 }
 
 function restore(state){
-  const {level} = state;
-  return shell.sokoban(level, state, null, null);
+  return shell.sokoban(state);
 }
 
 const print = _.comp(console.log, JSON.stringify);
@@ -125,9 +124,13 @@ function commands() {
 }
 
 // Query Support
+function boardOf(world) {
+  return world.board ?? world;
+}
+
 function queries() {
   async function qry(f){
-    _.chain(restore(await readJsonFromStdin()), _.deref, f, print);
+    _.chain(restore(await readJsonFromStdin()), _.deref, boardOf, f, print);
   }
 
   const group = new Command().description("State-inspecting operations. Pipe state into queries to get answers that inform decisions.");
@@ -246,11 +249,21 @@ try {
     .action(async function (options, level) {
       const text = await readText(options.file);
       const model = core.structureSok(parse(text));
-      const {current, next, prev} = core.surrounding(model.levels, level - 1);
+      const current = core.levelAt(model.levels, level - 1);
+      const { prev, next } = core.surrounding(model.levels, level - 1);
       if (current == null) {
         throw new CliError(`Level not found: ${level}`);
       }
-      _.chain(shell.sokoban(level - 1, current, next, prev), _.deref, print);
+
+      const $s = shell.sokoban(core.init({
+        file: options.file ?? null,
+        level: level - 1,
+        prev,
+        next,
+      }));
+
+      _.act($s, { type: "load", details: { current, level: level - 1, prev, next } });
+      print(_.deref($s));
     });
 
   init.example("stdin", "cat ./levels.sok | sokoban init 1");
