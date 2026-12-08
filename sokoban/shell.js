@@ -133,6 +133,7 @@ function trim(self) {
   const state = _.deref(self.$state);
   const nextState = {
     ...state,
+    source: null,
     levels: null,
     prev: null,
     next: null,
