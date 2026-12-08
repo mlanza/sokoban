@@ -48,6 +48,18 @@ We want the runtime to feel like this:
 
 That keeps the component reusable while still allowing small differences at the edges.
 
+## Shell contract
+
+The shell should stay universal and stateful, but its responsibilities should be explicit:
+
+- `boot` may acquire source and seed the actor state, but it should not parse levels or choose a board
+- `load` installs one level into play and may accept the current level, neighbors, and any replay/history data it needs
+- `move` mutates only the live board state through the core rules
+- `next` / `prev` navigate only when the needed catalog data is already available in the state or supplied by the wrapper
+- `trim` is a convenience for dropping bulky catalog metadata when a wrapper wants a smaller live payload
+
+Wrappers may inject small pieces of behavior, but the shell remains the shared engine they all talk to.
+
 ## Current bias
 
 Prefer:
