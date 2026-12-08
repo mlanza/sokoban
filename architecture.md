@@ -78,4 +78,12 @@ It is not perfect, but it is coherent:
 - the roles are understandable,
 - and the system is still easy to verify.
 
+## Caution
+
+The main thing to watch is not confusion but accidental layer drift:
+
+- do not let convenience logic creep into the wrong layer
+- keep the shell readable even as its lifecycle contract stays rich
+- keep wrappers thin so they do not become second engines
+
 That is a good place to stop and let the design breathe.
