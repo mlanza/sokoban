@@ -18,7 +18,7 @@ function contentType(path) {
   return dot >= 0 ? MIME.get(path.slice(dot)) || "application/octet-stream" : "application/octet-stream";
 }
 
-Deno.serve({ port: 8000 }, async req => {
+Deno.serve({ port: 8080 }, async req => {
   const pathname = decodeURIComponent(new URL(req.url).pathname);
   const rel = pathname === "/" ? "/index.html" : pathname;
 
@@ -41,4 +41,4 @@ Deno.serve({ port: 8000 }, async req => {
   }
 });
 
-console.log("Serving http://localhost:8000/");
+console.log("Serving http://localhost:8080/");
