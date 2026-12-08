@@ -48,15 +48,15 @@ $.on($s, "reset", function(){
 });
 
 $.on($s, "booted", function(){
-  const state = _.deref($s);
-  loadLevel(state.level);
+  const { level } = _.deref($s);
+  loadLevel(level);
 });
 
 $.on($s, "loaded", function(){
-  const state = _.deref($s);
+  const { level } = _.deref($s);
 
-  dom.text(dom.sel1("title"), `Level ${state.level + 1} | Sokoban`);
-  dom.text(dom.sel1("span", lvl), state.level + 1);
+  dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
+  dom.text(dom.sel1("span", lvl), level + 1);
 
   if (solvedTimer != null) {
     clearTimeout(solvedTimer);
@@ -75,76 +75,80 @@ $.on($s, "solved", function(){
 
   solvedTimer = setTimeout(function(){
     solvedTimer = null;
-    if (_.deref($s).next != null) {
+    const { next } = _.deref($s);
+    if (next != null) {
       _.act($s, {type: "next"});
     }
   }, 3000);
 });
 
 $.sub($s, function([curr, prior]){
-  const boardState = curr.board;
-  if (boardState == null) {
+  const { board, level } = curr;
+  if (board == null) {
     return;
   }
 
-  const {worker, crates, fixtures, source} = boardState;
+  const { worker, crates, fixtures, source } = board;
   const [x, y] = worker;
 
-  if (prior?.board && curr.level === prior.level) {
-    const priorBoard = prior.board;
-    if (boardState.crates !== priorBoard.crates) {
-      $.eachIndexed(function(idx, crate){
-        const [x, y] = crate;
-        const old = priorBoard.crates[idx];
-        if (_.notEq(crate, old)) {
-          $.doto(dom.sel1(`[data-what='crate'][data-x='${old[0]}'][data-y='${old[1]}']`, board),
-            dom.attr(_, "data-x", x),
-            dom.attr(_, "data-y", y));
-        }
-      }, boardState.crates);
-    }
-    if (boardState.worker !== priorBoard.worker) {
-      $.doto(dom.sel1("#worker", board),
-        dom.attr(_, "data-x", x),
-        dom.attr(_, "data-y", y));
-    }
-  } else {
-    dom.attr(src, "href", source);
-    src.addEventListener("click", async function(evt) {
-      if (window.Neutralino) {
-        evt.preventDefault();
-        await Neutralino.os.open(src.href);
+  if (prior?.board) {
+    const { board: priorBoard, level: priorLevel } = prior;
+    if (level === priorLevel) {
+      if (board.crates !== priorBoard.crates) {
+        $.eachIndexed(function(idx, crate){
+          const [x, y] = crate;
+          const old = priorBoard.crates[idx];
+          if (_.notEq(crate, old)) {
+            $.doto(dom.sel1(`[data-what='crate'][data-x='${old[0]}'][data-y='${old[1]}']`, board),
+              dom.attr(_, "data-x", x),
+              dom.attr(_, "data-y", y));
+          }
+        }, board.crates);
       }
-    });
-
-    const lay = _.chain(fixtures, s.contents, _.mapa(function({what, coords}){
-      const [x, y] = coords;
-      return div({
-        "data-what": s.tile(what, fixtures, coords),
-        "data-x": x,
-        "data-y": y
-      });
-    }, _));
-
-    const rows = _.count(fixtures),
-          cols = _.chain(fixtures, _.first, _.count);
-
-    $.doto(board,
-      dom.attr(_, "data-rows", rows),
-      dom.attr(_, "data-cols", cols));
-
-    dom.html(board,
-      _.chain(lay,
-        _.append(_, _.mapa(function([x, y]){
-          return div({"data-what": "crate", "data-x": x, "data-y": y})
-        }, crates)),
-        _.append(_, div({"data-what": "worker", "data-x": x, "data-y": y})),
-      ));
-
-    dom.attr(dom.sel1("[data-what='worker']", board), "id", "worker");
-
-    board.style["display"] = "block";
+      if (board.worker !== priorBoard.worker) {
+        $.doto(dom.sel1("#worker", board),
+          dom.attr(_, "data-x", x),
+          dom.attr(_, "data-y", y));
+      }
+      return;
+    }
   }
+
+  dom.attr(src, "href", source);
+  src.addEventListener("click", async function(evt) {
+    if (window.Neutralino) {
+      evt.preventDefault();
+      await Neutralino.os.open(src.href);
+    }
+  });
+
+  const lay = _.chain(fixtures, s.contents, _.mapa(function({ what, coords }){
+    const [x, y] = coords;
+    return div({
+      "data-what": s.tile(what, fixtures, coords),
+      "data-x": x,
+      "data-y": y
+    });
+  }, _));
+
+  const rows = _.count(fixtures),
+        cols = _.chain(fixtures, _.first, _.count);
+
+  $.doto(board,
+    dom.attr(_, "data-rows", rows),
+    dom.attr(_, "data-cols", cols));
+
+  dom.html(board,
+    _.chain(lay,
+      _.append(_, _.mapa(function([x, y]){
+        return div({"data-what": "crate", "data-x": x, "data-y": y})
+      }, crates)),
+      _.append(_, div({"data-what": "worker", "data-x": x, "data-y": y})),
+    ));
+
+  dom.attr(dom.sel1("[data-what='worker']", board), "id", "worker");
+
+  board.style["display"] = "block";
 });
 
 //wire up controls
