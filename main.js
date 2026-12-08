@@ -29,6 +29,10 @@ const $s = c.sokoban(s.init({
 
 let solvedTimer = null;
 
+function setSolvedLabel(text) {
+  dom.text(dom.sel1("#solved"), text);
+}
+
 function loadLevel(level) {
   _.act($s, {
     type: "load",
@@ -64,10 +68,16 @@ $.on($s, "loaded", function(){
   }
 
   dom.removeClass(document.body, "solved");
+  dom.removeClass(document.body, "final-level");
+  setSolvedLabel("Solved!");
 });
 
 $.on($s, "solved", function(){
+  const { next } = _.deref($s);
+
   dom.addClass(document.body, "solved");
+  dom.toggleClass(document.body, "final-level", next == null);
+  setSolvedLabel(next == null ? "You win!" : "Solved!");
 
   if (solvedTimer != null) {
     clearTimeout(solvedTimer);
@@ -75,7 +85,6 @@ $.on($s, "solved", function(){
 
   solvedTimer = setTimeout(function(){
     solvedTimer = null;
-    const { next } = _.deref($s);
     if (next != null) {
       _.act($s, {type: "next"});
     }
