@@ -147,10 +147,10 @@ function commands() {
 
   if (agentMode) {
     group
-      .command("trim", "Agent-only: drop parsed level data after a level is in play and print the updated world state as JSON.")
+      .command("compact", "Agent-only: drop parsed level data after a level is in play and print the updated world state as JSON.")
       .action(function () {
         return cmd(function($s){
-          _.act($s, {type: "trim"});
+          _.compact($s);
         });
       });
   }

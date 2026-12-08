@@ -57,7 +57,7 @@ The shell should stay universal and stateful, but its responsibilities should be
 - `load` installs one level into play and may resolve the current level, neighbors, and any audit/event chronicle through an injected catalog resolver rather than through hardcoded wrapper logic
 - `move` mutates only the live board state through the core rules
 - `next` / `prev` navigate through the injected resolver when available, with state-based lookup as a fallback
-- `trim` is an aid for conserving agent context by dropping bulky catalog metadata when a wrapper wants a smaller live payload; it is not a real-world play command
+- `compact` is an aid for conserving agent context by dropping bulky catalog metadata when a wrapper wants a smaller live payload; it is not a real-world play command
 
 Wrappers may inject small pieces of behavior, but the shell remains the shared engine they all talk to.
 

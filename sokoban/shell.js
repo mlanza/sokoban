@@ -1,11 +1,11 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { IActor } from "../libs/atomic/core.js";
+import { IActor, ICompactible } from "../libs/atomic/core.js";
 import { up, down, right, left, actuate as applyEvent, replay, solved } from "./core.js";
 
 const moveByDirection = { up, down, right, left };
 const validTriggers = ["boot", "booted", "loaded"];
-const validCommands = ["boot", "move", "reset", "load", "trim", "next", "prev"];
+const validCommands = ["boot", "move", "reset", "load", "compact", "next", "prev"];
 
 function Sokoban(seed, boot = null, catalog = null) {
   this.$state = $.atom(seed);
@@ -164,7 +164,7 @@ function load(self, details = {}) {
   return nextState;
 }
 
-function trim(self) {
+function compact(self) {
   const state = _.deref(self.$state);
   const nextState = _.dissoc(state, "source", "levels", "prev", "next");
 
@@ -208,8 +208,8 @@ function act(self, command) {
       return reset(self);
     case "load":
       return load(self, command.details ?? {});
-    case "trim":
-      return trim(self);
+    case "compact":
+      return compact(self);
     case "next":
       return next(self);
     case "prev":
@@ -253,6 +253,7 @@ function deref(self) {
 $.doto(Sokoban,
   _.implement(_.IDeref, { deref }),
   _.implement(IActor, { act, actuate: applyWorldEvent, undone, events }),
+  _.implement(ICompactible, { compact }),
   _.implement($.ISubscribe, { sub }),
   _.implement($.IEvented, { on, trigger }),
   _.implement($.IDispatch, { dispatch }));

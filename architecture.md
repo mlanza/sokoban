@@ -2,19 +2,21 @@
 
 This repo is in a pretty good place architecturally.
 
-The design goal is a **universal core** with a **universal shell** and **thin wrappers**.
+The design goal is a **universal, pure core** with a **universal headless shell** and **thin wrappers**.
 The wrappers should configure and orchestrate lightly; they should not become second engines.
 
 ## What is working well
 
 - `sokoban/core.js` is the brains.
-  - It owns the rules.
-  - It stays pure.
+  - It is the domain logic, full stop.
+  - It is 100% pure.
+  - It owns the rules, transforms, and validation.
   - It is the part I would want to reuse elsewhere.
-- `sokoban/shell.js` is the universal component.
+- `sokoban/shell.js` is the universal headless component.
   - It owns live actor state.
   - It applies commands.
   - It emits events.
+  - It can run in multiple environments: browser UI, CLI, or future session/service wrappers.
   - It can accept injected behavior without losing its identity.
 - `sokoban/catalog.js` is a clean adapter.
   - It resolves level data from source.
@@ -31,7 +33,7 @@ A few ideas are now better separated:
 - `boot` is startup/lifecycle.
 - `catalog` is lookup.
 - `load` is level installation.
-- `trim` is an agent aid for conserving context, not a real game action.
+- `compact` is an agent aid for conserving context, not a real game action.
 - `events` are a perfect audit trail: they show how the state came to be and let us inspect provenance.
   - They are not being treated as the primary replay mechanism right now.
   - `init` seeds the log empty, and `load` can reset it for a fresh level.
@@ -46,7 +48,7 @@ I do not think these are defects, but they are the places I would keep an eye on
 - `sokoban/shell.js` still has a fairly rich lifecycle contract.
   - That is acceptable.
   - But it should stay readable and not accrete more special cases.
-- The CLI has an agent-only surface (`trim`).
+- The CLI has an agent-only compact surface.
   - That is intentional.
   - It should remain clearly tooling-oriented, not gameplay-oriented.
 - The browser and CLI both rely on the same shell, but their orchestration still differs a little.

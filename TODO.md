@@ -16,7 +16,7 @@ The work is in a good place. The main question now is what shape to grow next wi
 
 - [ ] **Keep the CLI agent contract explicit**
   - `--agent` stays the universal machine-run flag
-  - `trim` remains agent-only tooling for context conservation, not gameplay
+  - `compact` is agent-only tooling for context conservation, not gameplay
   - keep the command/help surface honest and obvious
 
 - [ ] **Defer the daemon / multi-session future until the shell is proven solid**
