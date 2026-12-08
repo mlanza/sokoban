@@ -9,8 +9,9 @@ const validTriggers = ["next", "prev"];
 const validCommands = ["move", "reset"];
 
 function Sokoban(level, current, next, prev) {
-  const initial = _.assoc(_.get(current, "initial", current), "level", level);
-  const events = _.toArray(_.get(current, "events", []));
+  const { initial: seeded = current, events: priorEvents = [] } = current ?? {};
+  const initial = _.assoc(seeded, "level", level);
+  const events = _.toArray(priorEvents);
   const state = replay(initial, events);
 
   this.$initial = initial;
@@ -42,8 +43,8 @@ function actuate(self, event) {
 }
 
 function move(self, details) {
-  const direction = _.get(details, "direction");
-  const step = _.get(moveByDirection, direction, null);
+  const { direction } = details;
+  const step = moveByDirection[direction] ?? null;
 
   if (step == null) {
     throw new Error(`Invalid move direction: ${direction}`);
@@ -66,7 +67,7 @@ function reset(self) {
 }
 
 function act(self, command) {
-  const type = _.get(command, "type");
+  const { type } = command;
 
   if (!_.includes(validCommands, type)) {
     throw new Error(`Invalid command: ${type}`);
@@ -74,7 +75,7 @@ function act(self, command) {
 
   switch (type) {
     case "move":
-      return move(self, _.get(command, "details", {}));
+      return move(self, command.details ?? {});
     case "reset":
       return reset(self);
   }

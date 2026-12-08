@@ -59,7 +59,7 @@ $.sub($s, function([curr, prior]){
     if (curr.crates !== prior.crates) {
       $.eachIndexed(function(idx, crate){
         const [x, y] = crate;
-        const old = _.get(prior.crates, idx);
+        const old = prior.crates[idx];
         if (_.notEq(crate, old)) {
           $.doto(dom.sel1(`[data-what='crate'][data-x='${old[0]}'][data-y='${old[1]}']`, board),
             dom.attr(_, "data-x", x),
