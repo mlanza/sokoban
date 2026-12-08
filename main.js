@@ -9,8 +9,21 @@ import sourceCatalog from "./sokoban/catalog.js";
 
 const div = dom.tag('div');
 
-const params = new URLSearchParams(location.search),
-      level = _.maybe(params.get("level"), parseInt, _.add(_, -1)) || 0;
+const params = new URLSearchParams(location.search);
+
+function queryInt(name) {
+  const value = params.get(name);
+  if (value == null) {
+    return null;
+  }
+
+  const parsed = parseInt(value, 10);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+const level = _.maybe(queryInt("level"), _.add(_, -1)) || 0,
+      from = queryInt("from"),
+      to = queryInt("to");
 
 const el = dom.sel1("#sokoban");
 const board = dom.sel1("#board", el);
@@ -25,6 +38,8 @@ const catalog = sourceCatalog();
 const $s = c.sokoban(s.init({
   file: "./levels.sok",
   level,
+  from,
+  to,
 }), boot, catalog); //headless component!
 
 let solvedTimer = null;

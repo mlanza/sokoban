@@ -45,11 +45,16 @@ const agentCommandHelp = await run(["--agent", "c", "--help"]);
 assert(agentCommandHelp.code === 0, "Expected agent command help to exit successfully.");
 assert(/\n\s+compact\s/m.test(stripAnsi(agentCommandHelp.stdout)), "Expected compact to appear in agent mode.");
 
-const init = await run(["--agent", "init", "1", "--file", "./levels.sok"]);
+const init = await run(["--agent", "init", "1", "--from", "1", "--to", "1", "--file", "./levels.sok"]);
 assert(init.code === 0, `Expected init to succeed: ${init.stderr}`);
+const initState = JSON.parse(init.stdout);
+assert(initState.from === 1, "Expected init to preserve from.");
+assert(initState.to === 1, "Expected init to preserve to.");
 
 const boot = await run(["--agent", "c", "boot"], init.stdout);
 assert(boot.code === 0, `Expected boot to succeed: ${boot.stderr}`);
+const bootState = JSON.parse(boot.stdout);
+assert(bootState.next == null, "Expected a single-level range to have no next level.");
 
 const compact = await run(["--agent", "c", "compact"], boot.stdout);
 assert(compact.code === 0, `Expected compact to succeed: ${compact.stderr}`);

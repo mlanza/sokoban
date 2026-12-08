@@ -46,7 +46,7 @@ cat state.json | sokoban c move down > state.json # overwrite as desired
 Compact a loaded state when an agent wants a smaller payload to carry between turns:
 
 ```sh
-sokoban --agent init 1 --file ./levels.sok | sokoban --agent c boot | sokoban --agent c compact
+sokoban --agent init 1 --from 1 --to 1 --file ./levels.sok | sokoban --agent c boot | sokoban --agent c compact
 ```
 
 ## License

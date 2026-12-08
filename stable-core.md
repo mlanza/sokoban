@@ -56,6 +56,7 @@ The shell should stay universal and stateful, but its responsibilities should be
 
 - `boot` may acquire source and seed the actor state, but it should not parse levels or choose a board
 - `catalog` is a separate lookup concern: it can resolve the current level and its neighbors from source or another backing store
+- `from` / `to` are init-time range controls that let wrappers keep only a level window from source
 - `load` installs one level into play and may resolve the current level, neighbors, and any audit/event chronicle through an injected catalog resolver rather than through hardcoded wrapper logic
 - `move` mutates only the live board state through the core rules
 - `next` / `prev` navigate through the injected resolver when available, with state-based lookup as a fallback

@@ -264,10 +264,12 @@ export function surrounding(levels, index) {
   };
 }
 
-export function init({ file = null, level = 0, prev = null, next = null } = {}) {
+export function init({ file = null, level = 0, from = null, to = null, prev = null, next = null } = {}) {
   return {
     file,
     level,
+    from,
+    to,
     prev,
     next,
     source: null,

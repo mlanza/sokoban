@@ -36,6 +36,7 @@ A few ideas are now better separated:
 - `boot` is startup/lifecycle.
 - `catalog` is lookup.
 - `load` is level installation.
+- `from` / `to` let init-time callers keep only a level window from the source.
 - `compact` is an agent aid for conserving context, not a real game action.
 - `events` are a perfect audit trail: they show how the state came to be and let us inspect provenance.
   - They are not being treated as the primary replay mechanism right now.

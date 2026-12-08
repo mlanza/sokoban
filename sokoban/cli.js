@@ -299,8 +299,10 @@ try {
   const init = cli
     .command("init <n:number>", "Choose a level from source text and print its world state as JSON.")
     .option("-f, --file <file:string>", "Read level text from a file path; otherwise read stdin.")
+    .option("--from <from:number>", "Keep levels from this 1-based index, inclusive.")
+    .option("--to <to:number>", "Keep levels through this 1-based index, inclusive.")
     .action(function (options, level) {
-      print(core.init({ file: options.file ?? null, level: level - 1 }));
+      print(core.init({ file: options.file ?? null, level: level - 1, from: options.from ?? null, to: options.to ?? null }));
     });
 
   init.example("stdin", "cat ./levels.sok | sokoban init 1");
