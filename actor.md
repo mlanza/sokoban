@@ -119,6 +119,9 @@ Each step should still run and teach something.
 For the actor surface, prefer direct destructuring when the shape is already known.
 It is easier to read and more obvious to future readers.
 
+Prefer destructuring local fields over ad hoc property access when the shape is already known.
+For example, `const { board } = state;` is clearer than reaching into `state.board` repeatedly.
+
 Prefer:
 ```js
 const { type } = command;

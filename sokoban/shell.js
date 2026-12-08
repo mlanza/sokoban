@@ -4,8 +4,8 @@ import { IActor } from "../libs/atomic/core.js";
 import { up, down, right, left, actuate as applyEvent, replay, solved } from "./core.js";
 
 const moveByDirection = { up, down, right, left };
-const validTriggers = ["next", "prev", "loaded"];
-const validCommands = ["move", "reset", "load", "next", "prev"];
+const validTriggers = ["boot", "booted", "next", "prev", "loaded"];
+const validCommands = ["boot", "move", "reset", "load", "next", "prev"];
 
 function Sokoban(seed) {
   this.$state = $.atom(seed);
@@ -13,12 +13,12 @@ function Sokoban(seed) {
   this.$solved = $.map(function (state) {
     return state.board != null && solved(state.board);
   }, this.$state);
-  this.listeners = { reset: [], next: [], prev: [], loaded: [] };
+  this.listeners = { boot: [], booted: [], reset: [], next: [], prev: [], loaded: [] };
 }
 
 function emit(self, key, options) {
   const state = _.deref(self.$state);
-  const obs = key === "loaded" || key === "reset"
+  const obs = key === "boot" || key === "booted" || key === "loaded" || key === "reset"
     ? self.listeners[key]
     : (state[key] == null ? [] : self.listeners[key]);
   $.each(_.invoke(_, options), obs);
@@ -77,6 +77,11 @@ function move(self, details) {
   return applyWorldEvent(self, { type: "moved", details: { direction } });
 }
 
+function boot(self) {
+  emit(self, "boot");
+  return _.deref(self.$state);
+}
+
 function reset(self) {
   const state = applyWorldEvent(self, { type: "resetted" });
   emit(self, "reset");
@@ -124,6 +129,8 @@ function act(self, command) {
   }
 
   switch (type) {
+    case "boot":
+      return boot(self);
     case "move":
       return move(self, command.details ?? {});
     case "reset":
@@ -153,6 +160,8 @@ function on(self, key, callback) {
   switch (key) {
     case "solved":
       return $.sub(self.$solved, _.filter(_.identity), callback);
+    case "boot":
+    case "booted":
     case "reset":
     case "next":
     case "prev":

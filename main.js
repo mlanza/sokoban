@@ -19,20 +19,19 @@ const src = dom.sel1("#source", el);
 dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
 dom.text(dom.sel1("span", lvl), level + 1);
 
-const sokText = await fetch("./levels.sok").then(function(r){
-  if (!r.ok) {
-    throw new Error(`Failed to load levels.sok: ${r.status} ${r.statusText}`);
-  }
-  return r.text();
-});
-const data = s.structureSok(parse(sokText));
 const $s = c.sokoban(s.init({
   file: "./levels.sok",
   level,
-  ...s.surrounding(data.levels, level),
 })); //headless component!
 
+let data = null;
+let solvedTimer = null;
+
 function loadLevel(index) {
+  if (data == null) {
+    return;
+  }
+
   const current = s.levelAt(data.levels, index);
   const { prev, next } = s.surrounding(data.levels, index);
 
@@ -40,9 +39,28 @@ function loadLevel(index) {
     return;
   }
 
+  if (solvedTimer != null) {
+    clearTimeout(solvedTimer);
+    solvedTimer = null;
+  }
+
   dom.removeClass(document.body, "solved");
   _.act($s, { type: "load", details: { current, level: index, prev, next } });
 }
+
+$.on($s, "boot", async function(){
+  const { file, level } = _.deref($s);
+  const sokText = await fetch(file).then(function(r){
+    if (!r.ok) {
+      throw new Error(`Failed to load levels.sok: ${r.status} ${r.statusText}`);
+    }
+    return r.text();
+  });
+
+  data = s.structureSok(parse(sokText));
+  loadLevel(level);
+  $.trigger($s, "booted");
+});
 
 reg({$s, s});
 
@@ -56,20 +74,18 @@ $.on($s, "reset", function(){
 });
 
 $.on($s, "next", function(){
-  const world = _.deref($s);
-  if (world.next != null) {
-    loadLevel(world.next);
+  const state = _.deref($s);
+  if (state.next != null) {
+    loadLevel(state.next);
   }
 });
 
 $.on($s, "prev", function(){
-  const world = _.deref($s);
-  if (world.prev != null) {
-    loadLevel(world.prev);
+  const state = _.deref($s);
+  if (state.prev != null) {
+    loadLevel(state.prev);
   }
 });
-
-let solvedTimer = null;
 
 $.on($s, "solved", function(){
   dom.addClass(document.body, "solved");
@@ -207,3 +223,5 @@ const unsub = _.does(
   $.sub($keys, which(["ArrowRight"]), go("right")));
 
 $.on($s, "solved", unsub);
+
+_.act($s, {type: "boot"});

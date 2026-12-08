@@ -124,8 +124,9 @@ function commands() {
 }
 
 // Query Support
-function boardOf(world) {
-  return world.board ?? world;
+function boardOf(state) {
+  const { board } = state;
+  return board ?? state;
 }
 
 function queries() {
