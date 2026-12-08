@@ -88,16 +88,9 @@ async function boot(self) {
 
   emit(self, "boot");
   const nextState = await adapter.boot(state);
-  const merged = {
-    ...state,
-    ...nextState,
-    events: _.toArray(nextState.events ?? state.events ?? []),
-  };
-
-  $.reset(self.$state, merged);
-  load(self, merged);
+  const loaded = load(self, nextState);
   emit(self, "booted");
-  return _.deref(self.$state);
+  return loaded;
 }
 
 function reset(self) {
@@ -116,6 +109,7 @@ function load(self, details = {}) {
 
   const nextState = {
     ...state,
+    levels: details.levels ?? state.levels,
     level: details.level ?? state.level,
     prev: details.prev ?? null,
     next: details.next ?? null,
