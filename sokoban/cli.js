@@ -3,10 +3,10 @@
 import { Command } from "jsr:@cliffy/command";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { parse } from "../sok/parse.js";
 import * as core from "./core.js";
 import boot from "./boot.js";
 import * as shell from "./shell.js";
+import sourceCatalog from "./catalog.js";
 
 async function readText(file) {
   if (file) {
@@ -68,23 +68,7 @@ function legend() {
   };
 }
 
-const catalog = {
-  resolve(state, index) {
-    if (state.source == null) {
-      return null;
-    }
-
-    const model = core.structureSok(parse(state.source));
-    const current = core.levelAt(model.levels, index);
-
-    if (current == null) {
-      return null;
-    }
-
-    const { prev, next } = core.surrounding(model.levels, index);
-    return { current, prev, next };
-  },
-};
+const catalog = sourceCatalog();
 
 function restore(state){
   return shell.sokoban(state, boot, catalog);

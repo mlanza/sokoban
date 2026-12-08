@@ -2,10 +2,10 @@ import _ from "./libs/atomic_/core.js";
 import $ from "./libs/atomic_/shell.js";
 import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
-import {parse} from "./sok/parse.js";
 import * as s from "./sokoban/core.js";
 import boot from "./sokoban/boot.js";
 import * as c from "./sokoban/shell.js";
+import sourceCatalog from "./sokoban/catalog.js";
 
 const div = dom.tag('div');
 
@@ -20,28 +20,12 @@ const src = dom.sel1("#source", el);
 dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
 dom.text(dom.sel1("span", lvl), level + 1);
 
+const catalog = sourceCatalog();
+
 const $s = c.sokoban(s.init({
   file: "./levels.sok",
   level,
 }), boot, catalog); //headless component!
-
-const catalog = {
-  resolve(state, index) {
-    if (state.source == null) {
-      return null;
-    }
-
-    const model = s.structureSok(parse(state.source));
-    const current = s.levelAt(model.levels, index);
-
-    if (current == null) {
-      return null;
-    }
-
-    const { prev, next } = s.surrounding(model.levels, index);
-    return { current, prev, next };
-  },
-};
 
 let solvedTimer = null;
 
