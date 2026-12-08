@@ -359,6 +359,23 @@ function applyMoves(state, directions) {
   }, state);
 }
 
+export function actuate(state, event, initial = state) {
+  switch (event?.type) {
+    case "moved":
+      return applyMove(state, event.details.direction);
+    case "resetted":
+      return initial;
+    default:
+      return state;
+  }
+}
+
+export function replay(initial, events = []) {
+  return events.reduce(function (state, event) {
+    return actuate(state, event, initial);
+  }, initial);
+}
+
 function walkTiles(state) {
   const origin = state.worker;
   const queue = [origin];

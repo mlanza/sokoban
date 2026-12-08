@@ -132,7 +132,7 @@ $.sub($keys, which(["ArrowDown", "ArrowRight"], true), function(e){
 
 $.sub($keys, which(["Escape"]), function(e){
   e.preventDefault();
-  $.dispatch($s, {type: "reset"});
+  _.act($s, {type: "reset"});
 });
 
 function debounce(func, timeout){
@@ -149,7 +149,7 @@ function go(how){
   }, 250);
   return function(e){
     e.preventDefault();
-    $.dispatch($s, {type: "move", details: {direction: how}});
+    _.act($s, {type: "move", details: {direction: how}});
     const worker = dom.sel1("#worker", el);
     dom.addClass(worker, "walk");
     _.includes(["left", "right"], how) && dom.attr(worker, "data-facing", how);

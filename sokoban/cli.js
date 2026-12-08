@@ -100,12 +100,20 @@ function commands() {
   const group = new Command().description("State-changing operations. Pipe state into commands to get new state.");
 
   group
+    .command("reset", "Reset the current game state and print the updated world state as JSON.")
+    .action(function () {
+      return cmd(function($s){
+        _.act($s, {type: "reset"});
+      });
+    });
+
+  group
     .command("move <direction...>", "Move one or more times and print the updated world state as JSON.")
-    .action(function (_, ...directions) {
-      cmd(function($s){
+    .action(function (_options, ...directions) {
+      return cmd(function($s){
         for(const [idx, direction] of directions.entries()) {
           try {
-            $.dispatch($s, {type: "move", details: {direction}});
+            _.act($s, {type: "move", details: {direction}});
           } catch (err) {
             throw new CliError(`Move ${idx + 1} (${direction}): ${err.message}`, err.code ?? 64);
           }
