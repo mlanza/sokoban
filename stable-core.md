@@ -26,6 +26,7 @@ The UI layer is separate:
 - it may coordinate small steps around the component lifecycle
 - but it should stay light and mostly defer to the core and shell
 - for the future multi-session daemon shape, see [`daemon.md`](./daemon.md)
+  - the shell stays ignorant of session management; the daemon owns that burden
 
 ## What “stable” means here
 

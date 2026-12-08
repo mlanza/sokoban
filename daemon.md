@@ -13,6 +13,7 @@ The intended shape is:
 ## Design intent
 
 Keep the shell small and dependable for one session.
+The shell should not care about session management concerns.
 Let the daemon own:
 
 - session lookup
@@ -21,6 +22,7 @@ Let the daemon own:
 - any process-level coordination
 
 Do not push daemon concerns back into the shell unless they are needed for a single session to work well.
+The daemon is expected to support everything required to manage sessions well.
 
 ## Practical rule
 
