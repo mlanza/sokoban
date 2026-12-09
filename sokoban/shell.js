@@ -95,7 +95,9 @@ function navigate(self, offset) {
 }
 
 function undoable(self) {
-  return _.undoable(_.deref(self.$state));
+  const journal = _.deref(self.$state);
+  const event = _.deref(journal).events?.at(-1);
+  return _.undoable(journal) && _.undone(self, event);
 }
 
 function redoable(self) {
@@ -154,8 +156,9 @@ function events(self) {
   return _.toArray(deref(self).events);
 }
 
-function undone() {
-  return false;
+function undone(self, event) {
+  // Loaded is a history boundary; policy is checked dynamically, not recorded.
+  return event != null && event.type !== "loaded";
 }
 
 function on(self, key, callback) {

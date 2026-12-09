@@ -20,7 +20,7 @@ cat ./levels.sok | sok
 - Shift + arrow keys: change level
 - Ctrl+Z: undo; Ctrl+Y: redo (Ctrl+Shift+Z and Command-key equivalents also work)
 
-Undo/redo restore complete game revisions without adding game events. They are browser/headless-shell features, not CLI commands.
+Undo/redo restore complete game revisions without adding game events. Undo stops at the most recent `loaded` event. Unavailable browser undo/redo is silent, and undo movement plays the walking animation backward. These are browser/headless-shell features, not CLI commands.
 
 ## Sokoban CLI
 

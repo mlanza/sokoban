@@ -20,7 +20,9 @@ Replay tests compare the complete world after every step, serialize records as J
 The shell's private state atom contains Atomic's `Journal`. Ordinary event application uses `fmap` to advance the wrapped world and preserve revisions.
 Dereferencing the component and subscribing to current/prior states expose plain worlds, never the Journal or its history fields.
 `undo` and `redo` are meta commands routed directly to Journal, not to the game-event reducer. They restore complete revisions, including their corresponding event records, and produce no undo/redo game events.
-Unavailable undo/redo throws `RangeError` with `Nothing to undo.` / `Nothing to redo.`, without changing state. `undoable` and `redoable` are available through Atomic's revertible protocol.
+Unavailable undo/redo throws `RangeError` with `Nothing to undo.` / `Nothing to redo.`, without changing state.
+`loaded` is the one event that disallows undo. The shell dynamically checks the event being reversed through `IActor.undone`, which returns false for `loaded` and true for other recorded event types, matching Atomic's historical `undoable` flag semantics. No undo-policy flags are added to the event record.
+Undo can return to a loaded world but cannot cross that boundary, including after a later reload. A blocked boundary undo preserves redo; the browser silently ignores it. `undoable` and `redoable` are available through Atomic's revertible protocol.
 A new state-changing command after undo discards redo history; rejected and no-op commands preserve it. Every restored revision still replays from its seed and event record.
 The browser supports Ctrl+Z and Ctrl+Y (also Ctrl+Shift+Z and Command-key equivalents) and silently ignores unavailable-history errors. History navigation cancels automatic level advancement; movement remains available after undoing a solved state.
 Worker animation follows actual position changes rather than only move commands. Undo uses reverse CSS walking animation; redo uses normal walking animation. No-op or rejected operations do not start an animation.

@@ -47,14 +47,15 @@ Deno.test("undo and redo restore complete worlds without recording meta events",
   _.act(game, { type: "next" });
   const selected = _.deref(game);
   assert(_.undoable(game) && !_.redoable(game), "Availability must reflect Journal state.");
-  for (const expected of [moved, loaded, seed]) {
+  for (const expected of [moved, loaded]) {
     const returned = _.act(game, { type: "undo" });
     assert(returned === expected && _.deref(game) === expected, "Undo must restore the exact prior world.");
     assertReplay(seed, returned);
   }
-  assert(!_.undoable(game), "Undo reaches the seed boundary.");
+  assert(!_.undoable(game), "Undo stops at loaded, not at the seed.");
   rejects(() => _.undo(game), "Nothing to undo.");
-  for (const expected of [loaded, moved, selected]) {
+  assert(_.deref(game) === loaded, "Rejected undo must not remove the loaded world.");
+  for (const expected of [moved, selected]) {
     const returned = _.act(game, { type: "redo" });
     assert(returned === expected, "Redo must restore the exact later world.");
     assertReplay(seed, returned);
