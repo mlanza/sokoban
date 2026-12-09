@@ -64,7 +64,8 @@ Queries return facts or possible command descriptions; returning a command descr
 ## Design decisions
 
 - Functional core / imperative shell separates calculating a replacement world from committing it to mutable state
-- The same pure world reduction serves live event application and replay, keeping game behavior independent of browser or CLI callers
+- The same pure world reduction serves live event application and replay, keeping game behavior independent of browser, CLI, daemon, or other hosting contexts
+- The functional core is the pure domain layer, not the stateful reusable component sometimes called a core; the latter's portability contract is described in [Shell](../shell.md)
 - Parsed levels are recorded in `loaded`, so replay needs neither the source file nor a catalog service
 - Loaded levels replace the redundant `initial` board and support reset and navigation consistently
 - Navigation preserves progression instead of clearing earlier events

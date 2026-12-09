@@ -16,7 +16,7 @@ This repo uses an FC/IS split.
 ## Imperative shell
 - `sokoban/shell.js` is the one-session headless shell; it depends on the core, never the other way around.
 - Keep GUI and daemon concerns outside it.
-- See [Shell](./sokoban/shell.js.md) for responsibilities, state/event contracts, Journal history, validation, and development work.
+- See the generic [Shell contract](./shell.md) for portability and stable-API design; [Sokoban Shell](./sokoban/shell.js.md) owns concrete responsibilities, state/event contracts, Journal history, validation, and development work.
 
 ## Outer app
 - `main.js` is the UI shell.

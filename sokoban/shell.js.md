@@ -4,7 +4,7 @@ Responsibilities, specification, design decisions, validation, and remaining dev
 
 ## Responsibilities and boundaries
 
-The shell is a small, dependable, one-session headless component. It owns mutable state, command coordination, event recording, notifications, and private undo/redo history.
+The shell is a small, dependable, one-session headless component. The generic portability and stable-component-contract design is documented in [Shell](../shell.md). It owns mutable state, command coordination, event recording, notifications, and private undo/redo history.
 Pure game rules and world-event reduction belong in [core.js](./core.js); its responsibilities and contracts are documented in [Core](./core.js.md). File reading and parsing at the I/O boundary belong in the injected [load adapter](./load.js). Browser rendering and keyboard wiring belong in [main.js](../main.js); CLI process and output wiring belong in [atomic-cli.js](./atomic-cli.js).
 The shell is not the daemon: session identity, multi-session management, HTTP transport, and client permissions remain outside it. It has no DOM or browser dependency.
 Commands request state changes; queries inspect state without changing it. The existing CLI exposes ordinary game commands and queries, but deliberately does not expose the shell's undo/redo meta commands.
@@ -27,6 +27,16 @@ No-op commands add no events. Rejected commands leave the world and its event re
 - Recorded levels supply starting boards for selection and reset, making a separate `initial` field unnecessary
 - Navigation appends `selected` records rather than clearing history, preserving progression across levels
 - Compaction changes world state and therefore has its own replayable `compacted` record
+
+## Loading and adapter design history
+
+The earlier portability sketch separated source acquisition (`boot`), catalog lookup, and installation of one active level (`load`). A catalog could resolve a level, its neighbors, and associated record data from source or another backing store; navigation could use that injected resolver with state lookup as a fallback.
+That separation was intended to avoid hardcoded level logic in browser/CLI wrappers, not to require those particular operations forever.
+
+The current contract reconciles acquisition and selection into one `load` command. The injected load adapter acquires and parses source; the pure core structures levels and reduces the resulting `loaded` event into the configured board. Recorded levels provide subsequent selection/reset data, so the shell no longer depends on an injected catalog resolver or a separate boot step.
+`from` / `to` remain initialization-time range controls. Earlier lookup code sliced a source window; the current component records the collection and constrains level selection/navigation to the configured range.
+Compaction remains an adapter/context-conservation aid, not a real-world puzzle move. It removes redundant top-level metadata but does not destroy the perfect record; its own state change is recorded for replay.
+The chronicle serves audit and explanation as well as reconstruction. Replay is a guaranteed capability, not its sole purpose.
 
 ## Invisible Journal and meta commands
 
