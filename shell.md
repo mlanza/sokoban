@@ -6,6 +6,7 @@ We are not designing the shell as a daemon. The shell should stay a small, depen
 
 ## TODOs
 
+- TODO [#A] Ensure recorded events recreate world state entirely from recorded data, without rereading source files, including boot/load changes currently represented only by lifecycle notifications; see [daemon spec](./daemon.md)
 - TODO Keep [sokoban/shell.js](./sokoban/shell.js) focused on one-session game state and shell wiring.
 - TODO Add undo/redo.
 - TODO Define how the shell records and replays recent state changes.
