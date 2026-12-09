@@ -95,7 +95,7 @@ General design documents:
 - [Shell](./shell.md): portable component contracts and “turtles all the way down” composition
 - [Atomic CLI](./atomic-cli.md): externally held world-state pattern and requirements
 - [Communication](./communication.md): interaction choices, optimizations, and trade-offs
-- [Daemon](./daemon.md): planned multi-session service; staged notes are explicitly unmerged
+- [Daemon](./daemon.md): three-program tracer bullet and planned multi-session service; staged notes are explicitly unmerged
 - [Agent instructions](./AGENTS.md): development, test-placement, and documentation conventions
 
 ## Development checks

@@ -41,3 +41,16 @@ Deno.test("daemon tracer bullet answers health requests and rejects unknown path
     data: null,
   }), "Expected unknown routes to preserve the envelope.");
 });
+
+Deno.test("daemon shutdown acknowledges before invoking process cleanup", async function () {
+  let stopped = false;
+  function shutdown() {
+    stopped = true;
+  }
+  const handler = requestHandler("127.0.0.1", 4317, "d3k9p2", shutdown);
+  const response = handler(new Request("http://127.0.0.1:4317/shutdown", { method: "POST" }));
+  assert(response.status === 204 && response.body === null, "Shutdown must return an empty 204.");
+  assert(!stopped, "Shutdown must not close transport before returning the acknowledgement.");
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert(stopped, "Shutdown callback must run after acknowledgement.");
+});

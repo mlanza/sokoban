@@ -6,7 +6,9 @@ Long-running Deno/Cliffy HTTP process. Session management belongs here, not in t
 
 ## Current contract
 
-`--host` defaults to `127.0.0.1`; `--port` defaults to `4317`. Starts with no sessions. `GET /health` and `/` return an `{ error, data }` envelope containing endpoint, daemonId, and listening status. Unknown routes return 404. This is transport scaffolding, not a game service yet.
+Launch with `sokoban-daemon` through the [platform wrappers](../bin/sokoban-daemon.md), or let client-cli self-start it. `--agent --help` explains launch examples, lifecycle, and POC limits without starting a server.
+
+`--host` defaults to `127.0.0.1`; `--port` defaults to `4317`. Starts with no sessions. `GET /health` and `/` return an `{ error, data }` envelope containing endpoint, daemonId, and listening status. Unknown routes return 404. This is transport scaffolding, not a game service yet. `POST /shutdown` acknowledges with empty 204, then gracefully closes the server. Administrative shutdown is a POC control with no authentication; do not expose this service as a security boundary.
 
 ## Validation
 

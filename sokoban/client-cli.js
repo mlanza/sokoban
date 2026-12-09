@@ -76,7 +76,7 @@ export async function waitForDaemonHealth(url = defaultDaemonUrl, fetcher = fetc
 export async function startLocalDaemon(host = defaultHost, port = defaultPort) {
   const daemonScript = new URL("./daemon.js", import.meta.url);
   const command = new Deno.Command("deno", {
-    args: ["run", "--allow-net", fileURLToPath(daemonScript), "--host", host, "--port", String(port)],
+    args: ["run", "--allow-net", fileURLToPath(daemonScript), "--agent", "--host", host, "--port", String(port)],
     stdout: "null",
     stderr: "null",
   });
@@ -113,13 +113,28 @@ function exitWithError(err) {
 
 if (import.meta.main) {
   await new Command()
+    .helpOption("-h, --help", "Show usage, examples, and current limitations.", { standalone: false })
     .name("sokoban-client")
-    .description("Start the Sokoban client CLI tracer bullet.")
-    .option("--daemon <url:string>", "Daemon URL.")
+    .description(`Intermittent Sokoban client: emit one JSON result and exit.
+
+TRACER BULLET: currently confirms daemon readiness only. --new and --session
+validate launch intent; they do not create or join game sessions yet.
+
+Without --daemon, reuse the local host/port or start a daemon there if absent.
+An explicitly supplied --daemon currently requires an already running daemon.
+The daemon survives client exit. Run again with the same endpoint to reuse it.
+
+Success: daemon metadata JSON on stdout, exit 0. Failure: stderr, nonzero exit.
+Local startup may retry readiness for up to five seconds.`)
+    .example("Start or reuse locally", "client-cli --new")
+    .example("Choose a local port", "client-cli --new --port 4318")
+    .example("Connect to an existing endpoint", "client-cli --new --daemon http://127.0.0.1:4317")
+    .globalOption("--agent", "Agent invocation; one JSON result, no prompts or automatic game retries.")
+    .option("--daemon <url:string>", "Existing daemon URL; suppress local self-start.")
     .option("--host <host:string>", "Local daemon host.", { default: defaultHost })
     .option("--port <port:number>", "Local daemon port.", { default: defaultPort })
-    .option("--new", "Open a new session.")
-    .option("--session <id:string>", "Join an existing session.")
+    .option("--new", "Declare new-session intent (not implemented beyond readiness yet).")
+    .option("--session <id:string>", "Declare join intent; mutually exclusive with --new.")
     .action(async options => {
       try {
         launchIntentOf(options);

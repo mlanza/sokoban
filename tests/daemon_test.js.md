@@ -2,7 +2,7 @@
 
 ## Coverage
 
-Endpoint formatting, health metadata, successful response envelopes, and unknown-route errors through the request handler without binding a port. [Daemon contract](../sokoban/daemon.js.md).
+Endpoint formatting, health metadata, successful response envelopes, and unknown-route errors, and shutdown acknowledgement ordering through the request handler without binding a port. [Daemon contract](../sokoban/daemon.js.md).
 
 ## Validation
 

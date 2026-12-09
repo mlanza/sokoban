@@ -1180,13 +1180,19 @@ We are starting with a thin CLI-led slice:
 - Spawned daemons must be unreferenced with their own output streams: inherited stderr kept output collectors waiting even after the client emitted JSON
 - `deno task check-client-cli` now proves actual wrapper self-start, exit under one second, daemon survival, and identity-preserving reuse (160ms cold / 37ms reuse on Mac)
 - Health requests are temporary transport proof only; `--new` and `--session` do not create or join sessions yet
-- Component development lives in [Daemon](./sokoban/daemon.js.md) and [Client CLI](./sokoban/client-cli.js.md); wrapper/test companions describe their own contracts and unfinished work
+- Component development lives in [Daemon](./sokoban/daemon.js.md), [Client CLI](./sokoban/client-cli.js.md), and [Daemon Admin](./sokoban/daemon-admin.js.md); wrapper/test companions describe their own contracts and unfinished work
+- `daemon-admin inspect --daemon <endpoint>` now prints daemon metadata and exits without creating a client identity or launching a daemon
+- `daemon-admin stop --daemon <endpoint>` confirms identity, sends `POST /shutdown`, and exits silently on HTTP 204; the daemon then gracefully shuts down
+- Integration tests use daemon-admin to inspect their launched daemon and stop it during cleanup, then verify its endpoint is unreachable. OS-level killing is reserved for emergency cleanup and still fails the test
+- The three-program wrapper check verifies client self-start, second-call reuse, and admin inspection of the same daemon (151ms / 37ms / 313ms on Mac)
+- Every CLI accepts `--agent`; root help explains defaults, examples, output/exit behavior, and tracer limits. Admin subcommand help progressively discloses inspect and stop behavior
+- A single JavaScript implementation per CLI is shared by simple POSIX/CMD wrappers. Wrapper pairs share documentation; trivial CMD pass-through files do not need individual companions
+- Next slice: list all locally registered running Sokoban daemons, not scan the network or infer arbitrary processes from OS-specific process listings
 
 # TODOs
 
 - TODO [#B] Define the first `sokoban/daemon.js` info and join contract from the tracer bullet results
 - TODO [#B] Define the `sokoban/client-cli.js` startup flags and defaults
-- TODO [#A] Stand up daemon-admin inspect with platform wrappers and a three-program demo
 - TODO [#A] Add a local daemon registry and verify daemon-admin list against two live daemons
 - TODO [#C] Define undo/redo edge cases when those operations become the next implementation step
 - TODO Define the open-session, join-session, and close-session request flow.

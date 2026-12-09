@@ -1,4 +1,6 @@
-# Client CLI Unix Wrapper
+# Client CLI Wrappers
+
+This document also covers the sibling `.cmd` pass-through wrapper: it resolves paths with `%~dp0`, forwards `%*`, and returns `%ERRORLEVEL%`. No separate CMD companion is needed. Windows execution remains unverified on the current Mac.
 
 ## Contract
 
