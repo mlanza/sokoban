@@ -1,6 +1,6 @@
 # Shell
 
-The idea of a reusable, portable headless component with a stable contract and thin wrappers. This is a generic design note, not the specification of one application's commands.
+The idea of a reusable, portable headless component—the brains of the operation—with a stable command/query/event contract and composable wrappers. This is a generic design note, not the specification of one application's commands.
 Sokoban's implementation is [sokoban/shell.js](./sokoban/shell.js), with its concrete contract and development work in [sokoban/shell.js.md](./sokoban/shell.js.md).
 
 ## Two meanings of core
@@ -16,6 +16,7 @@ The former “stable core” wording referred partly to each. The architectural 
 
 The component should survive different hosting contexts and still do its job. Browser, CLI, daemon, job runner, or future front end should not require a different game engine or reinvention of the state lifecycle.
 The host may keep the component alive or reconstruct it around a supplied world. Persistence, transport, presentation, and scheduling can differ without changing the meaning of its domain operations.
+The headless shell is the operational brain: it provides the dependable component through which callers get work done. The functional core remains the pure domain brain inside that architecture; neither phrase licenses UI wrappers to invent a separate engine.
 
 “Stable” does not mean frozen. It means the component has a clear identity, explicit responsibilities, and a dependable contract, so wrappers do not keep reinventing it.
 A good sign is that each layer has one job:
@@ -23,6 +24,32 @@ A good sign is that each layer has one job:
 - Functional core owns the rules and computes domain outcomes
 - Shell owns live actor state and coordinates its lifecycle
 - Wrappers adapt presentation, timing, and how the outside world communicates
+
+## Stable command/query/event model
+
+The component's operational contract follows command/query separation (CQS):
+
+- Commands request changes through the component's defined operations
+- Queries inspect state and return facts without changing it
+- Recorded events describe what happened; notifications and transport envelopes remain distinct from those records
+
+Different callers should get the same operation meanings and dependable state/event behavior. Configuration and injected dependencies may specialize a use case without making its command model inconsistent or requiring duplicated rules.
+Stable means reliable and explicit, not frozen: the contract can evolve deliberately, but a hosting change alone should not reinvent it.
+
+## Turtles all the way down
+
+The design aspiration is that all components follow this discipline, not just the innermost game component.
+A component can be injected into and wrapped by another component. That outer component can itself expose a stable command/query/event contract, be further configured or dependency injected, and become the basis of another layer.
+
+```text
+pure domain logic
+  → headless shell component
+    → configured/wrapping component
+      → UI or communication adapter
+```
+
+Each layer has explicit responsibilities and remains stable and reliable for its callers. The principle is compositional; it does not require every layer to expose identical command names or to add unnecessary layers.
+The desired result is one reusable engine with multiple compositions, rather than a different engine for every use case.
 
 ## Functional core
 
@@ -59,6 +86,7 @@ The intended division is:
 - Wrapper decides how the outside world talks to the component
 
 This allows small differences at the edges while keeping the component reusable.
+Different UI layers and communication patterns wrap the same operational component. They may be components in their own right, but should adapt the interaction rather than replace the shared engine.
 For a multi-session service, the daemon owns session management; the single-session shell stays ignorant of that burden. Sokoban's service design is in [daemon.md](./daemon.md).
 
 ## Communication choices and trade-offs
