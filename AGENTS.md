@@ -44,6 +44,7 @@ This repo uses an FC/IS split.
 - Keep exploratory scripts, screenshots, and check receipts in ignored `.work/`; they are evidence, not the checked-in test suite.
 
 ## Development documentation
+- Use a folder's `README.md` as its entry point: purpose, contents/TOC, common commands, and links to detailed docs. Keep component specifications in their authoritative companions rather than duplicating them in READMEs.
 - Use source-file companion names such as `sokoban/core.js.md` and `sokoban/shell.js.md`, beside the source they describe.
 - Title a companion document for the component, such as `Core` or `Shell`, not `TODOs`.
 - Document the whole component: responsibilities, contracts/specification, design decisions, validation, and remaining TODOs.

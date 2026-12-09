@@ -5,6 +5,24 @@ See [demo](https://mlanza.com/sokoban/?monitor=*).
 
 The beautiful [tileset](https://dani-maccari.itch.io/sokoban-tileset) and [character](https://dani-maccari.itch.io/nuclear-leak-character-asset-pack) were made available by Dani Maccari.
 
+## Run locally
+
+Install [Deno](https://deno.com/), then run from the repository root:
+
+```sh
+deno task serve
+```
+
+Open **http://localhost:8080/**. The browser app requires no build step.
+Use URL parameters such as `?level=2&from=1&to=3` to choose a starting level and navigation range; these level numbers are 1-based.
+
+The CLI examples below assume `sokoban` and `sok` are available on your PATH. The tracked `.envrc` adds their folders for environments using direnv. Without that setup, invoke the Deno entry points directly:
+
+```sh
+deno run --allow-read --allow-net ./sokoban/atomic-cli.js --help
+deno run --allow-read --allow-net ./sok/cli.js --help
+```
+
 ## File Format Reader
 
 Transform level data into JSON.
@@ -49,14 +67,34 @@ cat state.json | sokoban c move down | sokoban c move right # chain commands
 ```
 
 ```sh
-cat state.json | sokoban c move down > state.json # overwrite as desired
+sokoban c move down < state.json > next-state.json
 ```
+
+Only replace your saved state after the command succeeds. Do not read and redirect output to the same file: the shell can truncate it before the CLI reads it.
 
 Compact a loaded state when an agent wants a smaller payload to carry between turns:
 
 ```sh
 sokoban --agent init 1 --from 1 --to 1 --file ./levels.sok | sokoban --agent c load | sokoban --agent c compact
 ```
+
+## Documentation and folder map
+
+Folder READMEs are entry points: they explain the folder's purpose, map its contents, and link to detailed specifications. Source-file companions describe individual components.
+
+- [`sok/`](./sok/README.md): parser CLI and `.sok` format
+- [`sokoban/`](./sokoban/): game implementation, with [Core](./sokoban/core.js.md), [Shell](./sokoban/shell.js.md), and [Atomic CLI](./sokoban/atomic-cli.js.md) companions
+- [`tests/`](./tests/): automated tests and CLI contract checks
+- [`packaging/neutralino/`](./packaging/neutralino/README.md): desktop packaging workflow
+
+General design documents:
+
+- [Architecture](./architecture.md): project overview and layer boundaries
+- [Shell](./shell.md): portable component contracts and “turtles all the way down” composition
+- [Atomic CLI](./atomic-cli.md): externally held world-state pattern and requirements
+- [Communication](./COMMUNICATION.md): interaction choices, optimizations, and trade-offs
+- [Daemon](./daemon.md): planned multi-session service; staged notes are explicitly unmerged
+- [Agent instructions](./AGENTS.md): development, test-placement, and documentation conventions
 
 ## Development checks
 
