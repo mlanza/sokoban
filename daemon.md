@@ -6,7 +6,7 @@ The intended shape is:
 
 - the Sokoban **shell** [sokoban/shell.js](./sokoban/shell.js) remains a good single-session headless component and may not need changes for this daemon work
 - a future **daemon** [sokoban/daemon.js](./sokoban/daemon.js) manages multiple shell instances
-- a future **CLI client** [sokoban/cli-client.js](./sokoban/cli-client.js) talks to the daemon
+- a future **CLI client** [sokoban/client-cli.js](./sokoban/client-cli.js) talks to the daemon
 - a future **browser client** [browser-client.js](./browser-client.js) talks to the daemon later
 - the **session id** lives outside each shell instance
 - the daemon is a POC/demo boundary, not a security boundary
@@ -33,12 +33,12 @@ That removes ambiguity about where each responsibility lives.
 ### Planned files
 
 - [sokoban/daemon.js](./sokoban/daemon.js) — the daemon entry point
-- [sokoban/cli-client.js](./sokoban/cli-client.js) — the CLI client entry point that connects to a daemon
+- [sokoban/client-cli.js](./sokoban/client-cli.js) — the CLI client entry point that connects to a daemon
 - [browser-client.js](./browser-client.js) — the browser client entry point, postponed for later
 - [sokoban/daemon-info.md](./sokoban/daemon-info.md) — optional future protocol notes, if we need them
 
 When this spec says “daemon,” it means [sokoban/daemon.js](./sokoban/daemon.js).
-When this spec says “cli client,” it means [sokoban/cli-client.js](./sokoban/cli-client.js).
+When this spec says “cli client,” it means [sokoban/client-cli.js](./sokoban/client-cli.js).
 When this spec says “browser client,” it means [browser-client.js](./browser-client.js).
 When this spec says “shell,” it means [sokoban/shell.js](./sokoban/shell.js).
 
@@ -53,7 +53,7 @@ Do not broaden the surface area just because it might be useful later.
 The demo story is:
 
 - one shell [sokoban/shell.js](./sokoban/shell.js), many front ends
-- agents steer the game(s) through [sokoban/cli-client.js](./sokoban/cli-client.js)
+- agents steer the game(s) through [sokoban/client-cli.js](./sokoban/client-cli.js)
 - humans watch and intervene through [browser-client.js](./browser-client.js) later
 - [main.js](./main.js) is not changed initially and is deferred for now
 - [sokoban/shell.js](./sokoban/shell.js) itself stays uniform and does not care which client is talking to it
@@ -162,7 +162,7 @@ Omitted range bounds use the selected file's appropriate minimum or maximum leve
 If both are omitted, the requested range is the entire selected file.
 The client may also supply `level` to choose the starting level. If `level` is omitted, the starting level is inferred as the first level in the requested range.
 Invalid ranges or a starting `level` outside the selected range return an error; the daemon does not silently adjust the values.
-That choice belongs to [sokoban/cli-client.js](./sokoban/cli-client.js) or [browser-client.js](./browser-client.js), not [sokoban/daemon.js](./sokoban/daemon.js).
+That choice belongs to [sokoban/client-cli.js](./sokoban/client-cli.js) or [browser-client.js](./browser-client.js), not [sokoban/daemon.js](./sokoban/daemon.js).
 [sokoban/daemon.js](./sokoban/daemon.js) should keep [sokoban/shell.js](./sokoban/shell.js) focused on the active session and not on catalog discovery.
 When source-file discovery is introduced, it belongs to the daemon's files API, not to the shell.
 
@@ -181,15 +181,15 @@ A browser-attached [browser-client.js](./browser-client.js) might be configured 
 deno run -A ./browser-client.js --daemon http://127.0.0.1:4317 --permissions read
 ```
 
-A write-capable [sokoban/cli-client.js](./sokoban/cli-client.js) might look like this:
+A write-capable [sokoban/client-cli.js](./sokoban/client-cli.js) might look like this:
 
 ```sh
-deno run -A ./sokoban/cli-client.js --daemon http://127.0.0.1:4317 --permissions write --new --file ./levels.sok --from 1 --to 32
+deno run -A ./sokoban/client-cli.js --daemon http://127.0.0.1:4317 --permissions write --new --file ./levels.sok --from 1 --to 32
 ```
 
-If [sokoban/cli-client.js](./sokoban/cli-client.js) starts its own local [sokoban/daemon.js](./sokoban/daemon.js) first, the shape is still the same after [sokoban/daemon.js](./sokoban/daemon.js) is up: it connects by URL and then asks for a session.
+If [sokoban/client-cli.js](./sokoban/client-cli.js) starts its own local [sokoban/daemon.js](./sokoban/daemon.js) first, the shape is still the same after [sokoban/daemon.js](./sokoban/daemon.js) is up: it connects by URL and then asks for a session.
 
-Notice that [sokoban/cli-client.js](./sokoban/cli-client.js) owns the source-window choice (`--file`, `--from`, `--to`).
+Notice that [sokoban/client-cli.js](./sokoban/client-cli.js) owns the source-window choice (`--file`, `--from`, `--to`).
 Those are client decisions, not daemon config.
 
 ### Multiple daemons
@@ -200,7 +200,7 @@ Do not plan on shared-port routing yet.
 
 ### Discovery rule
 
-[sokoban/cli-client.js](./sokoban/cli-client.js) locates [sokoban/daemon.js](./sokoban/daemon.js) by URL.
+[sokoban/client-cli.js](./sokoban/client-cli.js) locates [sokoban/daemon.js](./sokoban/daemon.js) by URL.
 [sokoban/daemon.js](./sokoban/daemon.js) advertises its identity after connection.
 
 ## Interaction Models
@@ -244,7 +244,7 @@ Interactive model descriptions and SSE contracts express the intended later desi
 
 ### Intermittent clients: agent-first CLI
 
-[sokoban/cli-client.js](./sokoban/cli-client.js) is an agent-first CLI.
+[sokoban/client-cli.js](./sokoban/client-cli.js) is an agent-first CLI.
 Its primary MVP use is to run one operation and exit, not to remain attached as an interactive process.
 This supports agents issuing non-blocking CLI operations without keeping a CLI process running.
 Intermittent clients do not subscribe to SSE or run a background ping process.
@@ -599,7 +599,7 @@ The exact hash algorithm, deterministic state serialization, SHA request/respons
 
 ## Daemon connection and registry
 
-[sokoban/cli-client.js](./sokoban/cli-client.js) does two separate things:
+[sokoban/client-cli.js](./sokoban/client-cli.js) does two separate things:
 
 1. locate [sokoban/daemon.js](./sokoban/daemon.js)
 2. request or attach to a session
@@ -611,7 +611,7 @@ Do not mix daemon discovery into session identity.
 
 ### Daemon location
 
-[sokoban/cli-client.js](./sokoban/cli-client.js) locates [sokoban/daemon.js](./sokoban/daemon.js) by URL.
+[sokoban/client-cli.js](./sokoban/client-cli.js) locates [sokoban/daemon.js](./sokoban/daemon.js) by URL.
 For the MVP, that URL is plain HTTP.
 Examples:
 
@@ -673,7 +673,7 @@ At MVP, that means [sokoban/daemon.js](./sokoban/daemon.js) keeps a registry of:
   - current status
   - current inactive reason
 
-Clients here include both [sokoban/cli-client.js](./sokoban/cli-client.js) and [browser-client.js](./browser-client.js) later.
+Clients here include both [sokoban/client-cli.js](./sokoban/client-cli.js) and [browser-client.js](./browser-client.js) later.
 [sokoban/daemon.js](./sokoban/daemon.js) is the authority that binds a client to a session.
 
 ### Example in-memory registry
@@ -776,7 +776,7 @@ This example shows the basic shape:
 ### Client permissions (deferred, priority C)
 
 Initially all clients have all three permissions, without presenting passkeys.
-The future restricted model describes client access in [sokoban/cli-client.js](./sokoban/cli-client.js) and [browser-client.js](./browser-client.js) is described as permissions:
+The future restricted model describes client access in [sokoban/client-cli.js](./sokoban/client-cli.js) and [browser-client.js](./browser-client.js) is described as permissions:
 
 - `read` — observer only
 - `write` — may issue commands
@@ -899,66 +899,66 @@ This means the passkeys live on the session side and permissions are granted fro
 ### Session rule
 
 A session is opened by [sokoban/daemon.js](./sokoban/daemon.js).
-If [sokoban/cli-client.js](./sokoban/cli-client.js) or [browser-client.js](./browser-client.js) wants a session, it asks [sokoban/daemon.js](./sokoban/daemon.js) to open one or join one.
+If [sokoban/client-cli.js](./sokoban/client-cli.js) or [browser-client.js](./browser-client.js) wants a session, it asks [sokoban/daemon.js](./sokoban/daemon.js) to open one or join one.
 No resume-last behavior.
 Requesting an unknown session returns HTTP `404 Not Found` with error code `session-not-found`.
 A client can also ask for a fresh snapshot of the current known server state at any time.
 
 ## Lifecycle
 
-This section describes how [sokoban/daemon.js](./sokoban/daemon.js), [sokoban/cli-client.js](./sokoban/cli-client.js), and [browser-client.js](./browser-client.js) connect.
+This section describes how [sokoban/daemon.js](./sokoban/daemon.js), [sokoban/client-cli.js](./sokoban/client-cli.js), and [browser-client.js](./browser-client.js) connect.
 
 ### Lifecycle: local self-start
 
-1. The operator launches [sokoban/cli-client.js](./sokoban/cli-client.js).
-2. [sokoban/cli-client.js](./sokoban/cli-client.js) starts [sokoban/daemon.js](./sokoban/daemon.js) with CLI args.
+1. The operator launches [sokoban/client-cli.js](./sokoban/client-cli.js).
+2. [sokoban/client-cli.js](./sokoban/client-cli.js) starts [sokoban/daemon.js](./sokoban/daemon.js) with CLI args.
 3. [sokoban/daemon.js](./sokoban/daemon.js) binds to its host and port.
 4. [sokoban/daemon.js](./sokoban/daemon.js) becomes ready to accept session requests.
-5. [sokoban/cli-client.js](./sokoban/cli-client.js) calls [sokoban/daemon.js](./sokoban/daemon.js) for daemon info.
-6. [sokoban/cli-client.js](./sokoban/cli-client.js) requests to open a new session.
+5. [sokoban/client-cli.js](./sokoban/client-cli.js) calls [sokoban/daemon.js](./sokoban/daemon.js) for daemon info.
+6. [sokoban/client-cli.js](./sokoban/client-cli.js) requests to open a new session.
 7. [sokoban/daemon.js](./sokoban/daemon.js) returns `daemonId`, `sessionId`, `clientId`, and the permission keys.
-8. [sokoban/cli-client.js](./sokoban/cli-client.js) binds to the session.
+8. [sokoban/client-cli.js](./sokoban/client-cli.js) binds to the session.
 
 ### Lifecycle: attach to an existing daemon
 
-1. The operator launches [sokoban/cli-client.js](./sokoban/cli-client.js) or opens [browser-client.js](./browser-client.js) later.
-2. [sokoban/cli-client.js](./sokoban/cli-client.js) or [browser-client.js](./browser-client.js) is given a daemon URL.
-3. [sokoban/cli-client.js](./sokoban/cli-client.js) or [browser-client.js](./browser-client.js) calls [sokoban/daemon.js](./sokoban/daemon.js) for daemon info.
-4. [sokoban/cli-client.js](./sokoban/cli-client.js) or [browser-client.js](./browser-client.js) requests a new session or attaches to a known session.
+1. The operator launches [sokoban/client-cli.js](./sokoban/client-cli.js) or opens [browser-client.js](./browser-client.js) later.
+2. [sokoban/client-cli.js](./sokoban/client-cli.js) or [browser-client.js](./browser-client.js) is given a daemon URL.
+3. [sokoban/client-cli.js](./sokoban/client-cli.js) or [browser-client.js](./browser-client.js) calls [sokoban/daemon.js](./sokoban/daemon.js) for daemon info.
+4. [sokoban/client-cli.js](./sokoban/client-cli.js) or [browser-client.js](./browser-client.js) requests a new session or attaches to a known session.
 5. [sokoban/daemon.js](./sokoban/daemon.js) returns a `clientId`, a `sessionId`, and granted permissions.
-6. [sokoban/cli-client.js](./sokoban/cli-client.js) or [browser-client.js](./browser-client.js) binds to the session.
+6. [sokoban/client-cli.js](./sokoban/client-cli.js) or [browser-client.js](./browser-client.js) binds to the session.
 
 ### Lifecycle: observer client
 
-1. [browser-client.js](./browser-client.js) or [sokoban/cli-client.js](./sokoban/cli-client.js) connects to [sokoban/daemon.js](./sokoban/daemon.js).
+1. [browser-client.js](./browser-client.js) or [sokoban/client-cli.js](./sokoban/client-cli.js) connects to [sokoban/daemon.js](./sokoban/daemon.js).
 2. The client requests `read` permission.
 3. [sokoban/daemon.js](./sokoban/daemon.js) grants `read` if allowed.
-4. [browser-client.js](./browser-client.js) or [sokoban/cli-client.js](./sokoban/cli-client.js) subscribes to updates and does not issue commands.
+4. [browser-client.js](./browser-client.js) or [sokoban/client-cli.js](./sokoban/client-cli.js) subscribes to updates and does not issue commands.
 
 ### Lifecycle: writer client
 
-1. [sokoban/cli-client.js](./sokoban/cli-client.js) connects to [sokoban/daemon.js](./sokoban/daemon.js).
+1. [sokoban/client-cli.js](./sokoban/client-cli.js) connects to [sokoban/daemon.js](./sokoban/daemon.js).
 2. The client requests `write` permission.
 3. [sokoban/daemon.js](./sokoban/daemon.js) grants `write` if allowed.
-4. [sokoban/cli-client.js](./sokoban/cli-client.js) may issue commands into the session.
+4. [sokoban/client-cli.js](./sokoban/client-cli.js) may issue commands into the session.
 
 ### Default startup shape
 
-If no daemon is specified, [sokoban/cli-client.js](./sokoban/cli-client.js) starts its own local [sokoban/daemon.js](./sokoban/daemon.js) and asks it for a new session.
-If a daemon is specified, [sokoban/cli-client.js](./sokoban/cli-client.js) connects to that [sokoban/daemon.js](./sokoban/daemon.js) and asks for a new session or attaches to a known one.
+If no daemon is specified, [sokoban/client-cli.js](./sokoban/client-cli.js) starts its own local [sokoban/daemon.js](./sokoban/daemon.js) and asks it for a new session.
+If a daemon is specified, [sokoban/client-cli.js](./sokoban/client-cli.js) connects to that [sokoban/daemon.js](./sokoban/daemon.js) and asks for a new session or attaches to a known one.
 
 ### Example client launches
 
-Start [sokoban/cli-client.js](./sokoban/cli-client.js) with its own local [sokoban/daemon.js](./sokoban/daemon.js) and then connect to it:
+Start [sokoban/client-cli.js](./sokoban/client-cli.js) with its own local [sokoban/daemon.js](./sokoban/daemon.js) and then connect to it:
 
 ```sh
-deno run -A ./sokoban/cli-client.js --host 127.0.0.1 --port 4317 --file ./levels.sok --from 1 --to 32 --permissions write --new
+deno run -A ./sokoban/client-cli.js --host 127.0.0.1 --port 4317 --file ./levels.sok --from 1 --to 32 --permissions write --new
 ```
 
-Attach [sokoban/cli-client.js](./sokoban/cli-client.js) to an existing [sokoban/daemon.js](./sokoban/daemon.js) as a read-only observer:
+Attach [sokoban/client-cli.js](./sokoban/client-cli.js) to an existing [sokoban/daemon.js](./sokoban/daemon.js) as a read-only observer:
 
 ```sh
-deno run -A ./sokoban/cli-client.js --daemon http://127.0.0.1:4317 --permissions read --session s7h1q8
+deno run -A ./sokoban/client-cli.js --daemon http://127.0.0.1:4317 --permissions read --session s7h1q8
 ```
 
 If [browser-client.js](./browser-client.js) is the browser-facing wrapper, the same distinction still applies later:
@@ -969,7 +969,7 @@ first locate [sokoban/daemon.js](./sokoban/daemon.js), then request or attach to
 Initially the handshake establishes client identity and session attachment, with full permissions for every client and no passkey exchange.
 The following permission negotiation is deferred to priority C.
 
-[sokoban/cli-client.js](./sokoban/cli-client.js) and [browser-client.js](./browser-client.js) should be able to identify themselves to [sokoban/daemon.js](./sokoban/daemon.js) and request permissions during the join step.
+[sokoban/client-cli.js](./sokoban/client-cli.js) and [browser-client.js](./browser-client.js) should be able to identify themselves to [sokoban/daemon.js](./sokoban/daemon.js) and request permissions during the join step.
 [sokoban/daemon.js](./sokoban/daemon.js) then returns a `clientId` and the granted permissions.
 
 ### Protocol sketch
@@ -1174,15 +1174,18 @@ We are starting with a thin CLI-led slice:
 # TODOs
 
 - CANCELED [#A] Build out the intermittent CLI command/query surface incrementally, using the existing CLI as a basis rather than firm requirements #Elephant
-- TODO [#A] Stand up `sokoban/daemon.js` as a Cliffy CLI with `--host` and `--port`
-- TODO [#A] Add a smoke test that exercises the daemon health/info response
+- DONE [#A] Stand up `sokoban/daemon.js` as a Cliffy CLI with `--host` and `--port`
+- DONE [#A] Add a smoke test that exercises the daemon health/info response
+- DONE [#A] Stand up `sokoban/client-cli.js` as a Cliffy CLI and have it check daemon readiness before session work
 - TODO [#B] Define the first `sokoban/daemon.js` info and join contract from the tracer bullet results
-- TODO [#B] Define the `sokoban/cli-client.js` startup flags and defaults
+- TODO [#B] Define the `sokoban/client-cli.js` startup flags and defaults
 - TODO [#C] Define undo/redo edge cases when those operations become the next implementation step
 - TODO [#C] Add fire-and-exit daemon inspection/listing to [sokoban/daemon.js](./sokoban/daemon.js), including its invocation and authentication model
 - TODO Define the open-session, join-session, and close-session request flow.
 - TODO What are the exact CLI flags and defaults for source selection, starting level, and daemon launch?
 - TODO How does a self-starting CLI learn the daemon URL and readiness?
+- NOTE The tracer bullet client CLI now proves the daemon is reachable by fetching `/health` and printing the daemon envelope before any session protocol exists
+- NOTE `tests/check-client-cli.js` runs the daemon and client together, confirming the CLI is part of the tracer bullet instead of being a later assumption
 - TODO [#C] How do we prevent missing events between the initial snapshot response and opening the SSE subscription?
 - TODO [#C] What is the SSE endpoint, and how is its apiKey supplied (native browser EventSource cannot set Authorization headers)?
 - TODO What is the explicit client disconnect endpoint?
@@ -1196,7 +1199,7 @@ We are starting with a thin CLI-led slice:
 - TODO Define and implement intermittent-client concurrency SHA checks using the dereferenced session atom
 - TODO Define how clients declare their interactive or intermittent connection model
 - TODO [#C] Implement interactive clients and their SSE transport
-- TODO [#C] Add `-i` interactive mode to [sokoban/cli-client.js](./sokoban/cli-client.js)
+- TODO [#C] Add `-i` interactive mode to [sokoban/client-cli.js](./sokoban/client-cli.js)
 - TODO [#C] Decide whether an omitted source file should return an error when multiple source files exist
 - TODO [#C] config files and other non-CLI config sources
 - TODO [#C] TLS / `https`
