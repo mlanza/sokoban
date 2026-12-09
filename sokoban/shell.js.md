@@ -5,7 +5,7 @@ Responsibilities, specification, design decisions, validation, and remaining dev
 ## Responsibilities and boundaries
 
 The shell is a small, dependable, one-session headless component. It owns mutable state, command coordination, event recording, notifications, and private undo/redo history.
-Pure game rules and world-event reduction belong in [core.js](./core.js). File reading and parsing at the I/O boundary belong in the injected [load adapter](./load.js). Browser rendering and keyboard wiring belong in [main.js](../main.js); CLI process and output wiring belong in [cli.js](./cli.js).
+Pure game rules and world-event reduction belong in [core.js](./core.js); its responsibilities and contracts are documented in [Core](./core.js.md). File reading and parsing at the I/O boundary belong in the injected [load adapter](./load.js). Browser rendering and keyboard wiring belong in [main.js](../main.js); CLI process and output wiring belong in [cli.js](./cli.js).
 The shell is not the daemon: session identity, multi-session management, HTTP transport, and client permissions remain outside it. It has no DOM or browser dependency.
 Commands request state changes; queries inspect state without changing it. The existing CLI exposes ordinary game commands and queries, but deliberately does not expose the shell's undo/redo meta commands.
 

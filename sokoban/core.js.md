@@ -1,0 +1,88 @@
+# Core
+
+Responsibilities, specification, design decisions, validation, and remaining development work for the functional core in [core.js](./core.js).
+
+## Responsibilities and boundaries
+
+The functional core is the home of the application's domain logic. All of its functions must be pure: given the same input data, they produce the same result without observable side effects or mutation of caller-owned data.
+It defines game data, tile semantics, movement rules, level selection, reset behavior, world-event reduction, replay, domain validation, and state-inspecting queries. Domain algorithms may live in focused pure helpers, such as [solve.js](./solve.js), which the core exposes through its public surface.
+
+The atom contains the application's world state. The core is the layer of logic that makes changing that state possible: it receives ordinary data and computes the replacement world value. The [shell](./shell.js.md) owns the atom and performs the swap; the core never owns, dereferences, or updates an atom.
+The shell's private Journal does not change this boundary. The shell maps a pure world transformation over Journal, while the core sees only the current world data and an event.
+
+The core has no DOM, browser state, file reading, network access, process wiring, or event-listener dispatch. Random identifiers and timestamps must not be generated here; any such facts needed by a domain transformation must arrive as input data.
+Source loading belongs to the injected [load adapter](./load.js). Browser rendering belongs to [main.js](../main.js), CLI I/O to [cli.js](./cli.js), and mutable coordination/history to [shell.js](./shell.js).
+
+## World-state contract
+
+`init` creates the seed world from supplied configuration. It performs no I/O and produces no corresponding event.
+The current seed contains `file`, `level`, `from`, `to`, `prev`, `next`, `source`, `levels`, `board`, and `events`. The file is configuration data, not a request for the core to read it.
+A world distinguishes the loaded level collection (`levels`), the active puzzle (`board`), its selected level and navigation facts, and the recorded progression (`events`).
+
+There is no separate `initial` board field. Recorded levels supply the starting board for load, selection, and reset.
+Snapshots, HTTP envelopes, concurrency tokens, and client identity are transport concerns outside the core. In particular, the daemon's removal of top-level `levels` from a snapshot is not a change to the core's world model or event record.
+
+## Pure transformations and replay
+
+### Structuring levels
+
+`structureLevel` and `structureSok` transform already-parsed input into game data. Tile and layout helpers make fixtures, worker/crate coordinates, destinations, and board structure explicit.
+`levelAt` obtains a structured, validated starting board. `selection` computes the selected board and previous/next facts within the configured range, returning `null` when no selection is available.
+`levelsOf` uses top-level levels when present; a compacted world can recover them from its intact `loaded` record without source-file access.
+
+### Board reduction
+
+`actuate` applies board-level movement events. Movement logic determines whether the worker can walk or push a crate and preserves the board value when a move is blocked.
+Board reduction does not own world history, level selection, Journal, or notifications.
+
+### World reduction
+
+`actuateWorld(world, event)` computes a new world and appends the supplied event to its record:
+
+- `loaded` installs parsed levels and establishes the configured level's board
+- `selected` changes the selected level and establishes its starting board
+- `moved` advances the active board
+- `resetted` restores the selected level's starting board from levels
+- `compacted` removes the top-level source/level/navigation fields while preserving the event record
+
+The shell validates command intent and suppresses no-op commands before recording events. The core reduces the resulting records; replay does not rerun those commands or their I/O.
+Invalid domain inputs can be rejected by the pure functions without modifying their inputs. Error-to-HTTP or CLI-output translation belongs outside the core.
+
+### Seeded replay
+
+`replayWorld(seed, events)` reduces events in order using `actuateWorld`; `replay` exposes the same world-replay behavior.
+The seed can be the original initialized world or a later captured world followed by only its subsequent events.
+The invariant is that a seed plus its subsequent perfect event records reproduces the complete resulting world, including its event record, without file access.
+Events are not filtered or rewritten to make replay convenient. They contain the facts necessary to reproduce their transitions.
+
+## Pure queries and domain validation
+
+Queries inspect game data without changing it. The current surface includes `status`, `solved`, `moves`, `reachable`, `path`, `pushes`, `deadlocks`, and `solve`, together with tile, destination, and layout helpers.
+Queries return facts or possible command descriptions; returning a command description does not execute it.
+`verify` and related domain predicates make game constraints explicit. Process exit codes, authentication, permissions, and transport validation remain outside this layer.
+
+## Design decisions
+
+- Functional core / imperative shell separates calculating a replacement world from committing it to mutable state
+- The same pure world reduction serves live event application and replay, keeping game behavior independent of browser or CLI callers
+- Parsed levels are recorded in `loaded`, so replay needs neither the source file nor a catalog service
+- Loaded levels replace the redundant `initial` board and support reset and navigation consistently
+- Navigation preserves progression instead of clearing earlier events
+- Undo/redo belong to the shell's Journal, not to domain-event reduction; restored worlds still obey the replay invariant
+- Purity is about observable behavior: temporary local working data is acceptable, but caller-owned inputs must remain unchanged
+
+## Validation
+
+Run `deno task check` from the repository root. It checks the source, exercises the pure core through replay and shell integration, and verifies the existing CLI contract.
+
+- [Replay tests](./replay_test.js) compare complete worlds after load, moves, selection, reset, and compaction; serialize records; replay from later seeds; and check no-op/rejected-operation behavior
+- [Journal tests](./journal_test.js) verify that restored revisions retain world/event consistency and remain replayable
+- [Undo-boundary tests](./undo-boundary_test.js) verify shell policy without adding undo flags to core event records
+- [CLI contract checks](../scripts/check-cli-agent.js) exercise the core through the command/query boundary
+
+These checks substantiate current behavior; they are not an exhaustive proof of purity or coverage of every domain query.
+
+## TODOs
+
+- TODO Expand direct core tests for deterministic results and preservation of caller-owned inputs
+- TODO Expand focused domain-query coverage beyond existing replay and CLI integration checks
