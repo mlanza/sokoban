@@ -464,6 +464,20 @@ After applying that event, the client’s local `state` becomes:
 The initial snapshot and all subsequent events are sufficient to reconstruct state. Normal operation does not require repeated snapshots.
 Clients may explicitly request the current server snapshot at any time. Automatic recovery/resync is TODO [#C] work.
 
+### Concurrency check (deferred, priority C)
+
+The daemon derives a concurrency token from the current session world state by dereferencing its atom (`_.deref`) and reducing that value to a short hash or SHA digest.
+The token represents the world state, not the atom object, client identity, or event id.
+The daemon supplies it alongside the world state so the client can retain the token for the last state it became aware of.
+
+Later, a client can send that token with future HTTP POST operations.
+The daemon compares it with the hash of the current dereferenced atom before applying the operation, confirming that the world state has not changed since the client's last known state.
+A mismatch indicates stale client state; the operation must not proceed as though that state were current.
+The comparison and operation must be coordinated so another operation cannot change the state between the check and application.
+
+This is not required for the MVP.
+The exact hash algorithm, deterministic state serialization, token field/header, and stale-state response remain deferred implementation decisions.
+
 ### Session passkeys (deferred, priority C)
 
 A session carries typed permission-passkeys.
@@ -733,6 +747,7 @@ A query response is the requested data, and a snapshot query returns the current
 - TODO What are the command status and error response formats?
 - TODO [#C] How will [browser-client.js](./browser-client.js) be loaded and configured in a browser, and will it replace or coexist with [main.js](./main.js)?
 - TODO [#C] How should automatic recovery/resync handle missed events or a broken SSE stream?
+- TODO [#C] Add concurrency checks for HTTP POST operations using a short hash or SHA of the dereferenced session atom
 - TODO [#C] config files and other non-CLI config sources
 - TODO [#C] TLS / `https`
 - TODO [#C] shared-port routing and reverse proxy concerns
