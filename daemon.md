@@ -355,7 +355,8 @@ In the agreed response shape, the remaining dereferenced state is carried under 
 These transport edits do not alter the component's atom.
 Preserve command/event response parity with the component: when an operation produces recorded game events, the daemon returns those events rather than substituting a snapshot or inventing replacements, except for explicitly agreed snapshot-returning operations such as undo/redo.
 Events must remain replayable and capable of recreating world state. If recorded events cannot reproduce a state change, that is a shell flaw to address, not a reason for the daemon to substitute a snapshot.
-Component lifecycle notifications are distinct from recorded game events. Currently `boot` emits `boot` / `booted` listener notifications but does not append records to `state.events`; `load` likewise emits a `loaded` notification without appending a game-event record.
+Component lifecycle notifications are distinct from recorded game events. `boot` now records `{ type: "booted", details: { levels } }` containing parsed levels, and seeded replay reproduces its world-state change without file I/O. Its existing lifecycle notifications remain.
+`load` still emits a `loaded` notification without appending a game-event record; load/navigation replay remains subsequent shell work.
 Closing this replay gap is a priority prerequisite for dependable daemon command/event parity. A priority A task is tracked in [shell.md](./shell.md); the fix belongs in the shell, not in daemon-side event fabrication.
 Events are historically a perfect record of state and must not be filtered or rewritten to remove level data. Snapshot projection removes only the top-level `levels` field; event payloads remain intact, even if they contain loaded level data.
 This also applies to historical records inside the snapshot's `events` field: do not filter or rewrite them. Events are the perfect record wherever they appear.

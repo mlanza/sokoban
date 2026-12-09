@@ -106,7 +106,6 @@ function commands() {
       type: "load",
       details: {
         level: state.level,
-        events: [],
       },
     });
   }

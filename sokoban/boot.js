@@ -1,3 +1,6 @@
+import { parse } from "../sok/parse.js";
+import { structureSok } from "./core.js";
+
 async function readText(file) {
   if (file == null) {
     throw new Error("Cannot boot without a file.");
@@ -18,10 +21,7 @@ async function readText(file) {
 const boot = {
   async boot(state) {
     const source = await readText(state.file);
-    return {
-      ...state,
-      source,
-    };
+    return { levels: structureSok(parse(source)).levels };
   },
 };
 

@@ -7,14 +7,14 @@ function levelWindow(levels, from = null, to = null) {
   return { start, end };
 }
 
-function resolveFromSource(source, index, from = null, to = null) {
-  if (source == null) {
+function resolveFromSource(source, index, from = null, to = null, loaded = null) {
+  if (loaded == null && source == null) {
     return null;
   }
 
-  const model = core.structureSok(parse(source));
-  const { start, end } = levelWindow(model.levels, from, to);
-  const levels = model.levels.slice(start, end);
+  const allLevels = loaded ?? core.structureSok(parse(source)).levels;
+  const { start, end } = levelWindow(allLevels, from, to);
+  const levels = allLevels.slice(start, end);
   const localIndex = index - start;
   const current = core.levelAt(levels, localIndex);
 
@@ -29,7 +29,7 @@ function resolveFromSource(source, index, from = null, to = null) {
 export function sourceCatalog() {
   return {
     resolve(state, index) {
-      return resolveFromSource(state.source, index, state.from, state.to);
+      return resolveFromSource(state.source, index, state.from, state.to, state.levels);
     },
   };
 }

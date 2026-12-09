@@ -378,6 +378,24 @@ function applyMoves(state, directions) {
   }, state);
 }
 
+// World-event reduction starts with boot; board-event reduction remains separate.
+export function actuateWorld(state, event) {
+  switch (event.type) {
+    case "booted":
+      return {
+        ...state,
+        levels: event.details.levels,
+        events: (state.events ?? []).concat([event]),
+      };
+    default:
+      throw new Error(`Unsupported world event: ${event.type}`);
+  }
+}
+
+export function replayWorld(seed, events = []) {
+  return events.reduce(actuateWorld, seed);
+}
+
 export function actuate(state, event, initial = state) {
   switch (event?.type) {
     case "moved":

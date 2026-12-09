@@ -1,7 +1,7 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import { IActor, ICompactible } from "../libs/atomic/core.js";
-import { up, down, right, left, actuate as applyEvent, replay, solved } from "./core.js";
+import { up, down, right, left, actuate as applyEvent, actuateWorld, replay, solved } from "./core.js";
 
 const moveByDirection = { up, down, right, left };
 const validTriggers = ["boot", "booted", "loaded"];
@@ -60,6 +60,12 @@ function resolveLevel(self, state, index) {
 
 function applyWorldEvent(self, event) {
   const state = _.deref(self.$state);
+  if (event.type === "booted") {
+    const nextState = actuateWorld(state, event);
+    $.reset(self.$state, nextState);
+    return nextState;
+  }
+
   const initial = state.initial ?? state.board;
 
   if (initial == null) {
@@ -112,14 +118,8 @@ async function boot(self) {
   }
 
   emit(self, "boot");
-  const nextState = await adapter.boot(state);
-  const merged = {
-    ...state,
-    ...nextState,
-    events: _.toArray(nextState.events ?? state.events ?? []),
-  };
-
-  $.reset(self.$state, merged);
+  const { levels } = await adapter.boot(state);
+  applyWorldEvent(self, { type: "booted", details: { levels } });
   emit(self, "booted");
   return _.deref(self.$state);
 }
@@ -152,7 +152,9 @@ function load(self, details = {}) {
 
   if (details.levels != null) {
     nextState.levels = details.levels;
-  } else if (self.$catalog == null && resolved?.levels != null) {
+  } else if (state.levels != null) {
+    nextState.levels = state.levels;
+  } else if (resolved?.levels != null) {
     nextState.levels = resolved.levels;
   } else {
     nextState.levels = undefined;
