@@ -1,8 +1,13 @@
-# Shell TODOs
+# Shell
 
-This is the next-session sketch for [sokoban/shell.js](./shell.js).
+Responsibilities, specification, design decisions, validation, and remaining development work for [sokoban/shell.js](./shell.js).
 
-We are not designing the shell as a daemon. The shell should stay a small, dependable, one-session headless component.
+## Responsibilities and boundaries
+
+The shell is a small, dependable, one-session headless component. It owns mutable state, command coordination, event recording, notifications, and private undo/redo history.
+Pure game rules and world-event reduction belong in [core.js](./core.js). File reading and parsing at the I/O boundary belong in the injected [load adapter](./load.js). Browser rendering and keyboard wiring belong in [main.js](../main.js); CLI process and output wiring belong in [cli.js](./cli.js).
+The shell is not the daemon: session identity, multi-session management, HTTP transport, and client permissions remain outside it. It has no DOM or browser dependency.
+Commands request state changes; queries inspect state without changing it. The existing CLI exposes ordinary game commands and queries, but deliberately does not expose the shell's undo/redo meta commands.
 
 ## Replay contract
 
@@ -13,7 +18,15 @@ Load also establishes the configured level's board. `next` and `prev` record `se
 There is no `initial` field or separate boot step. The unified operation is named `load` / `loaded`; it reads the collection and selects the configured board in one operation.
 The core's `actuateWorld` / `replayWorld` (also exposed as `replay`) reduce the full world, including its event history. Board-only `actuate` handles movement.
 Compaction records `compacted` so it is replayable too. If top-level levels were compacted away, selection/reset retrieve them from the intact `loaded` record.
-Replay tests compare the complete world after every step, serialize records as JSON, and also replay from a later captured seed. No-op commands add no events.
+No-op commands add no events. Rejected commands leave the world and its event record unchanged.
+
+### Design decisions
+
+- Events carry enough data to reproduce state without rerunning commands or reading source files; `loaded` therefore records parsed levels
+- One load operation reads the collection and establishes the selected board, replacing the former boot-then-load sequence
+- Recorded levels supply starting boards for selection and reset, making a separate `initial` field unnecessary
+- Navigation appends `selected` records rather than clearing history, preserving progression across levels
+- Compaction changes world state and therefore has its own replayable `compacted` record
 
 ## Invisible Journal and meta commands
 
@@ -28,15 +41,20 @@ The browser supports Ctrl+Z and Ctrl+Y (also Ctrl+Shift+Z and Command-key equiva
 Worker animation follows actual position changes rather than only move commands. Undo uses reverse CSS walking animation; redo uses normal walking animation. No-op or rejected operations do not start an animation.
 Undo/redo are deliberately not exposed by the existing CLI.
 
+## Validation
+
+Run `deno task check` from the repository root. It checks the source files, runs replay/history/shortcut tests, and verifies the existing CLI contract, including undo/redo non-exposure.
+
+- [Replay tests](./replay_test.js) prove load, movement, selection, reset, and compaction reproduce the complete world from a seed and serialized records, without replay-time file access. They compare every transition and also replay from a later captured state
+- [Journal tests](./journal_test.js) prove complete-state restoration, event-record integrity, branching, no-op/rejection behavior, and plain-world dereference/subscriptions
+- [Undo-boundary tests](./undo-boundary_test.js) prove dynamic `IActor.undone` policy blocks traversal across each `loaded` record without decorating events or losing redo
+- [Browser shortcut tests](../browser-controls_test.js) verify undo/redo key mappings and preserve editing-control shortcuts
+- [CLI contract checks](../scripts/check-cli-agent.js) verify ordinary game operations and keep undo/redo out of CLI help and invocation
+
+A headless Chrome check also exercised actual keystrokes, rendered-state restoration, silent unavailable operations, the loaded boundary, reverse undo walking, and solved-state recovery. Its script and receipts are local, ignored artifacts under `.work`, not part of the runtime or permanent test suite.
+
 ## TODOs
 
-- DONE [#A] Record parsed levels in `loaded` and prove seeded load replay with [replay tests](./replay_test.js)
-- DONE [#A] Prove load, movement, selection, reset, and compaction replay the full world from recorded data without source reads; see [replay tests](./replay_test.js)
-- TODO Keep [sokoban/shell.js](./shell.js) focused on one-session game state and shell wiring.
-- DONE Add invisible Atomic Journal and validated undo/redo meta commands, with browser shortcuts and no CLI exposure
-- TODO Define how the shell records and replays recent state changes.
-- TODO Decide what the shell should expose for event/history inspection.
-- TODO Lock down the shell/CLI boundary so commands stay commands and queries stay queries.
-- TODO Clarify which wrapper concerns stay out of [sokoban/shell.js](./shell.js) entirely.
-- TODO [#C] Any later browser-wrapper shape for [main.js](../main.js).
-- TODO [#C] Any later daemon-related shell accommodations, if they prove necessary.
+- TODO Decide what the shell should expose for event/history inspection
+- TODO [#C] Revisit browser-wrapper requirements if they necessitate shell changes
+- TODO [#C] Consider daemon-related shell accommodations only if single-session requirements justify them
