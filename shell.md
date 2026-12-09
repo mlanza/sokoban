@@ -91,7 +91,7 @@ For a multi-session service, the daemon owns session management; the single-sess
 
 ## Communication choices and trade-offs
 
-[Communication](./COMMUNICATION.md) explores how software communicates: caller needs, state ownership, request/response versus background work, snapshots versus events, live subscriptions, and the optimizations and trade-offs behind implementation choices.
+[Communication](./communication.md) explores how software communicates: caller needs, state ownership, request/response versus background work, snapshots versus events, live subscriptions, and the optimizations and trade-offs behind implementation choices.
 Those choices shape the adapter and its mechanics. They do not automatically require a different domain engine or a GUI-specific shell.
 A stable component contract gives hosts room to choose a suitable communication strategy without silently changing what its operations mean.
 
