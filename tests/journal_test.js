@@ -1,8 +1,8 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { init, moves, replayWorld } from "./core.js";
-import load from "./load.js";
-import { sokoban } from "./shell.js";
+import { init, moves, replayWorld } from "../sokoban/core.js";
+import load from "../sokoban/load.js";
+import { sokoban } from "../sokoban/shell.js";
 
 function assert(condition, message) {
   if (!condition) {

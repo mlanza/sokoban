@@ -1,4 +1,4 @@
-import { historyCommand } from "./browser-controls.js";
+import { historyCommand } from "../browser-controls.js";
 
 function assert(condition, message) {
   if (!condition) {

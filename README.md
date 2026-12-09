@@ -24,7 +24,7 @@ Undo/redo restore complete game revisions without adding game events. Undo stops
 
 ## Sokoban CLI
 
-Run the game via the command line to give agents a useful command surface.  See [ATOMIC-CLI.md](./ATOMIC-CLI.md) and the future multi-session note in [daemon.md](./daemon.md).
+Run the game via the command line to give agents a useful command surface.  See [CLI](./sokoban/cli.js.md) and the future multi-session note in [daemon.md](./daemon.md).
 
 Load a level and make a few moves:
 
@@ -57,6 +57,18 @@ Compact a loaded state when an agent wants a smaller payload to carry between tu
 ```sh
 sokoban --agent init 1 --from 1 --to 1 --file ./levels.sok | sokoban --agent c load | sokoban --agent c compact
 ```
+
+## Development checks
+
+Run from the repository root:
+
+```sh
+deno task check             # source checks, Deno tests, and CLI contract checks
+deno task test              # Deno tests only
+deno task check-cli-agent   # CLI contract checks only
+```
+
+All checked-in tests and validation runners live in [`tests/`](./tests/). Agent-facing development and documentation conventions are in [`AGENTS.md`](./AGENTS.md).
 
 ## License
 MIT

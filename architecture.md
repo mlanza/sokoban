@@ -65,7 +65,7 @@ I do not think these are defects, but they are the places I would keep an eye on
 - [`stable-core.md`](./stable-core.md) explains the design intent: stable core, universal shell, thin wrappers.
 - [`README.md`](./README.md) shows the intended CLI usage and the agent-facing shorthand.
 - [`actor.md`](./actor.md) preserves the memory of the shell/actor shape and the rationale behind the current direction.
-- [`scripts/check-cli-agent.js`](./scripts/check-cli-agent.js) is the contract check for the CLI agent shape.
+- [`tests/check-cli-agent.js`](./tests/check-cli-agent.js) is the contract check for the CLI agent shape.
 
 ## My read
 

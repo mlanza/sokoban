@@ -75,10 +75,10 @@ Queries return facts or possible command descriptions; returning a command descr
 
 Run `deno task check` from the repository root. It checks the source, exercises the pure core through replay and shell integration, and verifies the existing CLI contract.
 
-- [Replay tests](./replay_test.js) compare complete worlds after load, moves, selection, reset, and compaction; serialize records; replay from later seeds; and check no-op/rejected-operation behavior
-- [Journal tests](./journal_test.js) verify that restored revisions retain world/event consistency and remain replayable
-- [Undo-boundary tests](./undo-boundary_test.js) verify shell policy without adding undo flags to core event records
-- [CLI contract checks](../scripts/check-cli-agent.js) exercise the core through the command/query boundary
+- [Replay tests](../tests/replay_test.js) compare complete worlds after load, moves, selection, reset, and compaction; serialize records; replay from later seeds; and check no-op/rejected-operation behavior
+- [Journal tests](../tests/journal_test.js) verify that restored revisions retain world/event consistency and remain replayable
+- [Undo-boundary tests](../tests/undo-boundary_test.js) verify shell policy without adding undo flags to core event records
+- [CLI contract checks](../tests/check-cli-agent.js) exercise the core through the command/query boundary
 
 These checks substantiate current behavior; they are not an exhaustive proof of purity or coverage of every domain query.
 

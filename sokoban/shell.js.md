@@ -45,11 +45,11 @@ Undo/redo are deliberately not exposed by the existing CLI.
 
 Run `deno task check` from the repository root. It checks the source files, runs replay/history/shortcut tests, and verifies the existing CLI contract, including undo/redo non-exposure.
 
-- [Replay tests](./replay_test.js) prove load, movement, selection, reset, and compaction reproduce the complete world from a seed and serialized records, without replay-time file access. They compare every transition and also replay from a later captured state
-- [Journal tests](./journal_test.js) prove complete-state restoration, event-record integrity, branching, no-op/rejection behavior, and plain-world dereference/subscriptions
-- [Undo-boundary tests](./undo-boundary_test.js) prove dynamic `IActor.undone` policy blocks traversal across each `loaded` record without decorating events or losing redo
-- [Browser shortcut tests](../browser-controls_test.js) verify undo/redo key mappings and preserve editing-control shortcuts
-- [CLI contract checks](../scripts/check-cli-agent.js) verify ordinary game operations and keep undo/redo out of CLI help and invocation
+- [Replay tests](../tests/replay_test.js) prove load, movement, selection, reset, and compaction reproduce the complete world from a seed and serialized records, without replay-time file access. They compare every transition and also replay from a later captured state
+- [Journal tests](../tests/journal_test.js) prove complete-state restoration, event-record integrity, branching, no-op/rejection behavior, and plain-world dereference/subscriptions
+- [Undo-boundary tests](../tests/undo-boundary_test.js) prove dynamic `IActor.undone` policy blocks traversal across each `loaded` record without decorating events or losing redo
+- [Browser shortcut tests](../tests/browser-controls_test.js) verify undo/redo key mappings and preserve editing-control shortcuts
+- [CLI contract checks](../tests/check-cli-agent.js) verify ordinary game operations and keep undo/redo out of CLI help and invocation
 
 A headless Chrome check also exercised actual keystrokes, rendered-state restoration, silent unavailable operations, the loaded boundary, reverse undo walking, and solved-state recovery. Its script and receipts are local, ignored artifacts under `.work`, not part of the runtime or permanent test suite.
 

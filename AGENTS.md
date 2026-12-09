@@ -14,12 +14,9 @@ This repo uses an FC/IS split.
 - Examples: parsing-shaped transforms, map structure, tile logic, movement rules, validation.
 
 ## Imperative shell
-- `sokoban/shell.js` is the shell.
-- It is a headless engine/component.
-- It owns state changes and event wiring.
-- It has no GUI and no `atomic/dom` import.
-- It may keep mutable state and expose events.
-- It depends on the core, not the other way around.
+- `sokoban/shell.js` is the one-session headless shell; it depends on the core, never the other way around.
+- Keep GUI and daemon concerns outside it.
+- See [Shell](./sokoban/shell.js.md) for responsibilities, state/event contracts, Journal history, validation, and development work.
 
 ## Outer app
 - `main.js` is the UI shell.
@@ -27,16 +24,9 @@ This repo uses an FC/IS split.
 - It can import the `.sok` file as text and hand parsed data to the core.
 
 ## CLI
-- `sokoban/cli.js` is the command-line shell.
-- It is a Cliffy-based Deno program.
-- It follows command/query separation.
-- Commands change state and print the new world state as JSON.
-- Queries return JSON facts, but do not pretend to be the world state.
-- `init n` creates the world for level `n` from the Sok text source.
-- `move <direction>` takes state JSON on stdin, applies a move, and prints the new state.
-- The CLI uses the atom model: it wraps world state in an atom and may `_.deref` it before printing.
-- The CLI writes nothing to disk; the caller decides how to capture or persist state.
-- See `ATOMIC-CLI.md` for the CLI pattern, CQS split, return contract, and stderr / exit-code rules.
+- `sokoban/cli.js` is the existing command-line shell, not the planned daemon client.
+- Preserve command/query separation and keep process I/O outside the core.
+- See [CLI](./sokoban/cli.js.md) for responsibilities, state-piping behavior, output/error contracts, and development work.
 
 ## Boundary rules
 - Core code must stay pure.
@@ -44,3 +34,21 @@ This repo uses an FC/IS split.
 - Browser UI stays outside the headless shell.
 - Composition belongs at the edge.
 - If a concern feels like I/O, DOM, file access, or process wiring, it does not belong in the core.
+
+## Tests and validation
+- Keep all checked-in automated tests and validation runners in `tests/`, including CLI contract checks.
+- Do not colocate tests with application source files or put test runners in a separate `scripts/` folder.
+- Use `*_test.js` for Deno test files; imports must resolve from `tests/`.
+- Run checks from the repository root: `deno task check` checks source, runs the Deno tests, and runs CLI contract checks.
+- `deno task test` runs the Deno tests; `deno task check-cli-agent` runs CLI contract checks separately.
+- Keep exploratory scripts, screenshots, and check receipts in ignored `.work/`; they are evidence, not the checked-in test suite.
+
+## Development documentation
+- Use source-file companion names such as `sokoban/core.js.md` and `sokoban/shell.js.md`, beside the source they describe.
+- Title a companion document for the component, such as `Core` or `Shell`, not `TODOs`.
+- Document the whole component: responsibilities, contracts/specification, design decisions, validation, and remaining TODOs.
+- Convert completed TODOs into durable documentation of the resulting behavior, decisions, and checks; do not retain a completed-task ledger as the specification.
+- Keep only unfinished work under TODOs, using succinct flat task lines without trailing periods.
+- A document may cover several related files when that is the natural ownership boundary; cross-file designs such as `daemon.md` remain separate from file companions.
+- Give each concern one authoritative home and link to it elsewhere. Shell work belongs in the Shell companion, core work in Core, and daemon work in the daemon spec.
+- Keep imports, document links, and Deno tasks current when moving files.
