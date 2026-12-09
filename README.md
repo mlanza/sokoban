@@ -13,7 +13,7 @@ Install [Deno](https://deno.com/), then run from the repository root:
 deno task serve
 ```
 
-Open **http://localhost:8080/**. The browser app requires no build step.
+Open **http://localhost:8080/**. The browser app requires no build step; its title font is served locally from `fonts/`.
 Use URL parameters such as `?level=2&from=1&to=3` to choose a starting level and navigation range; these level numbers are 1-based.
 
 The CLI examples below assume `sokoban` and `sok` are available on your PATH. The tracked `.envrc` adds their folders for environments using direnv. Without that setup, invoke the Deno entry points directly:
@@ -84,6 +84,7 @@ Folder READMEs are entry points: they explain the folder's purpose, map its cont
 
 - [`sok/`](./sok/README.md): parser CLI and `.sok` format
 - [`sokoban/`](./sokoban/): game implementation, with [Core](./sokoban/core.js.md), [Shell](./sokoban/shell.js.md), and [Atomic CLI](./sokoban/atomic-cli.js.md) companions
+- [`fonts/`](./fonts/README.md): shared local font assets and license, bundled for offline use
 - [`tests/`](./tests/): automated tests and CLI contract checks
 - [`packaging/neutralino/`](./packaging/neutralino/README.md): desktop packaging workflow
 

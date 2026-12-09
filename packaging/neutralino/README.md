@@ -1,9 +1,22 @@
 # Neutralino packaging
 
-This folder is the Neutralino workflow for Sokoban.
+This folder is the Neutralino workflow for Sokoban on Windows and macOS.
+
+## Windows
+
+From the repository root, build with PowerShell:
+
+```powershell
+./packaging/neutralino/build-windows.ps1
+```
+
+Run `dist/Sokoban/Sokoban.exe`. Keep `resources.neu` beside the executable. Windows needs the Microsoft Edge WebView2 runtime.
+The build uses the pinned Neutralino tooling below and requires Node/npm. It stages a fresh copy under ignored `.work/` and copies the Windows x64 runtime plus resource archive to `dist/Sokoban/`.
+The shared root [`fonts/`](../../fonts/README.md) is bundled, so the title font works offline. Both packagers include `browser-controls.js` and the current undo/redo legend.
 
 ## Layout
 
+- `build-windows.ps1` — stages the app and builds the Windows x64 distribution
 - `build-macos-app.sh` — stages the web app, runs Neutralino, then assembles a Finder app
 - `main.js` — tiny Neutralino bootstrap; it exits cleanly and loads the web app module
 - `index.html` — desktop shell HTML that loads the Neutralino client library
@@ -26,7 +39,7 @@ npx -y @neutralinojs/neu@11.8.0
 
 ## One-time setup
 
-Run this from `packaging/neutralino/`:
+For the manual macOS workflow, run this from `packaging/neutralino/`:
 
 ```bash
 npx -y @neutralinojs/neu@11.8.0 update
@@ -77,7 +90,7 @@ The staging copy is disposable; it is created in a temp directory and discarded 
 
 ## Output
 
-The build writes to `dist/` under this folder. That is ignored by git. Neutralino also drops the Linux and Windows shells into that same tree; on this machine, the Mac `.app` bundles are the ones to use.
+Windows output is `../../dist/Sokoban/`. The macOS workflow stages Neutralino output in a temporary directory and writes the final bundle to `../../dist/Sokoban.app`. Distribution and staging artifacts are ignored by git.
 
 ## Extending to other OSes
 

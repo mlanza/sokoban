@@ -11,6 +11,7 @@ const MIME = new Map([
   [".webp", "image/webp"],
   [".gif", "image/gif"],
   [".ico", "image/x-icon"],
+  [".woff2", "font/woff2"],
 ]);
 
 function contentType(path) {

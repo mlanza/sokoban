@@ -30,7 +30,9 @@ make_icns() {
 
 mkdir -p "$stage_resources/icons"
 cp "$script_dir/index.html" "$stage_resources/index.html"
+cp -R "$repo_root/fonts" "$stage_resources/"
 cp "$repo_root/main.css" "$stage_resources/"
+cp "$repo_root/browser-controls.js" "$stage_resources/"
 cp -R "$repo_root/images" "$stage_resources/"
 cp -R "$repo_root/libs" "$stage_resources/"
 cp -R "$repo_root/sok" "$stage_resources/"
