@@ -18,9 +18,10 @@ The wrappers should configure and orchestrate lightly; they should not become se
   - It emits events.
   - It can run in multiple environments: browser UI, CLI, or future session/service wrappers.
   - It can accept injected behavior without losing its identity.
-- `sokoban/catalog.js` is a clean adapter.
-  - It resolves level data from source.
-  - It keeps lookup concerns out of the shell and out of the wrappers.
+- `sokoban/load.js` is the source-loading adapter.
+  - It reads and parses source, using pure core transforms to structure levels.
+  - The shell records those levels in `loaded` and the core establishes the selected board.
+  - Later selection and reset use recorded levels, not wrapper-specific lookup.
 - `main.js` and `sokoban/atomic-cli.js` are thin enough to feel like drivers.
   - They wire input/output.
   - They supply configuration.
@@ -33,15 +34,20 @@ The wrappers should configure and orchestrate lightly; they should not become se
 
 A few ideas are now better separated:
 
-- `boot` is startup/lifecycle.
-- `catalog` is lookup.
-- `load` is level installation.
-- `from` / `to` let init-time callers keep only a level window from the source.
+- `load` is one operation: acquire parsed levels and establish the configured board.
+  - The former boot and level-installation steps were merged and named `load` / `loaded`.
+  - There is no separate boot command or required catalog-resolver dependency in the shell.
+- `next` / `prev` record `selected`; reset restores the selected level's starting board from recorded levels.
+  - A separate `initial` board is unnecessary.
+- `from` / `to` constrain selection and navigation to the configured range; they do not discard the recorded level collection.
 - `compact` is an agent aid for conserving context, not a real game action.
+  - It removes redundant top-level metadata and records `compacted`, preserving the event chronicle.
 - `events` are a perfect audit trail: they show how the state came to be and let us inspect provenance.
-  - They are not being treated as the primary replay mechanism right now.
-  - `init` seeds the log empty, and `load` can reset it for a fresh level.
-- `--agent` is the universal machine-run flag for the CLI.
+  - They also reproduce the complete world through pure seeded replay, without file access.
+  - `init` seeds the log empty; load and navigation append records rather than clearing it.
+- Atomic Journal is invisible inside the shell; undo/redo restore revisions without adding game events.
+  - `loaded` is the history boundary that cannot be undone.
+- `--agent` marks machine-run invocation of the existing Atomic CLI and exposes its compact operation.
 
 That separation makes the system easier to read and reason about.
 
@@ -65,6 +71,8 @@ I do not think these are defects, but they are the places I would keep an eye on
 - [`shell.md`](./shell.md) explains the design intent: a portable shell component with a stable API, a distinct pure functional core, and thin wrappers.
 - [`README.md`](./README.md) shows the intended CLI usage and the agent-facing shorthand.
 - [`actor.md`](./actor.md) preserves the memory of the shell/actor shape and the rationale behind the current direction.
+- [`sokoban/shell.js.md`](./sokoban/shell.js.md) documents the current component contract and loading design history.
+- [`tests/replay_test.js`](./tests/replay_test.js) verifies the complete recorded progression and seeded replay.
 - [`tests/check-cli-agent.js`](./tests/check-cli-agent.js) is the contract check for the CLI agent shape.
 
 ## My read
