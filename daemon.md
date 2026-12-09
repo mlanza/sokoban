@@ -1156,12 +1156,28 @@ Commands and queries do not resend permission keys.
 An interactive command response is minimal status. An intermittent game command response contains the resulting event(s) plus SHA on success; future undo/redo commands return a full state snapshot plus SHA instead. A concurrency mismatch returns an error with a compensating snapshot and SHA.
 A query response is the requested data, and a snapshot query returns the current state.
 
+## Tracer bullet plan
+
+We are starting with a thin CLI-led slice:
+
+1. Stand up `sokoban/daemon.js` with Cliffy and the `--host` / `--port` launch flags
+2. Make the process answer a tiny health/info request so we can prove the port, endpoint, and identity wiring are alive
+3. Add a smoke test that exercises the server shape without pretending the full session protocol exists yet
+4. Use the early run to learn what the daemon info/join contract should actually carry
+
+## Tracer bullet notes
+
+- The first slice can be validated with a plain HTTP health route and a CLI-launched Deno server
+- The current tracer bullet reports `endpoint`, `daemonId`, and `status: "listening"` under a Supabase-style `{ error, data }` envelope
+- `Deno.serve` starts cleanly with the planned host and port flags, which makes the later session wiring a separate concern
+
 # TODOs
 
-- TODO Build out the intermittent CLI command/query surface incrementally, using the existing CLI as a basis rather than firm requirements #Elephant
-- TODO Add 5-character event ids in [sokoban/shell.js](./sokoban/shell.js) using Atomic’s `uid` helper in [libs/atomic/core.js](./libs/atomic/core.js).
-- TODO Define the [sokoban/daemon.js](./sokoban/daemon.js) info and join contract.
-- TODO Define the [sokoban/cli-client.js](./sokoban/cli-client.js) startup flags and defaults.
+- CANCELED [#A] Build out the intermittent CLI command/query surface incrementally, using the existing CLI as a basis rather than firm requirements #Elephant
+- TODO [#A] Stand up `sokoban/daemon.js` as a Cliffy CLI with `--host` and `--port`
+- TODO [#A] Add a smoke test that exercises the daemon health/info response
+- TODO [#B] Define the first `sokoban/daemon.js` info and join contract from the tracer bullet results
+- TODO [#B] Define the `sokoban/cli-client.js` startup flags and defaults
 - TODO [#C] Define undo/redo edge cases when those operations become the next implementation step
 - TODO [#C] Add fire-and-exit daemon inspection/listing to [sokoban/daemon.js](./sokoban/daemon.js), including its invocation and authentication model
 - TODO Define the open-session, join-session, and close-session request flow.
