@@ -451,7 +451,7 @@ After applying that event, the client’s local `state` becomes:
 ```
 
 The initial snapshot and all subsequent events are sufficient to reconstruct state. Normal operation does not require repeated snapshots.
-Clients may explicitly request the current server snapshot at any time. Automatic recovery/resync is BACKLOG work.
+Clients may explicitly request the current server snapshot at any time. Automatic recovery/resync is TODO [#C] work.
 
 ### Session passkeys
 
@@ -715,20 +715,20 @@ A query response is the requested data, and a snapshot query returns the current
 - TODO Are source paths interpreted on the daemon host, and what defaults and validation apply to session source inputs?
 - TODO Does write imply read, and what happens when explicit session permissions omit a default permission?
 - TODO What are the command status and error response formats?
-- BACKLOG How will [browser-client.js](./browser-client.js) be loaded and configured in a browser, and will it replace or coexist with [main.js](./main.js)?
-- BACKLOG How should automatic recovery/resync handle missed events or a broken SSE stream?
-- BACKLOG config files and other non-CLI config sources
-- BACKLOG TLS / `https`
-- BACKLOG shared-port routing and reverse proxy concerns
-- BACKLOG auto-discovery of daemons on the network
-- BACKLOG richer permission roles beyond `read` / `write`
-- BACKLOG session persistence across daemon restarts
-- BACKLOG session labels and fancy naming schemes
-- BACKLOG browser-specific routing tricks beyond a basic entry point
-- BACKLOG multiple transport protocols
-- BACKLOG base URL / base path routing
-- BACKLOG optional session labels at launch
-- BACKLOG any initial changes to [main.js](./main.js)
-- BACKLOG any initial implementation of [browser-client.js](./browser-client.js)
+- TODO [#C] How will [browser-client.js](./browser-client.js) be loaded and configured in a browser, and will it replace or coexist with [main.js](./main.js)?
+- TODO [#C] How should automatic recovery/resync handle missed events or a broken SSE stream?
+- TODO [#C] config files and other non-CLI config sources
+- TODO [#C] TLS / `https`
+- TODO [#C] shared-port routing and reverse proxy concerns
+- TODO [#C] auto-discovery of daemons on the network
+- TODO [#C] richer permission roles beyond `read` / `write`
+- TODO [#C] session persistence across daemon restarts
+- TODO [#C] session labels and fancy naming schemes
+- TODO [#C] browser-specific routing tricks beyond a basic entry point
+- TODO [#C] multiple transport protocols
+- TODO [#C] base URL / base path routing
+- TODO [#C] optional session labels at launch
+- TODO [#C] any initial changes to [main.js](./main.js)
+- TODO [#C] any initial implementation of [browser-client.js](./browser-client.js)
 
-Legend: TODO = not started, DOING = active, DONE = complete, BACKLOG = deferred, questions end with `?`
+Legend: TODO = not started, DOING = active, DONE = complete, CANCELED = aborted, priorities: [#A] head of queue, [#B] rare middle tier, [#C] backlog
