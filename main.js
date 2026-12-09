@@ -41,7 +41,8 @@ const $s = c.sokoban(s.init({
 }), load); //headless component!
 
 let solvedTimer = null;
-let navigatingHistory = false;
+let historyOperation = null;
+let walkingTimer = null;
 
 function setSolvedLabel(text) {
   dom.text(dom.sel1("#solved"), text);
@@ -65,14 +66,30 @@ function syncStatus(state) {
   dom.toggleClass(document.body, "solved", isSolved);
   dom.toggleClass(document.body, "final-level", isSolved && next == null);
   setSolvedLabel(isSolved && next == null ? "You win!" : "Solved!");
-  dom.text(dom.sel1("#message"), "");
 
-  if (isSolved && next != null && !navigatingHistory) {
+  if (isSolved && next != null && historyOperation == null) {
     solvedTimer = setTimeout(function(){
       solvedTimer = null;
       _.act($s, {type: "next"});
     }, 3000);
   }
+}
+
+function animateWorker(current, previous) {
+  const worker = dom.sel1("#worker", board);
+  const rewinding = historyOperation === "undo";
+  clearTimeout(walkingTimer);
+  dom.addClass(worker, "walk");
+  dom.toggleClass(worker, "rewind", rewinding);
+  const dx = current[0] - previous[0];
+  if (dx !== 0) {
+    const facingRight = rewinding ? dx < 0 : dx > 0;
+    dom.attr(worker, "data-facing", facingRight ? "right" : "left");
+  }
+  walkingTimer = setTimeout(function () {
+    dom.removeClass(worker, "walk", "rewind");
+    walkingTimer = null;
+  }, 300);
 }
 
 $.sub($s, function([curr, prior]){
@@ -102,10 +119,11 @@ $.sub($s, function([curr, prior]){
           }
         }, gameBoard.crates);
       }
-      if (gameBoard.worker !== priorBoard.worker) {
+      if (_.notEq(gameBoard.worker, priorBoard.worker)) {
         $.doto(dom.sel1("#worker", board),
           dom.attr(_, "data-x", x),
           dom.attr(_, "data-y", y));
+        animateWorker(gameBoard.worker, priorBoard.worker);
       }
       return;
     }
@@ -168,13 +186,13 @@ $.sub($keys, which(["ArrowDown", "ArrowRight"], true), function(e){
 
 $.sub($keys, _.filter(e => historyCommand(e) != null), function(e){
   e.preventDefault();
-  navigatingHistory = true;
+  historyOperation = historyCommand(e);
   try {
-    _.act($s, {type: historyCommand(e)});
-  } catch (error) {
-    dom.text(dom.sel1("#message"), error.message);
+    _.act($s, {type: historyOperation});
+  } catch {
+    // Unavailable history is deliberately silent in the browser.
   } finally {
-    navigatingHistory = false;
+    historyOperation = null;
   }
 });
 
@@ -183,18 +201,7 @@ $.sub($keys, which(["Escape"]), function(e){
   _.act($s, {type: "reset"});
 });
 
-function debounce(func, timeout){
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => { func.apply(this, args); }, timeout);
-  };
-}
-
 function go(how){
-  const stand = debounce(function(){
-    dom.removeClass(dom.sel1("#worker", el), "walk");
-  }, 250);
   return function(e){
     e.preventDefault();
     const { board: gameBoard } = _.deref($s);
@@ -202,10 +209,6 @@ function go(how){
       return;
     }
     _.act($s, {type: "move", details: {direction: how}});
-    const worker = dom.sel1("#worker", el);
-    dom.addClass(worker, "walk");
-    _.includes(["left", "right"], how) && dom.attr(worker, "data-facing", how);
-    stand();
   }
 }
 

@@ -207,6 +207,9 @@ h1 {
 #worker.walk {
   animation: walk .3s steps(5) infinite;
 }
+#worker.walk.rewind {
+  animation-direction: reverse;
+}
 #worker.slump {
   animation: slump .5s steps(5) forwards;
 }

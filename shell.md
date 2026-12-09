@@ -22,7 +22,8 @@ Dereferencing the component and subscribing to current/prior states expose plain
 `undo` and `redo` are meta commands routed directly to Journal, not to the game-event reducer. They restore complete revisions, including their corresponding event records, and produce no undo/redo game events.
 Unavailable undo/redo throws `RangeError` with `Nothing to undo.` / `Nothing to redo.`, without changing state. `undoable` and `redoable` are available through Atomic's revertible protocol.
 A new state-changing command after undo discards redo history; rejected and no-op commands preserve it. Every restored revision still replays from its seed and event record.
-The browser supports Ctrl+Z and Ctrl+Y (also Ctrl+Shift+Z and Command-key equivalents) and displays unavailable-history errors. History navigation cancels automatic level advancement; movement remains available after undoing a solved state.
+The browser supports Ctrl+Z and Ctrl+Y (also Ctrl+Shift+Z and Command-key equivalents) and silently ignores unavailable-history errors. History navigation cancels automatic level advancement; movement remains available after undoing a solved state.
+Worker animation follows actual position changes rather than only move commands. Undo uses reverse CSS walking animation; redo uses normal walking animation. No-op or rejected operations do not start an animation.
 Undo/redo are deliberately not exposed by the existing CLI.
 
 ## TODOs
