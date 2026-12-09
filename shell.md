@@ -9,12 +9,16 @@ We are not designing the shell as a daemon. The shell should stay a small, depen
 `init` seeds the component state and has no corresponding event. Replay starts from a supplied seed, which may also be a later captured state, and actuates the subsequent events in order.
 Validated commands may produce one or more recorded events. Those events are perfect records: actuating them from the supplied seed must reproduce the resulting world state without rereading source files.
 The `booted` record must include the parsed `levels` collection, not merely raw source text.
-Implement and verify this incrementally, beginning with boot, with a replay test proving each slice before extending it to further operations.
+Boot now also establishes the configured level's board. `next` and `prev` record `selected` with `details: { level }`; selection restores that level's starting board. Reset records `resetted` and restores from `levels`.
+There is no `initial` field and no separate `load` command or `loaded` notification.
+The core's `actuateWorld` / `replayWorld` (also exposed as `replay`) reduce the full world, including its event history. Board-only `actuate` handles movement.
+Compaction records `compacted` so it is replayable too. If top-level levels were compacted away, selection/reset retrieve them from the intact `booted` record.
+Replay tests compare the complete world after every step, serialize records as JSON, and also replay from a later captured seed. No-op commands add no events.
 
 ## TODOs
 
 - DONE [#A] Record parsed levels in `booted` and prove seeded boot replay with [replay tests](./sokoban/replay_test.js)
-- TODO [#A] Ensure recorded events recreate world state entirely from recorded data, without rereading source files, including load/navigation changes still missing from the world-event record; see [daemon spec](./daemon.md)
+- DONE [#A] Prove boot, movement, selection, reset, and compaction replay the full world from recorded data without source reads; see [replay tests](./sokoban/replay_test.js)
 - TODO Keep [sokoban/shell.js](./sokoban/shell.js) focused on one-session game state and shell wiring.
 - TODO Add undo/redo.
 - TODO Define how the shell records and replays recent state changes.

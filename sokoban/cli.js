@@ -6,7 +6,6 @@ import $ from "../libs/atomic_/shell.js";
 import * as core from "./core.js";
 import boot from "./boot.js";
 import * as shell from "./shell.js";
-import sourceCatalog from "./catalog.js";
 
 async function readText(file) {
   if (file) {
@@ -69,10 +68,8 @@ function legend() {
 }
 
 const agentMode = Deno.args.includes("--agent") || Deno.args.includes("-a");
-const catalog = sourceCatalog();
-
 function restore(state){
-  return shell.sokoban(state, boot, catalog);
+  return shell.sokoban(state, boot);
 }
 
 const print = _.comp(console.log, JSON.stringify);
@@ -99,17 +96,6 @@ function commands() {
     print(_.deref($s));
   }
 
-  async function bootAndLoad($s) {
-    await _.act($s, {type: "boot"});
-    const state = _.deref($s);
-    await _.act($s, {
-      type: "load",
-      details: {
-        level: state.level,
-      },
-    });
-  }
-
   const group = new Command().description(agentMode
     ? "State-changing operations. Pipe state into commands to get new state."
     : "State-changing operations. Pipe state into commands to get new state.");
@@ -118,7 +104,7 @@ function commands() {
     .command("boot", "Load the current level from the staged file and print the updated world state as JSON.")
     .action(function () {
       return cmd(async function($s){
-        await bootAndLoad($s);
+        await _.act($s, {type: "boot"});
       });
     });
 

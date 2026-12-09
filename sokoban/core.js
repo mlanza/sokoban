@@ -275,7 +275,6 @@ export function init({ file = null, level = 0, from = null, to = null, prev = nu
     source: null,
     levels: null,
     board: null,
-    initial: null,
     events: [],
   };
 }
@@ -378,39 +377,79 @@ function applyMoves(state, directions) {
   }, state);
 }
 
-// World-event reduction starts with boot; board-event reduction remains separate.
+// Compacted snapshots retain the perfect event record, including booted levels.
+export function levelsOf(state) {
+  return state.levels ?? state.events?.findLast(event => event.type === "booted")?.details.levels ?? null;
+}
+
+export function selection(state, level = state.level) {
+  const levels = levelsOf(state);
+  if (levels == null) {
+    throw new Error("No levels available.");
+  }
+  const first = state.from == null ? 0 : state.from - 1;
+  const last = state.to == null ? levels.length - 1 : state.to - 1;
+  if (!Number.isInteger(level) || level < first || level > last) {
+    return null;
+  }
+  const board = levelAt(levels, level);
+  if (board == null) {
+    return null;
+  }
+  return {
+    level,
+    board,
+    prev: level > first && levels[level - 1] != null ? level - 1 : null,
+    next: level < last && levels[level + 1] != null ? level + 1 : null,
+  };
+}
+
+function selectWorld(state, level) {
+  const selected = selection(state, level);
+  if (selected == null) {
+    throw new Error(`Invalid level: ${level}`);
+  }
+  return { ...state, ...selected };
+}
+
 export function actuateWorld(state, event) {
+  let next;
   switch (event.type) {
     case "booted":
-      return {
-        ...state,
-        levels: event.details.levels,
-        events: (state.events ?? []).concat([event]),
-      };
+      next = selectWorld({ ...state, levels: event.details.levels }, state.level);
+      break;
+    case "selected":
+      next = selectWorld(state, event.details.level);
+      break;
+    case "resetted":
+      next = selectWorld(state, state.level);
+      break;
+    case "moved":
+      if (state.board == null) {
+        throw new Error("No board loaded.");
+      }
+      next = { ...state, board: actuate(state.board, event) };
+      break;
+    case "compacted":
+      next = _.dissoc(state, "source", "levels", "prev", "next");
+      break;
     default:
       throw new Error(`Unsupported world event: ${event.type}`);
   }
+  return { ...next, events: (state.events ?? []).concat([event]) };
 }
 
 export function replayWorld(seed, events = []) {
   return events.reduce(actuateWorld, seed);
 }
 
-export function actuate(state, event, initial = state) {
-  switch (event?.type) {
-    case "moved":
-      return applyMove(state, event.details.direction);
-    case "resetted":
-      return initial;
-    default:
-      return state;
-  }
+// Board reduction handles movement; world reduction owns selection and reset.
+export function actuate(state, event) {
+  return event?.type === "moved" ? applyMove(state, event.details.direction) : state;
 }
 
-export function replay(initial, events = []) {
-  return events.reduce(function (state, event) {
-    return actuate(state, event, initial);
-  }, initial);
+export function replay(seed, events = []) {
+  return replayWorld(seed, events);
 }
 
 function walkTiles(state) {

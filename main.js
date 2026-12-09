@@ -5,7 +5,6 @@ import {reg} from "./libs/cmd.js";
 import * as s from "./sokoban/core.js";
 import boot from "./sokoban/boot.js";
 import * as c from "./sokoban/shell.js";
-import sourceCatalog from "./sokoban/catalog.js";
 
 const div = dom.tag('div');
 
@@ -33,14 +32,12 @@ const src = dom.sel1("#source", el);
 dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
 dom.text(dom.sel1("span", lvl), level + 1);
 
-const catalog = sourceCatalog();
-
 const $s = c.sokoban(s.init({
   file: "./levels.sok",
   level,
   from,
   to,
-}), boot, catalog); //headless component!
+}), boot); //headless component!
 
 let solvedTimer = null;
 
@@ -48,30 +45,10 @@ function setSolvedLabel(text) {
   dom.text(dom.sel1("#solved"), text);
 }
 
-function loadLevel(level) {
-  _.act($s, {
-    type: "load",
-    details: { level },
-  });
-}
-
 reg({$s, s});
 
 //wire up component
-$.on($s, "reset", function(){
-  dom.addClass(dom.sel1("#worker", board), "slump");
-
-  setTimeout(function(){
-    location.reload(true);
-  },1000);
-});
-
-$.on($s, "booted", function(){
-  const { level } = _.deref($s);
-  loadLevel(level);
-});
-
-$.on($s, "loaded", function(){
+function selectedLevel() {
   const { level } = _.deref($s);
 
   dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
@@ -85,7 +62,11 @@ $.on($s, "loaded", function(){
   dom.removeClass(document.body, "solved");
   dom.removeClass(document.body, "final-level");
   setSolvedLabel("Solved!");
-});
+}
+
+$.on($s, "booted", selectedLevel);
+$.on($s, "selected", selectedLevel);
+$.on($s, "reset", selectedLevel);
 
 $.on($s, "solved", function(){
   const { next } = _.deref($s);
