@@ -33,12 +33,14 @@ That removes ambiguity about where each responsibility lives.
 ### Planned files
 
 - [sokoban/daemon.js](./sokoban/daemon.js) — the daemon entry point
-- [sokoban/client-cli.js](./sokoban/client-cli.js) — the CLI client entry point that connects to a daemon
+- [sokoban/client-cli.js](./sokoban/client-cli.js) — the intermittent CLI client entry point that connects to a daemon and exits after emitting JSON
+- [sokoban/daemon-admin.js](./sokoban/daemon-admin.js) — the fire-and-forget daemon admin CLI entry point, to be added with the tracer bullet
 - [browser-client.js](./browser-client.js) — the browser client entry point, postponed for later
 - [sokoban/daemon-info.md](./sokoban/daemon-info.md) — optional future protocol notes, if we need them
 
 When this spec says “daemon,” it means [sokoban/daemon.js](./sokoban/daemon.js).
 When this spec says “cli client,” it means [sokoban/client-cli.js](./sokoban/client-cli.js).
+When this spec says “daemon admin,” it means [sokoban/daemon-admin.js](./sokoban/daemon-admin.js).
 When this spec says “browser client,” it means [browser-client.js](./browser-client.js).
 When this spec says “shell,” it means [sokoban/shell.js](./sokoban/shell.js).
 
@@ -54,6 +56,7 @@ The demo story is:
 
 - one shell [sokoban/shell.js](./sokoban/shell.js), many front ends
 - agents steer the game(s) through [sokoban/client-cli.js](./sokoban/client-cli.js)
+- operators monitor daemons through [sokoban/daemon-admin.js](./sokoban/daemon-admin.js)
 - humans watch and intervene through [browser-client.js](./browser-client.js) later
 - [main.js](./main.js) is not changed initially and is deferred for now
 - [sokoban/shell.js](./sokoban/shell.js) itself stays uniform and does not care which client is talking to it
@@ -143,7 +146,7 @@ The CLI confirms daemon identity and compatibility through the initial session c
 Starting through the CLI always returns JSON information that aids future requests, whether the endpoint was explicitly supplied or defaulted, and whether the daemon was newly started or reused.
 That information includes the resolved daemon endpoint and daemon identity. The exact startup response shape remains to be defined.
 The game CLI does not provide a standalone operation to get daemon info without session attachment. Its initial connection must create or join a session.
-Standalone daemon inspection/listing will be supported by [sokoban/daemon.js](./sokoban/daemon.js) itself in a fire-and-exit mode, deferred to the backlog. No separate daemon-admin client is planned.
+Standalone monitoring belongs to [sokoban/daemon-admin.js](./sokoban/daemon-admin.js), a separate Deno/Cliffy fire-and-exit CLI. The tracer bullet develops daemon, intermittent client, and admin together. The admin will inspect one endpoint and list running daemons known locally; network-wide discovery remains deferred.
 The initial connection response still returns daemon information needed for future requests.
 Automatic daemon shutdown after a period of long-term idleness is deferred to the backlog.
 
@@ -1170,22 +1173,25 @@ We are starting with a thin CLI-led slice:
 - The first slice can be validated with a plain HTTP health route and a CLI-launched Deno server
 - The current tracer bullet reports `endpoint`, `daemonId`, and `status: "listening"` under a Supabase-style `{ error, data }` envelope
 - `Deno.serve` starts cleanly with the planned host and port flags, which makes the later session wiring a separate concern
+- The tracer bullet now has three coordinated programs in mind: `daemon.js`, `client-cli.js`, and `daemon-admin.js`
+- The intermittent client must stay fire-and-exit: start or connect, emit one JSON payload, and return immediately
+- Launch through `bin/client-cli` on Mac or `bin/client-cli.cmd` on Windows; adding `bin/` to PATH makes the command `client-cli`
+- Without explicit `--daemon`, the client probes local host/port, self-starts if unreachable, waits for readiness, and reuses an existing daemon
+- Spawned daemons must be unreferenced with their own output streams: inherited stderr kept output collectors waiting even after the client emitted JSON
+- `deno task check-client-cli` now proves actual wrapper self-start, exit under one second, daemon survival, and identity-preserving reuse (160ms cold / 37ms reuse on Mac)
+- Health requests are temporary transport proof only; `--new` and `--session` do not create or join sessions yet
+- Component development lives in [Daemon](./sokoban/daemon.js.md) and [Client CLI](./sokoban/client-cli.js.md); wrapper/test companions describe their own contracts and unfinished work
 
 # TODOs
 
-- CANCELED [#A] Build out the intermittent CLI command/query surface incrementally, using the existing CLI as a basis rather than firm requirements #Elephant
-- DONE [#A] Stand up `sokoban/daemon.js` as a Cliffy CLI with `--host` and `--port`
-- DONE [#A] Add a smoke test that exercises the daemon health/info response
-- DONE [#A] Stand up `sokoban/client-cli.js` as a Cliffy CLI and have it check daemon readiness before session work
 - TODO [#B] Define the first `sokoban/daemon.js` info and join contract from the tracer bullet results
 - TODO [#B] Define the `sokoban/client-cli.js` startup flags and defaults
+- TODO [#A] Stand up daemon-admin inspect with platform wrappers and a three-program demo
+- TODO [#A] Add a local daemon registry and verify daemon-admin list against two live daemons
 - TODO [#C] Define undo/redo edge cases when those operations become the next implementation step
-- TODO [#C] Add fire-and-exit daemon inspection/listing to [sokoban/daemon.js](./sokoban/daemon.js), including its invocation and authentication model
 - TODO Define the open-session, join-session, and close-session request flow.
+- TODO Define the client-cli intermittent run-and-exit protocol so each invocation emits JSON and exits within a second
 - TODO What are the exact CLI flags and defaults for source selection, starting level, and daemon launch?
-- TODO How does a self-starting CLI learn the daemon URL and readiness?
-- NOTE The tracer bullet client CLI now proves the daemon is reachable by fetching `/health` and printing the daemon envelope before any session protocol exists
-- NOTE `tests/check-client-cli.js` runs the daemon and client together, confirming the CLI is part of the tracer bullet instead of being a later assumption
 - TODO [#C] How do we prevent missing events between the initial snapshot response and opening the SSE subscription?
 - TODO [#C] What is the SSE endpoint, and how is its apiKey supplied (native browser EventSource cannot set Authorization headers)?
 - TODO What is the explicit client disconnect endpoint?

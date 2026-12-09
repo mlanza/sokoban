@@ -1,4 +1,4 @@
-import { fetchDaemonHealth, healthUrl, launchIntentOf, normalizeDaemonUrl } from "../sokoban/client-cli.js";
+import { ensureDaemonHealth, fetchDaemonHealth, healthUrl, launchIntentOf, normalizeDaemonUrl } from "../sokoban/client-cli.js";
 
 function assert(condition, message) {
   if (!condition) {
@@ -48,4 +48,40 @@ Deno.test("client CLI extracts daemon health data from an envelope", async funct
     daemonId: "d3k9p2",
     status: "listening",
   }), "Expected the client to return the response data.");
+});
+
+Deno.test("client CLI starts a local daemon when the default endpoint is absent", async function () {
+  const calls = [];
+  const data = await ensureDaemonHealth({ host: "127.0.0.1", port: 4317, new: true }, {
+    fetcher: async function (url) {
+      calls.push(url);
+      if (calls.length === 1) {
+        throw new Error("connect refused");
+      }
+
+      return {
+        ok: true,
+        json: async function () {
+          return {
+            error: null,
+            data: {
+              endpoint: "http://127.0.0.1:4317",
+              daemonId: "d3k9p2",
+              status: "listening",
+            },
+          };
+        },
+      };
+    },
+    starter: async function (host, port) {
+      assert(host === "127.0.0.1" && port === 4317, "Expected the client to start the configured local daemon.");
+    },
+  });
+
+  assert(calls[0] === "http://127.0.0.1:4317/health", "Expected the client to try the default local daemon first.");
+  assert(JSON.stringify(data) === JSON.stringify({
+    endpoint: "http://127.0.0.1:4317",
+    daemonId: "d3k9p2",
+    status: "listening",
+  }), "Expected the client to retry health after starting the daemon.");
 });

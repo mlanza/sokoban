@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec deno run --allow-net --allow-run "$SCRIPT_DIR/../sokoban/client-cli.js" "$@"

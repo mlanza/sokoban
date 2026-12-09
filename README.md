@@ -83,6 +83,7 @@ sokoban --agent init 1 --from 1 --to 1 --file ./levels.sok | sokoban --agent c l
 Folder READMEs are entry points: they explain the folder's purpose, map its contents, and link to detailed specifications. Source-file companions describe individual components.
 
 - [`sok/`](./sok/README.md): parser CLI and `.sok` format
+- [`bin/`](./bin/): OS-independent command wrappers for the CLIs
 - [`sokoban/`](./sokoban/): game implementation, with [Core](./sokoban/core.js.md), [Shell](./sokoban/shell.js.md), and [Atomic CLI](./sokoban/atomic-cli.js.md) companions
 - [`fonts/`](./fonts/README.md): shared local font assets and license, bundled for offline use
 - [`tests/`](./tests/): automated tests and CLI contract checks
