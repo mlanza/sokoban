@@ -730,5 +730,3 @@ A query response is the requested data, and a snapshot query returns the current
 - TODO [#C] optional session labels at launch
 - TODO [#C] any initial changes to [main.js](./main.js)
 - TODO [#C] any initial implementation of [browser-client.js](./browser-client.js)
-
-Legend: TODO = not started, DOING = active, DONE = complete, CANCELED = aborted, priorities: [#A] head of queue, [#B] rare middle tier, [#C] backlog
