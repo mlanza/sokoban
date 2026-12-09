@@ -13,6 +13,15 @@ Transform level data into JSON.
 cat ./levels.sok | sok
 ```
 
+## Browser controls
+
+- Arrow keys: move
+- Escape: restart the current level
+- Shift + arrow keys: change level
+- Ctrl+Z: undo; Ctrl+Y: redo (Ctrl+Shift+Z and Command-key equivalents also work)
+
+Undo/redo restore complete game revisions without adding game events. They are browser/headless-shell features, not CLI commands.
+
 ## Sokoban CLI
 
 Run the game via the command line to give agents a useful command surface.  See [ATOMIC-CLI.md](./ATOMIC-CLI.md) and the future multi-session note in [daemon.md](./daemon.md).

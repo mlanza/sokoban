@@ -5,6 +5,7 @@ import {reg} from "./libs/cmd.js";
 import * as s from "./sokoban/core.js";
 import load from "./sokoban/load.js";
 import * as c from "./sokoban/shell.js";
+import { historyCommand } from "./browser-controls.js";
 
 const div = dom.tag('div');
 
@@ -40,6 +41,7 @@ const $s = c.sokoban(s.init({
 }), load); //headless component!
 
 let solvedTimer = null;
+let navigatingHistory = false;
 
 function setSolvedLabel(text) {
   dom.text(dom.sel1("#solved"), text);
@@ -48,8 +50,8 @@ function setSolvedLabel(text) {
 reg({$s, s});
 
 //wire up component
-function selectedLevel() {
-  const { level } = _.deref($s);
+function syncStatus(state) {
+  const { level, board: gameBoard, next } = state;
 
   dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
   dom.text(dom.sel1("span", lvl), level + 1);
@@ -59,46 +61,36 @@ function selectedLevel() {
     solvedTimer = null;
   }
 
-  dom.removeClass(document.body, "solved");
-  dom.removeClass(document.body, "final-level");
-  setSolvedLabel("Solved!");
+  const isSolved = gameBoard != null && s.solved(gameBoard);
+  dom.toggleClass(document.body, "solved", isSolved);
+  dom.toggleClass(document.body, "final-level", isSolved && next == null);
+  setSolvedLabel(isSolved && next == null ? "You win!" : "Solved!");
+  dom.text(dom.sel1("#message"), "");
+
+  if (isSolved && next != null && !navigatingHistory) {
+    solvedTimer = setTimeout(function(){
+      solvedTimer = null;
+      _.act($s, {type: "next"});
+    }, 3000);
+  }
 }
 
-$.on($s, "loaded", selectedLevel);
-$.on($s, "selected", selectedLevel);
-$.on($s, "reset", selectedLevel);
-
-$.on($s, "solved", function(){
-  const { next } = _.deref($s);
-
-  dom.addClass(document.body, "solved");
-  dom.toggleClass(document.body, "final-level", next == null);
-  setSolvedLabel(next == null ? "You win!" : "Solved!");
-
-  if (solvedTimer != null) {
-    clearTimeout(solvedTimer);
-  }
-
-  solvedTimer = setTimeout(function(){
-    solvedTimer = null;
-    if (next != null) {
-      _.act($s, {type: "next"});
-    }
-  }, 3000);
-});
-
 $.sub($s, function([curr, prior]){
+  syncStatus(curr);
   const { board: gameBoard, level } = curr;
   if (gameBoard == null) {
+    board.style["display"] = "none";
+    dom.html(board, "");
     return;
   }
+  board.style["display"] = "block";
 
   const { worker, crates, fixtures, source } = gameBoard;
   const [x, y] = worker;
 
   if (prior?.board) {
     const { board: priorBoard, level: priorLevel } = prior;
-    if (level === priorLevel) {
+    if (level === priorLevel && _.eq(gameBoard.fixtures, priorBoard.fixtures)) {
       if (gameBoard.crates !== priorBoard.crates) {
         $.eachIndexed(function(idx, crate){
           const [x, y] = crate;
@@ -160,7 +152,7 @@ const $keys = $.chan(document, "keydown");
 
 function which(keys, shift = false){
   return _.filter(function(e){
-    return _.includes(keys, e.key) && e.shiftKey === shift;
+    return _.includes(keys, e.key) && e.shiftKey === shift && !e.ctrlKey && !e.metaKey && !e.altKey;
   });
 }
 
@@ -172,6 +164,18 @@ $.sub($keys, which(["ArrowUp", "ArrowLeft"], true), function(e){
 $.sub($keys, which(["ArrowDown", "ArrowRight"], true), function(e){
   e.preventDefault();
   _.act($s, {type: "next"});
+});
+
+$.sub($keys, _.filter(e => historyCommand(e) != null), function(e){
+  e.preventDefault();
+  navigatingHistory = true;
+  try {
+    _.act($s, {type: historyCommand(e)});
+  } catch (error) {
+    dom.text(dom.sel1("#message"), error.message);
+  } finally {
+    navigatingHistory = false;
+  }
 });
 
 $.sub($keys, which(["Escape"]), function(e){
@@ -193,6 +197,10 @@ function go(how){
   }, 250);
   return function(e){
     e.preventDefault();
+    const { board: gameBoard } = _.deref($s);
+    if (gameBoard == null || s.solved(gameBoard)) {
+      return;
+    }
     _.act($s, {type: "move", details: {direction: how}});
     const worker = dom.sel1("#worker", el);
     dom.addClass(worker, "walk");
@@ -201,12 +209,9 @@ function go(how){
   }
 }
 
-const unsub = _.does(
-  $.sub($keys, which(["ArrowUp"]), go("up")),
-  $.sub($keys, which(["ArrowDown"]), go("down")),
-  $.sub($keys, which(["ArrowLeft"]), go("left")),
-  $.sub($keys, which(["ArrowRight"]), go("right")));
-
-$.on($s, "solved", unsub);
+$.sub($keys, which(["ArrowUp"]), go("up"));
+$.sub($keys, which(["ArrowDown"]), go("down"));
+$.sub($keys, which(["ArrowLeft"]), go("left"));
+$.sub($keys, which(["ArrowRight"]), go("right"));
 
 await _.act($s, {type: "load"});

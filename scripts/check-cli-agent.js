@@ -79,4 +79,11 @@ const nextState = JSON.parse(next.stdout);
 assert(nextState.level === JSON.parse(compact.stdout).level, "Expected next to be a no-op after compact.");
 assert(nextState.board != null, "Expected next to preserve the live board after compact.");
 
+for (const command of ["undo", "redo"]) {
+  assert(!new RegExp(`\\n\\s+${command}\\s`, "m").test(stripAnsi(commandHelp.stdout)),
+    `Expected ${command} to stay out of CLI help.`);
+  const result = await run(["c", command], load.stdout);
+  assert(result.code !== 0, `Expected CLI ${command} to remain unavailable.`);
+}
+
 console.log("CLI agent contract checks passed.");

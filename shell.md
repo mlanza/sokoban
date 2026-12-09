@@ -15,12 +15,22 @@ The core's `actuateWorld` / `replayWorld` (also exposed as `replay`) reduce the 
 Compaction records `compacted` so it is replayable too. If top-level levels were compacted away, selection/reset retrieve them from the intact `loaded` record.
 Replay tests compare the complete world after every step, serialize records as JSON, and also replay from a later captured seed. No-op commands add no events.
 
+## Invisible Journal and meta commands
+
+The shell's private state atom contains Atomic's `Journal`. Ordinary event application uses `fmap` to advance the wrapped world and preserve revisions.
+Dereferencing the component and subscribing to current/prior states expose plain worlds, never the Journal or its history fields.
+`undo` and `redo` are meta commands routed directly to Journal, not to the game-event reducer. They restore complete revisions, including their corresponding event records, and produce no undo/redo game events.
+Unavailable undo/redo throws `RangeError` with `Nothing to undo.` / `Nothing to redo.`, without changing state. `undoable` and `redoable` are available through Atomic's revertible protocol.
+A new state-changing command after undo discards redo history; rejected and no-op commands preserve it. Every restored revision still replays from its seed and event record.
+The browser supports Ctrl+Z and Ctrl+Y (also Ctrl+Shift+Z and Command-key equivalents) and displays unavailable-history errors. History navigation cancels automatic level advancement; movement remains available after undoing a solved state.
+Undo/redo are deliberately not exposed by the existing CLI.
+
 ## TODOs
 
 - DONE [#A] Record parsed levels in `loaded` and prove seeded load replay with [replay tests](./sokoban/replay_test.js)
 - DONE [#A] Prove load, movement, selection, reset, and compaction replay the full world from recorded data without source reads; see [replay tests](./sokoban/replay_test.js)
 - TODO Keep [sokoban/shell.js](./sokoban/shell.js) focused on one-session game state and shell wiring.
-- TODO Add undo/redo.
+- DONE Add invisible Atomic Journal and validated undo/redo meta commands, with browser shortcuts and no CLI exposure
 - TODO Define how the shell records and replays recent state changes.
 - TODO Decide what the shell should expose for event/history inspection.
 - TODO Lock down the shell/CLI boundary so commands stay commands and queries stay queries.

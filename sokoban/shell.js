@@ -1,6 +1,6 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { IActor, ICompactible } from "../libs/atomic/core.js";
+import { IActor, ICompactible, IRevertible } from "../libs/atomic/core.js";
 import { up, down, right, left, actuate as applyEvent, actuateWorld, selection, solved } from "./core.js";
 
 const moveByDirection = { up, down, right, left };
@@ -8,12 +8,13 @@ const validTriggers = ["load", "loaded", "selected"];
 const validCommands = ["load", "move", "reset", "compact", "next", "prev"];
 
 function Sokoban(seed, load = null) {
-  this.$state = $.atom(seed);
+  this.$state = $.atom(_.journal(seed));
   this.$load = load;
-  this.$hist = $.hist(this.$state);
+  this.$world = $.map(_.deref, this.$state);
+  this.$hist = $.hist(this.$world);
   this.$solved = $.map(function (state) {
     return state.board != null && solved(state.board);
-  }, this.$state);
+  }, this.$world);
   this.listeners = { load: [], loaded: [], reset: [], selected: [] };
 }
 
@@ -29,9 +30,8 @@ function trigger(self, key, options) {
 }
 
 function applyWorldEvent(self, event) {
-  const nextState = actuateWorld(_.deref(self.$state), event);
-  $.reset(self.$state, nextState);
-  return nextState;
+  $.swap(self.$state, _.fmap(_, state => actuateWorld(state, event)));
+  return deref(self);
 }
 
 function move(self, details) {
@@ -39,7 +39,7 @@ function move(self, details) {
   if (moveByDirection[direction] == null) {
     throw new Error(`Invalid move direction: ${direction}`);
   }
-  const state = _.deref(self.$state);
+  const state = deref(self);
   if (state.board == null) {
     throw new Error("No board loaded.");
   }
@@ -51,7 +51,7 @@ function move(self, details) {
 }
 
 async function load(self) {
-  const state = _.deref(self.$state);
+  const state = deref(self);
   const adapter = self.$load;
   if (adapter == null || typeof adapter.load !== "function") {
     throw new Error("No load adapter provided.");
@@ -60,11 +60,11 @@ async function load(self) {
   const { levels } = await adapter.load(state);
   applyWorldEvent(self, { type: "loaded", details: { levels } });
   emit(self, "loaded");
-  return _.deref(self.$state);
+  return deref(self);
 }
 
 function reset(self) {
-  const current = _.deref(self.$state);
+  const current = deref(self);
   const selected = selection(current);
   if (selected != null && _.eq(current.board, selected.board)
       && current.prev === selected.prev && current.next === selected.next) {
@@ -76,7 +76,7 @@ function reset(self) {
 }
 
 function compact(self) {
-  const state = _.deref(self.$state);
+  const state = deref(self);
   if (!["source", "levels", "prev", "next"].some(key => key in state)) {
     return state;
   }
@@ -84,7 +84,7 @@ function compact(self) {
 }
 
 function navigate(self, offset) {
-  const state = _.deref(self.$state);
+  const state = deref(self);
   const level = state.level + offset;
   if (selection(state, level) == null) {
     return state;
@@ -94,8 +94,39 @@ function navigate(self, offset) {
   return nextState;
 }
 
+function undoable(self) {
+  return _.undoable(_.deref(self.$state));
+}
+
+function redoable(self) {
+  return _.redoable(_.deref(self.$state));
+}
+
+function undo(self) {
+  if (!undoable(self)) {
+    throw new RangeError("Nothing to undo.");
+  }
+  $.swap(self.$state, _.undo);
+  return deref(self);
+}
+
+function redo(self) {
+  if (!redoable(self)) {
+    throw new RangeError("Nothing to redo.");
+  }
+  $.swap(self.$state, _.redo);
+  return deref(self);
+}
+
 function act(self, command) {
   const { type } = command;
+  // Meta commands move the Journal cursor, never the game-event reducer.
+  if (type === "undo") {
+    return undo(self);
+  }
+  if (type === "redo") {
+    return redo(self);
+  }
   if (!_.includes(validCommands, type)) {
     throw new Error(`Invalid command: ${type}`);
   }
@@ -120,7 +151,7 @@ function dispatch(self, command) {
 }
 
 function events(self) {
-  return _.toArray(_.deref(self.$state).events);
+  return _.toArray(deref(self).events);
 }
 
 function undone() {
@@ -141,13 +172,14 @@ function sub(self, obs) {
 }
 
 function deref(self) {
-  return _.deref(self.$state);
+  return _.deref(_.deref(self.$state));
 }
 
 $.doto(Sokoban,
   _.implement(_.IDeref, { deref }),
   _.implement(IActor, { act, actuate: applyWorldEvent, undone, events }),
   _.implement(ICompactible, { compact }),
+  _.implement(IRevertible, { undo, redo, undoable, redoable }),
   _.implement($.ISubscribe, { sub }),
   _.implement($.IEvented, { on, trigger }),
   _.implement($.IDispatch, { dispatch }));
