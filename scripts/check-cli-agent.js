@@ -51,17 +51,17 @@ const initState = JSON.parse(init.stdout);
 assert(initState.from === 1, "Expected init to preserve from.");
 assert(initState.to === 1, "Expected init to preserve to.");
 
-const boot = await run(["--agent", "c", "boot"], init.stdout);
-assert(boot.code === 0, `Expected boot to succeed: ${boot.stderr}`);
-const bootState = JSON.parse(boot.stdout);
-assert(bootState.next == null, "Expected a single-level range to have no next level.");
+const load = await run(["--agent", "c", "load"], init.stdout);
+assert(load.code === 0, `Expected load to succeed: ${load.stderr}`);
+const loadedState = JSON.parse(load.stdout);
+assert(loadedState.next == null, "Expected a single-level range to have no next level.");
 
-const compact = await run(["--agent", "c", "compact"], boot.stdout);
+const compact = await run(["--agent", "c", "compact"], load.stdout);
 assert(compact.code === 0, `Expected compact to succeed: ${compact.stderr}`);
 assert(JSON.parse(compact.stdout).source == null, "Expected compact to remove source.");
 assert(JSON.parse(compact.stdout).levels == null, "Expected compact to remove levels.");
 
-const noAgentCompact = await run(["c", "compact"], boot.stdout);
+const noAgentCompact = await run(["c", "compact"], load.stdout);
 assert(noAgentCompact.code !== 0, "Expected compact to fail without --agent.");
 assert(/compact/i.test(noAgentCompact.stderr), "Expected non-agent compact to be rejected.");
 

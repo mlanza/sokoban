@@ -377,9 +377,9 @@ function applyMoves(state, directions) {
   }, state);
 }
 
-// Compacted snapshots retain the perfect event record, including booted levels.
+// Compacted snapshots retain the perfect event record, including loaded levels.
 export function levelsOf(state) {
-  return state.levels ?? state.events?.findLast(event => event.type === "booted")?.details.levels ?? null;
+  return state.levels ?? state.events?.findLast(event => event.type === "loaded")?.details.levels ?? null;
 }
 
 export function selection(state, level = state.level) {
@@ -415,7 +415,7 @@ function selectWorld(state, level) {
 export function actuateWorld(state, event) {
   let next;
   switch (event.type) {
-    case "booted":
+    case "loaded":
       next = selectWorld({ ...state, levels: event.details.levels }, state.level);
       break;
     case "selected":

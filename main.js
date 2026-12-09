@@ -3,7 +3,7 @@ import $ from "./libs/atomic_/shell.js";
 import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
 import * as s from "./sokoban/core.js";
-import boot from "./sokoban/boot.js";
+import load from "./sokoban/load.js";
 import * as c from "./sokoban/shell.js";
 
 const div = dom.tag('div');
@@ -37,7 +37,7 @@ const $s = c.sokoban(s.init({
   level,
   from,
   to,
-}), boot); //headless component!
+}), load); //headless component!
 
 let solvedTimer = null;
 
@@ -64,7 +64,7 @@ function selectedLevel() {
   setSolvedLabel("Solved!");
 }
 
-$.on($s, "booted", selectedLevel);
+$.on($s, "loaded", selectedLevel);
 $.on($s, "selected", selectedLevel);
 $.on($s, "reset", selectedLevel);
 
@@ -209,4 +209,4 @@ const unsub = _.does(
 
 $.on($s, "solved", unsub);
 
-await _.act($s, {type: "boot"});
+await _.act($s, {type: "load"});

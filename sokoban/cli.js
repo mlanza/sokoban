@@ -4,7 +4,7 @@ import { Command } from "jsr:@cliffy/command";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import * as core from "./core.js";
-import boot from "./boot.js";
+import load from "./load.js";
 import * as shell from "./shell.js";
 
 async function readText(file) {
@@ -69,7 +69,7 @@ function legend() {
 
 const agentMode = Deno.args.includes("--agent") || Deno.args.includes("-a");
 function restore(state){
-  return shell.sokoban(state, boot);
+  return shell.sokoban(state, load);
 }
 
 const print = _.comp(console.log, JSON.stringify);
@@ -101,10 +101,10 @@ function commands() {
     : "State-changing operations. Pipe state into commands to get new state.");
 
   group
-    .command("boot", "Load the current level from the staged file and print the updated world state as JSON.")
+    .command("load", "Read the level collection, activate the selected level, and print the updated world state as JSON.")
     .action(function () {
       return cmd(async function($s){
-        await _.act($s, {type: "boot"});
+        await _.act($s, {type: "load"});
       });
     });
 

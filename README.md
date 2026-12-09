@@ -20,13 +20,13 @@ Run the game via the command line to give agents a useful command surface.  See 
 Load a level and make a few moves:
 
 ```sh
-sokoban init 1 --file ./levels.sok | sokoban c boot | sokoban c move up right
+sokoban init 1 --file ./levels.sok | sokoban c load | sokoban c move up right
 ```
 
 Persist to capture interim world state:
 
 ```sh
-sokoban init 1 --file ./levels.sok | sokoban c boot | sokoban c move up right > state.json
+sokoban init 1 --file ./levels.sok | sokoban c load | sokoban c move up right > state.json
 ```
 
 Recover and act on that world state later:
@@ -46,7 +46,7 @@ cat state.json | sokoban c move down > state.json # overwrite as desired
 Compact a loaded state when an agent wants a smaller payload to carry between turns:
 
 ```sh
-sokoban --agent init 1 --from 1 --to 1 --file ./levels.sok | sokoban --agent c boot | sokoban --agent c compact
+sokoban --agent init 1 --from 1 --to 1 --file ./levels.sok | sokoban --agent c load | sokoban --agent c compact
 ```
 
 ## License

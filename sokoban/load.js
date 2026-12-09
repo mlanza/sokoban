@@ -3,7 +3,7 @@ import { structureSok } from "./core.js";
 
 async function readText(file) {
   if (file == null) {
-    throw new Error("Cannot boot without a file.");
+    throw new Error("Cannot load without a file.");
   }
 
   if (typeof Deno !== "undefined" && typeof Deno.readTextFile === "function" && !/^https?:\/\//.test(file)) {
@@ -18,11 +18,11 @@ async function readText(file) {
   return await response.text();
 }
 
-const boot = {
-  async boot(state) {
+const load = {
+  async load(state) {
     const source = await readText(state.file);
     return { levels: structureSok(parse(source)).levels };
   },
 };
 
-export default boot;
+export default load;

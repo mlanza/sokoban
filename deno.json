@@ -3,6 +3,6 @@
     "serve": "deno run --allow-net --allow-read serve.js",
     "test-replay": "deno test --allow-read sokoban/replay_test.js",
     "check-cli-agent": "deno run --allow-read --allow-run scripts/check-cli-agent.js",
-    "check": "deno check main.js sokoban/boot.js sokoban/shell.js sokoban/core.js sokoban/cli.js sokoban/catalog.js && deno task test-replay && deno task check-cli-agent"
+    "check": "deno check main.js sokoban/load.js sokoban/shell.js sokoban/core.js sokoban/cli.js sokoban/catalog.js && deno task test-replay && deno task check-cli-agent"
   }
 }

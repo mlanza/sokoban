@@ -1,7 +1,7 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import { init, replayWorld, moves, levelAt } from "./core.js";
-import boot from "./boot.js";
+import load from "./load.js";
 import { sokoban } from "./shell.js";
 
 function assert(condition, message) {
@@ -31,25 +31,25 @@ function moveOnce(game) {
   _.act(game, command);
 }
 
-Deno.test("boot records levels and establishes the selected board in one event", async function () {
+Deno.test("load records levels and establishes the selected board in one event", async function () {
   const seed = init({ file: "./levels.sok", level: 1, from: 2, to: 2 });
   const original = transported(seed);
-  const game = sokoban(seed, boot);
+  const game = sokoban(seed, load);
   let notifications = 0;
-  $.on(game, "booted", function () {
-    assert(_.deref(game).board != null, "Board must exist before booted notification.");
+  $.on(game, "loaded", function () {
+    assert(_.deref(game).board != null, "Board must exist before loaded notification.");
     notifications++;
   });
-  await _.act(game, { type: "boot" });
+  await _.act(game, { type: "load" });
   const state = _.deref(game);
-  assert(state.events.length === 1, "Boot must record exactly one event.");
+  assert(state.events.length === 1, "Load must record exactly one event.");
   const event = state.events[0];
-  assert(event.type === "booted", "Expected a booted record.");
+  assert(event.type === "loaded", "Expected a loaded record.");
   assert(event.details.levels[0].fixtures != null, "Levels must contain structured board data.");
-  equal(state.board, levelAt(state.levels, 1), "Boot must activate the configured level.");
+  equal(state.board, levelAt(state.levels, 1), "Load must activate the configured level.");
   assert(state.prev === null && state.next === null, "Selected range must hold.");
-  assert(notifications === 1, "Existing booted notification must fire once.");
-  equal(seed, original, "Boot must not mutate its seed.");
+  assert(notifications === 1, "Loaded notification must fire once.");
+  equal(seed, original, "Load must not mutate its seed.");
   assertReplay(seed, game);
 
   // Component event actuation has no adapter or file reader.
@@ -58,10 +58,10 @@ Deno.test("boot records levels and establishes the selected board in one event",
   equal(_.deref(restored), state, "Component and replay must use the same reduction.");
 });
 
-Deno.test("boot, moves, next, prev, and reset form a replayable progression", async function () {
+Deno.test("load, moves, next, prev, and reset form a replayable progression", async function () {
   const seed = init({ file: "./levels.sok", from: 1, to: 2 });
-  const game = sokoban(seed, boot);
-  await _.act(game, { type: "boot" });
+  const game = sokoban(seed, load);
+  await _.act(game, { type: "load" });
   assertReplay(seed, game);
   moveOnce(game);
   assertReplay(seed, game);
@@ -83,13 +83,13 @@ Deno.test("boot, moves, next, prev, and reset form a replayable progression", as
   equal(replayWorld(captured, transported(state.events.slice(captured.events.length))), state,
     "Later captured state plus subsequent events must reproduce the world.");
   equal(state.events.map(event => event.type),
-    ["booted", "moved", "selected", "moved", "selected", "moved", "resetted"],
+    ["loaded", "moved", "selected", "moved", "selected", "moved", "resetted"],
     "History must preserve logical progression across levels.");
 });
 
 Deno.test("blocked movement and out-of-range navigation do not add events", async function () {
-  const game = sokoban(init({ file: "./levels.sok", from: 1, to: 1 }), boot);
-  await _.act(game, { type: "boot" });
+  const game = sokoban(init({ file: "./levels.sok", from: 1, to: 1 }), load);
+  await _.act(game, { type: "load" });
   const state = _.deref(game);
   _.act(game, { type: "next" });
   _.act(game, { type: "prev" });
@@ -103,10 +103,10 @@ Deno.test("blocked movement and out-of-range navigation do not add events", asyn
   assert(_.deref(enclosed) === before, "Blocked movement must not record an event.");
 });
 
-Deno.test("compacted worlds can reset and navigate using recorded boot levels", async function () {
+Deno.test("compacted worlds can reset and navigate using recorded loaded levels", async function () {
   const seed = init({ file: "./levels.sok", from: 1, to: 2 });
-  const game = sokoban(seed, boot);
-  await _.act(game, { type: "boot" });
+  const game = sokoban(seed, load);
+  await _.act(game, { type: "load" });
   _.compact(game);
   assert(!("levels" in _.deref(game)), "Compaction must still remove the top-level collection.");
   assertReplay(seed, game);
@@ -121,10 +121,10 @@ Deno.test("compacted worlds can reset and navigate using recorded boot levels", 
   assertReplay(seed, game);
 });
 
-Deno.test("invalid commands and failed boot leave the seeded state unchanged", async function () {
+Deno.test("invalid commands and failed load leave the seeded state unchanged", async function () {
   const seed = init({ level: 999999 });
-  const game = sokoban(seed, boot);
-  for (const type of ["load", "nonsense"]) {
+  const game = sokoban(seed, load);
+  for (const type of ["boot", "nonsense"]) {
     let rejected = false;
     try {
       _.act(game, { type });
@@ -134,14 +134,14 @@ Deno.test("invalid commands and failed boot leave the seeded state unchanged", a
     assert(rejected, `${type} must not be accepted.`);
     assert(_.deref(game) === seed, "Rejected command must not mutate state.");
   }
-  const adapter = { async boot() { return { levels: [] }; } };
+  const adapter = { async load() { return { levels: [] }; } };
   const invalid = sokoban(seed, adapter);
   let rejected = false;
   try {
-    await _.act(invalid, { type: "boot" });
+    await _.act(invalid, { type: "load" });
   } catch {
     rejected = true;
   }
-  assert(rejected, "Invalid selected level must reject boot.");
-  assert(_.deref(invalid) === seed, "Failed boot must not record a partial event.");
+  assert(rejected, "Invalid selected level must reject load.");
+  assert(_.deref(invalid) === seed, "Failed load must not record a partial event.");
 });

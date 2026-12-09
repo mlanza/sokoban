@@ -4,17 +4,17 @@ import { IActor, ICompactible } from "../libs/atomic/core.js";
 import { up, down, right, left, actuate as applyEvent, actuateWorld, selection, solved } from "./core.js";
 
 const moveByDirection = { up, down, right, left };
-const validTriggers = ["boot", "booted", "selected"];
-const validCommands = ["boot", "move", "reset", "compact", "next", "prev"];
+const validTriggers = ["load", "loaded", "selected"];
+const validCommands = ["load", "move", "reset", "compact", "next", "prev"];
 
-function Sokoban(seed, boot = null) {
+function Sokoban(seed, load = null) {
   this.$state = $.atom(seed);
-  this.$boot = boot;
+  this.$load = load;
   this.$hist = $.hist(this.$state);
   this.$solved = $.map(function (state) {
     return state.board != null && solved(state.board);
   }, this.$state);
-  this.listeners = { boot: [], booted: [], reset: [], selected: [] };
+  this.listeners = { load: [], loaded: [], reset: [], selected: [] };
 }
 
 function emit(self, key, options) {
@@ -50,16 +50,16 @@ function move(self, details) {
   return applyWorldEvent(self, event);
 }
 
-async function boot(self) {
+async function load(self) {
   const state = _.deref(self.$state);
-  const adapter = self.$boot;
-  if (adapter == null || typeof adapter.boot !== "function") {
-    throw new Error("No boot adapter provided.");
+  const adapter = self.$load;
+  if (adapter == null || typeof adapter.load !== "function") {
+    throw new Error("No load adapter provided.");
   }
-  emit(self, "boot");
-  const { levels } = await adapter.boot(state);
-  applyWorldEvent(self, { type: "booted", details: { levels } });
-  emit(self, "booted");
+  emit(self, "load");
+  const { levels } = await adapter.load(state);
+  applyWorldEvent(self, { type: "loaded", details: { levels } });
+  emit(self, "loaded");
   return _.deref(self.$state);
 }
 
@@ -100,8 +100,8 @@ function act(self, command) {
     throw new Error(`Invalid command: ${type}`);
   }
   switch (type) {
-    case "boot":
-      return boot(self);
+    case "load":
+      return load(self);
     case "move":
       return move(self, command.details ?? {});
     case "reset":
@@ -152,8 +152,8 @@ $.doto(Sokoban,
   _.implement($.IEvented, { on, trigger }),
   _.implement($.IDispatch, { dispatch }));
 
-export function sokoban(seed, boot = null) {
-  return new Sokoban(seed, boot);
+export function sokoban(seed, load = null) {
+  return new Sokoban(seed, load);
 }
 
 export default sokoban;
