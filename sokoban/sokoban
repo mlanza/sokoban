@@ -1,4 +1,4 @@
 #!/usr/bin/env sh
 set -e
 DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-exec "$DIR/cli.js" "$@"
+exec "$DIR/atomic-cli.js" "$@"

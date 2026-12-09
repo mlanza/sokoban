@@ -3,7 +3,7 @@ const dec = new TextDecoder();
 
 async function run(args, input = null) {
   const proc = new Deno.Command("deno", {
-    args: ["run", "--allow-read", "sokoban/cli.js", ...args],
+    args: ["run", "--allow-read", "sokoban/atomic-cli.js", ...args],
     stdin: "piped",
     stdout: "piped",
     stderr: "piped",

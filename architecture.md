@@ -21,7 +21,7 @@ The wrappers should configure and orchestrate lightly; they should not become se
 - `sokoban/catalog.js` is a clean adapter.
   - It resolves level data from source.
   - It keeps lookup concerns out of the shell and out of the wrappers.
-- `main.js` and `sokoban/cli.js` are thin enough to feel like drivers.
+- `main.js` and `sokoban/atomic-cli.js` are thin enough to feel like drivers.
   - They wire input/output.
   - They supply configuration.
   - They react to events.

@@ -28,7 +28,7 @@ That removes ambiguity about where each responsibility lives.
 - [sokoban/shell.js](./sokoban/shell.js) — the headless shell component
 - [sokoban/core.js](./sokoban/core.js) — the pure game core
 - [main.js](./main.js) — the browser UI wrapper
-- [sokoban/cli.js](./sokoban/cli.js) — the existing command-line shell
+- [sokoban/atomic-cli.js](./sokoban/atomic-cli.js) — the existing CLI with externally held world state
 
 ### Planned files
 
@@ -238,7 +238,7 @@ The token comparison and state mutation must be atomic relative to other command
 ### Incremental implementation order
 
 The first client implemented is the intermittent CLI. Interactive client implementation is deferred to the backlog.
-The existing [sokoban/cli.js](./sokoban/cli.js) is a basis for development, not a firm requirement to copy every command and query.
+The existing [sokoban/atomic-cli.js](./sokoban/atomic-cli.js) is a basis for development, not a firm requirement to copy every command and query.
 Build the new CLI incrementally around the next logical operation. Defer deciding its complete command/query surface until those steps make it clear.
 Interactive model descriptions and SSE contracts express the intended later design, not requirements for the first intermittent-client slice.
 
@@ -1200,3 +1200,66 @@ A query response is the requested data, and a snapshot query returns the current
 - TODO [#C] optional session labels at launch
 - TODO [#C] any initial changes to [main.js](./main.js)
 - TODO [#C] any initial implementation of [browser-client.js](./browser-client.js)
+
+# Staged, Unmerged
+
+Headless session manager, adapter-choice, and concurrency notes from `CLI.md` are staged below without merging them into the settled daemon specification. Their wording remains historical and exploratory; it may conflict with decisions above.
+The Atomic CLI pattern is now specified separately in [atomic-cli.md](./atomic-cli.md). Superseded CLI concepts have been removed at the Director's request, not adopted into this spec.
+
+These concepts are not fully baked.
+
+## Headless Session Manager
+
+It is good to keep the core headless and portable, a headless server surrounding the functional core. It can be a single-session process (e.g. a unique session itself, supporting multiple instances) or it can manage multiple sessions.
+
+It can be
+- live
+- turn based
+
+Whichever approach, a server may still offer a good way to secure key data.
+
+For a simple app like Sokoban persistence can be the file system.  For a serious app like a CMS that will probably entail a database.
+
+#### Live
+
+The live process can have subscribers and make real-time views possible.  Simple apps won't usually require this.
+
+#### Turn Based
+
+I am trying to write something more akin to serverless, turn-based, where there is no need for a long-running process. It can be on demand just like a serverless function.  This is simpler.
+
+### Adapter Choice
+
+The core libraries stay the same. This is a classic Ports & Adapters question: which edge best suits the mode of interaction?
+
+Ask:
+
+- Is this request-response or background work?
+- Is this destined to run in a certain environment (e.g., a harness)?
+- Are mutliple actors (front ends) interacting with the same state?
+  - If so, how is each kept abreast of change?
+- Is the caller human, CLI, browser, other service, or scheduler?
+- Who owns the state?
+  - client
+  - server
+  - shared store
+- Does state need to survive process death?
+- Is the work short-lived or long-running?
+- How often will it be called?
+- What latency is acceptable?
+- Do we need HTTP, CLI, queue, job, or session semantics?
+- Do we need a live service or a turn-based run?
+
+If the answers point to:
+- immediate response → HTTP server / function
+- one-off execution → job / task
+- persistent interaction → service / session server
+- human or script control → CLI
+
+Regardless, in this model the controls wrap a functional core housing a long-lived or reconstituted, in-memory store.  The interaction use case shapes the adapter and mechanics of the port being implemented.
+
+### Concurrency Checks
+
+Session and app state can be persisted somewhere.  The agent client glimpse can track data becomes stale, something typical of all client-server apps.  Thus, a concurrency model is used to checks whether data has become stale.
+
+Consider that the Atomic CLI returns a single blob of world state. That state is persisted somewhere and can be recreated on subsequent invocations.  From that blob a hash is generated.  It is appended to the state and is grabbed and kept to faciliate concurrency checks.  That hash is sent along with with requests (like an etag) so it can be checked before an operation is applied.  This is a simple concurrency model.

@@ -24,9 +24,9 @@ This repo uses an FC/IS split.
 - It can import the `.sok` file as text and hand parsed data to the core.
 
 ## CLI
-- `sokoban/cli.js` is the existing command-line shell, not the planned daemon client.
+- `sokoban/atomic-cli.js` implements the [Atomic CLI](./atomic-cli.md) pattern: callers hold world state externally; the CLI retains none between invocations.
 - Preserve command/query separation and keep process I/O outside the core.
-- See [CLI](./sokoban/cli.js.md) for responsibilities, state-piping behavior, output/error contracts, and development work.
+- See [Sokoban Atomic CLI](./sokoban/atomic-cli.js.md) for responsibilities, state-piping behavior, output/error contracts, and development work.
 
 ## Boundary rules
 - Core code must stay pure.

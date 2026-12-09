@@ -11,7 +11,7 @@ The atom contains the application's world state. The core is the layer of logic 
 The shell's private Journal does not change this boundary. The shell maps a pure world transformation over Journal, while the core sees only the current world data and an event.
 
 The core has no DOM, browser state, file reading, network access, process wiring, or event-listener dispatch. Random identifiers and timestamps must not be generated here; any such facts needed by a domain transformation must arrive as input data.
-Source loading belongs to the injected [load adapter](./load.js). Browser rendering belongs to [main.js](../main.js), CLI I/O to [cli.js](./cli.js), and mutable coordination/history to [shell.js](./shell.js).
+Source loading belongs to the injected [load adapter](./load.js). Browser rendering belongs to [main.js](../main.js), CLI I/O to [atomic-cli.js](./atomic-cli.js), and mutable coordination/history to [shell.js](./shell.js).
 
 ## World-state contract
 

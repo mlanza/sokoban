@@ -1,6 +1,6 @@
-# CLI
+# Atomic CLI
 
-Responsibilities, specification, design decisions, validation, and remaining development work for the existing command-line shell in [cli.js](./cli.js).
+Responsibilities, specification, design decisions, validation, and remaining development work for Sokoban's implementation in [atomic-cli.js](./atomic-cli.js). The generic pattern and its defining requirements are documented in [Atomic CLI](../atomic-cli.md).
 
 ## Responsibilities and boundaries
 
@@ -8,7 +8,8 @@ The CLI is a Cliffy-based Deno program. It parses arguments, reads world-state J
 Game rules and queries belong in [Core](./core.js.md). Mutable game state, recorded events, and private Journal history belong in [Shell](./shell.js.md). File loading belongs in the injected [load adapter](./load.js).
 The CLI has no GUI and writes no game state to disk. The caller decides how to capture or persist its output.
 
-This document describes the existing state-piping CLI, not the planned daemon-connected client. The latter has a separate interaction and transport specification in [daemon.md](../daemon.md); its requirements do not automatically apply here.
+This CLI retains no world state between invocations: the caller supplies, captures, and keeps the world externally.
+This document describes that Atomic CLI implementation, not the planned daemon-connected client. The latter has a separate interaction and transport specification in [daemon.md](../daemon.md); its requirements do not automatically apply here.
 
 ## State-piping contract
 
@@ -19,9 +20,9 @@ Subsequent commands read state JSON from stdin, restore the component, apply the
 For example, from the repository root:
 
 ```sh
-deno run --allow-read --allow-net sokoban/cli.js init 1 --file ./levels.sok > seed.json
-deno run --allow-read --allow-net sokoban/cli.js command load < seed.json > world.json
-deno run --allow-read --allow-net sokoban/cli.js command move up < world.json
+deno run --allow-read --allow-net sokoban/atomic-cli.js init 1 --file ./levels.sok > seed.json
+deno run --allow-read --allow-net sokoban/atomic-cli.js command load < seed.json > world.json
+deno run --allow-read --allow-net sokoban/atomic-cli.js command move up < world.json
 ```
 
 `move <direction...>` accepts one or more directions. Other ordinary state-changing operations include `reset`, `next`, and `prev`.

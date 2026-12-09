@@ -24,7 +24,7 @@ Undo/redo restore complete game revisions without adding game events. Undo stops
 
 ## Sokoban CLI
 
-Run the game via the command line to give agents a useful command surface.  See [CLI](./sokoban/cli.js.md) and the future multi-session note in [daemon.md](./daemon.md).
+Run the game via the command line to give agents a useful command surface.  This is an [Atomic CLI](./atomic-cli.md): you supply and keep world state externally; the CLI retains none between invocations. See [Sokoban's implementation](./sokoban/atomic-cli.js.md) and the future multi-session note in [daemon.md](./daemon.md).
 
 Load a level and make a few moves:
 
