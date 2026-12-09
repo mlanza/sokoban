@@ -1,6 +1,6 @@
 # Shell TODOs
 
-This is the next-session sketch for [sokoban/shell.js](./sokoban/shell.js).
+This is the next-session sketch for [sokoban/shell.js](./shell.js).
 
 We are not designing the shell as a daemon. The shell should stay a small, dependable, one-session headless component.
 
@@ -30,13 +30,13 @@ Undo/redo are deliberately not exposed by the existing CLI.
 
 ## TODOs
 
-- DONE [#A] Record parsed levels in `loaded` and prove seeded load replay with [replay tests](./sokoban/replay_test.js)
-- DONE [#A] Prove load, movement, selection, reset, and compaction replay the full world from recorded data without source reads; see [replay tests](./sokoban/replay_test.js)
-- TODO Keep [sokoban/shell.js](./sokoban/shell.js) focused on one-session game state and shell wiring.
+- DONE [#A] Record parsed levels in `loaded` and prove seeded load replay with [replay tests](./replay_test.js)
+- DONE [#A] Prove load, movement, selection, reset, and compaction replay the full world from recorded data without source reads; see [replay tests](./replay_test.js)
+- TODO Keep [sokoban/shell.js](./shell.js) focused on one-session game state and shell wiring.
 - DONE Add invisible Atomic Journal and validated undo/redo meta commands, with browser shortcuts and no CLI exposure
 - TODO Define how the shell records and replays recent state changes.
 - TODO Decide what the shell should expose for event/history inspection.
 - TODO Lock down the shell/CLI boundary so commands stay commands and queries stay queries.
-- TODO Clarify which wrapper concerns stay out of [sokoban/shell.js](./sokoban/shell.js) entirely.
-- TODO [#C] Any later browser-wrapper shape for [main.js](./main.js).
+- TODO Clarify which wrapper concerns stay out of [sokoban/shell.js](./shell.js) entirely.
+- TODO [#C] Any later browser-wrapper shape for [main.js](../main.js).
 - TODO [#C] Any later daemon-related shell accommodations, if they prove necessary.
