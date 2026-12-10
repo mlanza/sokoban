@@ -1187,6 +1187,10 @@ Concurrency is six hexadecimal characters from SHA-256 over the board's JSON rep
 
 `daemon-admin stop` confirms health identity and requests graceful shutdown; HTTP 204 is silent success. All in-memory shells are lost on shutdown. Administrative inspection and shutdown remain unauthenticated local POC controls.
 
+### Browser adapter seam
+
+The first browser seam is implemented through [Browser Client Selection](./browser-client.js.md) and [Client Adapters](./clients/client.js.md). `main.js` uses a common ready-state factory and Atomic protocols rather than creating its own shell. Explicit `?backend=embedded` and the default browser URL both use the existing embedded game. Daemon selection currently reports not-yet-implemented real attachment; an injected read-only fixture validates its common shape without claiming full daemon support. Contract tests and a real headless browser check pass; the next gate is the Director's hands-on embedded-play confirmation before tracer 2.
+
 ### Validation and component ownership
 
 [Daemon](./sokoban/daemon.js.md), [Client CLI](./sokoban/client-cli.js.md), and [Daemon Admin](./sokoban/daemon-admin.js.md) own component implementation contracts and remaining work. Platform wrapper pairs share documentation. All three support `--agent --help` without starting services.
@@ -1199,11 +1203,7 @@ Local daemon listing remains priority C; it will cover locally registered daemon
 
 The next work is the browser client seam, driven in the order below. Each tracer bullet ends with checks, visible demo evidence, and a small checkpoint; convert completed tasks into durable component documentation rather than retaining a completion ledger. The first acceptance gate is the Director confirming that embedded play still works. A selectable daemon implementation is not a claim of complete interactive daemon support.
 
-- TODO [#A] Browser tracer 1: define the shared async connect(config) factory, plain-world deref, current/prior subscription, async command completion, capabilities, and resource cleanup contract for embedded and daemon browser clients without changing the pure game core
-- TODO [#A] Browser tracer 1: add explicit dynamic-import selection at the browser composition edge with one common config shape and backend-specific embedded source or daemon connection settings; never import an arbitrary URL supplied by query parameters
-- TODO [#A] Browser tracer 1: implement the embedded adapter around the existing shell and route main.js rendering and controls through the shared client shape, preserving level/from/to URL behavior, moves, reset, navigation, undo/redo, animation, and solved-level progression
-- TODO [#A] Browser tracer 1: provide a daemon adapter with the same factory and protocols, validate its contract with an explicitly limited injected transport fixture, and expose unsupported capabilities or connection failures honestly without silently falling back to an embedded shell
-- TODO [#A] Browser tracer 1: add contract and embedded regression tests under tests/, demonstrate normal embedded browser play, and pause for the Director's hands-on confirmation before extending remote behavior
+- TODO [#A] Browser tracer 1 acceptance: obtain the Director's hands-on confirmation of explicit/default embedded selection, moves, reset, navigation, undo/redo, animation, and solved-level progression before extending remote behavior
 - TODO [#A] Browser tracer 2: select daemon mode from sessionId and apiKey query parameters plus an explicit or documented default endpoint, reject partial configuration, avoid credential logging, and remove the key from the visible URL after reading it
 - TODO [#A] Browser tracer 2: attach the daemon adapter to a real existing session and render its initial snapshot without loading or resetting it; demonstrate the same main.js UI with embedded and daemon-backed clients, marking initial daemon support as read-only until writes and live updates are implemented
 - TODO [#A] Browser tracer 2: define a distinct browser identity with kind browser and mode interactive rather than converting a retained intermittent CLI identity, including how the supplied key authorizes browser attachment and how cross-origin browser requests are supported

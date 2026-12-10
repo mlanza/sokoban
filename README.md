@@ -14,7 +14,7 @@ deno task serve
 ```
 
 Open **http://localhost:8080/**. The browser app requires no build step; its title font is served locally from `fonts/`.
-Use URL parameters such as `?level=2&from=1&to=3` to choose a starting level and navigation range; these level numbers are 1-based.
+Use URL parameters such as `?level=2&from=1&to=3` to choose a starting level and navigation range; these level numbers are 1-based. Embedded play remains the default; `?backend=embedded` selects it explicitly through the [browser client adapter](./browser-client.js.md). Daemon selection is present but reports not-yet-implemented browser attachment in this first adapter slice.
 
 The CLI examples below assume `sokoban` and `sok` are available on your PATH. The tracked `.envrc` adds their folders for environments using direnv. Without that setup, invoke the Deno entry points directly:
 
@@ -84,6 +84,8 @@ Folder READMEs are entry points: they explain the folder's purpose, map its cont
 
 - [`sok/`](./sok/README.md): parser CLI and `.sok` format
 - [`bin/`](./bin/): OS-independent command wrappers for the CLIs
+- [`clients/`](./clients/README.md): interchangeable embedded and daemon browser adapters
+- [Browser UI](./main.js.md) and [Browser Client Selection](./browser-client.js.md): rendering, controls, and client composition
 - [`sokoban/`](./sokoban/): game implementation, with [Core](./sokoban/core.js.md), [Shell](./sokoban/shell.js.md), and [Atomic CLI](./sokoban/atomic-cli.js.md) companions
 - [`fonts/`](./fonts/README.md): shared local font assets and license, bundled for offline use
 - [`tests/`](./tests/): automated tests and CLI contract checks

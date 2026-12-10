@@ -15,6 +15,14 @@ h1 {
 #board {
   position: relative;
   margin: 0 auto;
+  opacity: 1;
+  transition: opacity .2s ease;
+}
+#board.reset-hidden {
+  opacity: 0;
+}
+#board.resetting {
+  animation: none;
 }
 .solved #board {
   animation: bump .25s ease-in;

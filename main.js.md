@@ -1,0 +1,25 @@
+# Browser UI
+
+## Responsibilities
+
+Browser entry point: DOM rendering, controls, animation, solved labels, and delayed level progression. Selects a browser client at the edge through [browser-client.js](./browser-client.js.md); no longer constructs or loads a shell directly. Pure game rules remain in core.js and operational state stays behind the client interface.
+
+## Client integration
+
+Wait for `connect` to return a ready client, then subscribe to current/prior worlds for rendering. The default or explicit embedded adapter preserves the existing game, level/range options, and controls. Connection failures show a visible alert and do not silently switch backends.
+
+Escape/reset uses the [Browser Reset Transition](./browser-reset.js.md): play slump and hold its final frame, fade out, invoke and await reset, allow position slides to settle while hidden, then fade back in. It cancels walking/solved timers, suppresses walking during respawn, ignores new input during the transition, and always cleans up without reloading the page or replacing the client. Unsupported reset capabilities do not animate.
+
+Commands are serialized through a promise queue so async implementations can share the same controls. History-operation context lasts until command completion, preserving rewind animation and cancellation of solved-level progression. Unavailable history remains silent; other failures report diagnostics. Automatic progression requires the client's next capability.
+
+The client closes on non-cached page exit; pages retained in the back-forward cache keep their client. The client owns subscription cleanup. Browser rendering does not invent remote game state or locally execute unsupported daemon operations.
+
+## Validation
+
+[Browser contract tests](./tests/browser-client_test.js) and [shortcut tests](./tests/browser-controls_test.js) cover the adapter and control contract. A real headless Chrome run verified embedded initial rendering, keyboard moves, undo/redo, slump-before-reset with no page reload, navigation, solving level 1, automatic next-level progression, default level/range options, and visible daemon-not-ready selection without fallback. Exploratory receipts live in ignored `.work/`.
+
+## TODOs
+
+- TODO Obtain the Director's embedded-play acceptance before extending daemon browser support
+- TODO Display remote connection state and adapt unsupported controls as daemon capabilities arrive
+- TODO Revisit page lifecycle cleanup when persistent remote subscriptions exist

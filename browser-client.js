@@ -1,0 +1,38 @@
+export function configFromSearch(search = "") {
+  const params = new URLSearchParams(search);
+  const daemonRequested = ["daemon", "sessionId", "apiKey"].some(key => params.has(key));
+  const backend = params.get("backend") ?? (daemonRequested ? "daemon" : "embedded");
+  if (!["embedded", "daemon"].includes(backend)) throw new Error("Choose embedded or daemon backend.");
+  if (backend === "embedded" && daemonRequested) throw new Error("Embedded backend cannot use daemon connection parameters.");
+  function queryInt(name) {
+    const value = params.get(name);
+    if (value == null) return null;
+    const number = parseInt(value, 10);
+    return Number.isNaN(number) ? null : number;
+  }
+  const level = queryInt("level");
+  const config = {
+    backend,
+    embedded: { file: "./levels.sok", level: level == null ? 0 : (level - 1) || 0, from: queryInt("from"), to: queryInt("to") },
+    daemon: {
+      endpoint: params.get("daemon") ?? "http://127.0.0.1:4317",
+      sessionId: params.get("sessionId"),
+      apiKey: params.get("apiKey"),
+    },
+  };
+  if (backend === "daemon" && (!config.daemon.sessionId || !config.daemon.apiKey)) {
+    throw new Error("Daemon backend requires both sessionId and apiKey.");
+  }
+  return config;
+}
+
+export async function connect(config, dependencies = {}) {
+  // Explicit paths only; query parameters cannot choose arbitrary modules.
+  const module = config.backend === "embedded"
+    ? await import("./clients/embedded.js")
+    : config.backend === "daemon"
+      ? await import("./clients/daemon.js")
+      : null;
+  if (module == null) throw new Error("Choose embedded or daemon backend.");
+  return await module.connect(config, dependencies);
+}

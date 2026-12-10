@@ -3,46 +3,84 @@ import $ from "./libs/atomic_/shell.js";
 import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
 import * as s from "./sokoban/core.js";
-import load from "./sokoban/load.js";
-import * as c from "./sokoban/shell.js";
+import { connect, configFromSearch } from "./browser-client.js";
 import { historyCommand } from "./browser-controls.js";
+import { resetTransition } from "./browser-reset.js";
 
 const div = dom.tag('div');
-
-const params = new URLSearchParams(location.search);
-
-function queryInt(name) {
-  const value = params.get(name);
-  if (value == null) {
-    return null;
-  }
-
-  const parsed = parseInt(value, 10);
-  return Number.isNaN(parsed) ? null : parsed;
-}
-
-const level = _.maybe(queryInt("level"), _.add(_, -1)) || 0,
-      from = queryInt("from"),
-      to = queryInt("to");
 
 const el = dom.sel1("#sokoban");
 const board = dom.sel1("#board", el);
 const lvl = dom.sel1("#lvl", el);
 const src = dom.sel1("#source", el);
 
-dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
-dom.text(dom.sel1("span", lvl), level + 1);
+let $s;
+try {
+  $s = await connect(configFromSearch(location.search));
+} catch (error) {
+  const notice = document.createElement("p");
+  notice.setAttribute("role", "alert");
+  notice.textContent = error.message;
+  el.prepend(notice);
+  throw error;
+}
 
-const $s = c.sokoban(s.init({
-  file: "./levels.sok",
-  level,
-  from,
-  to,
-}), load); //headless component!
+window.addEventListener("pagehide", event => {
+  if (!event.persisted) void $s.close();
+});
 
 let solvedTimer = null;
 let historyOperation = null;
 let walkingTimer = null;
+let resetting = false;
+let commandQueue = Promise.resolve();
+
+function submit(command, history = null) {
+  // Ignore new input during the visual reset instead of replaying stale keys.
+  if (resetting) return commandQueue;
+  commandQueue = commandQueue.then(async () => {
+    historyOperation = history;
+    try {
+      const worker = dom.sel1("#worker", board);
+      if (command.type === "reset" && worker != null && $s.capabilities.includes("reset")) {
+        resetting = true;
+        clearTimeout(solvedTimer);
+        solvedTimer = null;
+        clearTimeout(walkingTimer);
+        walkingTimer = null;
+        await resetTransition({
+          slump() {
+            dom.addClass(board, "resetting");
+            dom.removeClass(worker, "walk", "rewind");
+            dom.addClass(worker, "slump");
+          },
+          hide() { dom.addClass(board, "reset-hidden"); },
+          reset() { return _.act($s, command); },
+          show() {
+            dom.removeClass(worker, "slump");
+            dom.removeClass(board, "reset-hidden");
+          },
+          cleanup() {
+            dom.removeClass(worker, "slump");
+            dom.removeClass(board, "reset-hidden", "resetting");
+          },
+        });
+      } else {
+        await _.act($s, command);
+      }
+    } catch (error) {
+      // Unavailable embedded history stays deliberately silent.
+      if (!(history != null && error instanceof RangeError)) {
+        setSolvedLabel(error.message);
+        console.error(error.message);
+      }
+    } finally {
+      resetting = false;
+      historyOperation = null;
+    }
+  });
+  return commandQueue;
+}
 
 function setSolvedLabel(text) {
   dom.text(dom.sel1("#solved"), text);
@@ -67,15 +105,16 @@ function syncStatus(state) {
   dom.toggleClass(document.body, "final-level", isSolved && next == null);
   setSolvedLabel(isSolved && next == null ? "You win!" : "Solved!");
 
-  if (isSolved && next != null && historyOperation == null) {
+  if (isSolved && next != null && historyOperation == null && $s.capabilities.includes("next")) {
     solvedTimer = setTimeout(function(){
       solvedTimer = null;
-      _.act($s, {type: "next"});
+      void submit({type: "next"});
     }, 3000);
   }
 }
 
 function animateWorker(current, previous) {
+  if (resetting) return;
   const worker = dom.sel1("#worker", board);
   const rewinding = historyOperation === "undo";
   clearTimeout(walkingTimer);
@@ -176,29 +215,23 @@ function which(keys, shift = false){
 
 $.sub($keys, which(["ArrowUp", "ArrowLeft"], true), function(e){
   e.preventDefault();
-  _.act($s, {type: "prev"});
+  void submit({type: "prev"});
 });
 
 $.sub($keys, which(["ArrowDown", "ArrowRight"], true), function(e){
   e.preventDefault();
-  _.act($s, {type: "next"});
+  void submit({type: "next"});
 });
 
 $.sub($keys, _.filter(e => historyCommand(e) != null), function(e){
   e.preventDefault();
-  historyOperation = historyCommand(e);
-  try {
-    _.act($s, {type: historyOperation});
-  } catch {
-    // Unavailable history is deliberately silent in the browser.
-  } finally {
-    historyOperation = null;
-  }
+  const history = historyCommand(e);
+  void submit({type: history}, history);
 });
 
 $.sub($keys, which(["Escape"]), function(e){
   e.preventDefault();
-  _.act($s, {type: "reset"});
+  void submit({type: "reset"});
 });
 
 function go(how){
@@ -208,7 +241,7 @@ function go(how){
     if (gameBoard == null || s.solved(gameBoard)) {
       return;
     }
-    _.act($s, {type: "move", details: {direction: how}});
+    void submit({type: "move", details: {direction: how}});
   }
 }
 
@@ -216,5 +249,3 @@ $.sub($keys, which(["ArrowUp"]), go("up"));
 $.sub($keys, which(["ArrowDown"]), go("down"));
 $.sub($keys, which(["ArrowLeft"]), go("left"));
 $.sub($keys, which(["ArrowRight"]), go("right"));
-
-await _.act($s, {type: "load"});
