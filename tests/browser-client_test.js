@@ -12,10 +12,12 @@ function equal(a, b, message) {
   assert(JSON.stringify(a) === JSON.stringify(b), message);
 }
 
-Deno.test("browser config defaults preserve embedded level/range settings and reject ambiguous backends", () => {
+Deno.test("browser config defaults preserve embedded level/file/range settings and reject ambiguous backends", () => {
   assert(configFromSearch().backend === "embedded", "Embedded remains default.");
   equal(configFromSearch("?level=2&from=1&to=3").embedded,
     { file: "./levels.sok", level: 1, from: 1, to: 3 }, "Existing URL options remain unchanged.");
+  equal(configFromSearch("?file=box2").embedded.file, "./box2.sok", "Boxxle shorthand selects the alternate source.");
+  equal(configFromSearch("?file=levels").embedded.file, "./levels.sok", "Bare file names resolve to the matching sok source.");
   assert(configFromSearch("?level=bad").embedded.level === 0, "Malformed level keeps the historical default.");
   const remote = configFromSearch("?sessionId=s1&apiKey=k1");
   assert(remote.backend === "daemon" && remote.daemon.endpoint === "http://127.0.0.1:4317", "Connection params select daemon backend.");

@@ -1,0 +1,1620 @@
+# Sokoban
+
+## Level 1-01
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXX
+X...X
+X.01X XXX
+X.2.X X=X
+XXX.XXX=X
+ XX....=X
+ X...X..X
+ X...XXXX
+ XXXXX
+```
+
+## Level 1-02
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXXXXXXX
+X==......X
+X==0..X..X
+X..X1XX.XX
+X.2.....X
+XXXXX.X.X
+  X.3...X
+  X.....X
+  XXXXXXX
+```
+
+## Level 1-03
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+ XXXX
+XX..X
+X.0.X
+XX1.XX
+XX.2.X
+X=3..X
+X==*=X
+XXXXXX
+```
+
+## Level 1-04
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+ XXXXX
+ X..XXX
+ X.0..X
+XXX.X.XX
+X=X.X..X
+X=1..X.X
+X=...2.X
+XXXXXXXX
+```
+
+## Level 1-05
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+ XXXXXXX
+ X.....XXX
+XX0XXX...X
+X...1..2.X
+X.==X.3.XX
+XX==X...X
+ XXXXXXXX
+```
+
+## Level 1-06
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+       XXXX
+       X..X
+   XXXXX..X
+XXXX......X
+X...=XXX.XX
+X.X.X....XX
+X.X.0.1X=.X
+X.X..*..X.X
+X.=X2.3.X.X
+XX....X.X.X
+ X.XXX=...X
+ X.....XXXX
+ XXXXXXX
+```
+
+## Level 1-07
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+   XXXXXXX
+  XX..X..X
+  X...X..X
+  X0.1.2.X
+  X.3XX..X
+XXX.4.X.XX
+X=====..X
+XXXXXXXXX
+```
+
+## Level 1-08
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+   XXXXXX
+ XXX....X
+XX=.0XX.XX
+X==1.2...X
+X==.3.4.XX
+XXXXXX..X
+     XXXX
+```
+
+## Level 1-09
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+ XXXXXXXXX
+ X..XX...X
+ X...0...X
+ X1.XXX.2X
+ X.X===X.X
+XX.X===X.XX
+X.3..4..5.X
+X.....X...X
+XXXXXXXXXXX
+```
+
+## Level 1-10
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+  XXXXXX
+  X....X
+XXX012.X
+X..3==.X
+X.4===XX
+XXXX..X
+   XXXX
+```
+
+## Level 2-01
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+ XXXX  XXXXX
+XX..X  X...X
+X.0.XXXX1..X
+X..2====.3.X
+XX....X...XX
+ XXXXXXXXXX
+```
+
+## Level 2-02
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+    XXXXX
+    X...X
+    X0..X
+  XXX..1XXX
+  X..2..3.X
+XXX.X.XXX.XXXXXXX
+X...X.XXX.XX..==X
+X.4..5........==X
+XXXXX.XXXX.X..==X
+    X......XXXXXX
+    XXXXXXXX
+```
+
+## Level 2-03
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+  XXXXX
+XXX...X
+X..0=.XX
+X..=1=.X
+XXX.*2.X
+  X...XX
+  XXXXX
+```
+
+## Level 2-04
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXXX...............
+X....XXX.....XXXXXX..
+X.X..0.X..XXXX..==X..
+X.X..1.XXXX.XX..==XXX
+X..234...5......===XX
+XXX..6..7XXXXX..==XXX
+```
+
+## Level 2-05
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+  XXXX
+  X==X
+ XX.=XX
+ X..0=X
+XX.1..XX
+X..X23.X
+X......X
+XXXXXXXX
+```
+
+## Level 2-06
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+              XXXXXXX
+              X..==XX
+   XXXXXXXXXXXX..==XX
+   X....X..0.1...==XX
+   X.234X5..6.X..==XX
+   X..7.....8.X====XX
+```
+
+## Level 2-07
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+  XXXXXX
+  X....XXX
+  X.0....X
+XXX.1.XX.X
+X===.2...X
+X===3X4.XX
+XXXX.X.5.X
+   X.....X
+   XXXXXXX
+```
+
+## Level 2-08
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+  XXXXXXXX
+  X...X=.X
+ XX..0===X
+ X..1.X*=X
+XX.XX2X.XX
+X...3..4.X
+X...X....X
+XXXXXXX..X
+      XXXX
+```
+
+## Level 2-09
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXXX
+X....X
+X.012XX
+X..X==XXX
+XX..==3.X
+ X......X
+ XXXXXXXX
+```
+
+## Level 2-10
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXXXXX
+X..X...X
+X.0==1.X
+X.2=*.XX
+X.3==4.X
+X..X...X
+XXXXXXXX
+```
+
+## Level 3-01
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+ XXXXXXX
+ X====.X
+XXX===0XXX
+X..1X2.3.X
+X.45..X6.X
+X....X...X
+XXXX...XXX
+   XXXXX
+```
+
+## Level 3-02:!?~26 not quite
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+       XXXXXXXXX
+       X.......X
+       X.X.X.X.X
+       X..0.1X.X
+       X...2...X
+       XX.3.4X.X
+ XXX   XX.5.6..X
+XX=XXXXXX.XXXXXX
+X===..X.7.8.X
+XX=......9..X
+X===..X...XXX
+XX=XXXX..XX
+ XXX  XXXX
+```
+
+## Level 3-03:??19
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXXXX
+X==0==X
+X==X==X
+X.123.X
+X..4..X
+X.567.X
+X..X..X
+XXXXXXX
+```
+
+## Level 3-04:??25
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+       XXXXXXXXX
+XXXXXXXX.XX..==X
+X......0.....==X
+X.1.X2.X3XX..==X
+XX.XX....XXXX==X
+ X.4.5XX.X  XXXX
+ X.XX.X..X
+XX.X....XX
+X..6...XX
+X..XX7.X
+X..XX..X
+XXXXXXXX
+```
+
+## Level 3-05
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+...XXXXX
+...X...X
+XXXX0..X
+X==.1..X
+X==2..XX
+X==X.3X.
+X.=X4.XX
+XXXX.5.X
+..X.6..X
+..X....X
+..XXXXXX
+```
+
+## Level 3-06:??26
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+        XXXXXXXX
+        X......X
+        X..0.1.X
+ XXXXXXXX.2.3..X
+XX===..XXXX.XX.X
+X====.......XX.X
+XX===..XX.45XX.XX
+ XXXXXXXX.6.....X
+      XXX.XXXX.XX
+      X.7.8....X
+      X..9.XXXXX
+      XX...X
+       XXXXX
+```
+
+## Level 3-07:??21
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXXXXX
+X......X
+X.X01..X
+X.===X.X
+XX===2.XX
+ X.XX.3.X
+ X4..5..X
+ X..X...X
+ XXXXXXXX
+```
+
+## Level 3-08:??22
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+  XXXXX
+XXX...XXXX
+X...0.1..X
+X.2...3..X
+XXX45XXXXX
+  X..==X
+  X====X
+  XXXXXX
+```
+
+## Level 3-09: (rotated 27)??
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+...XXXXXXX
+.XXX.....X
+XX...X.X.X
+X..X=012.X
+X.X=*X.XXX
+X..==X.X..
+XXX==3.XX.
+..X=X.4.X.
+.XX.X.X.X.
+.X.5..6.X.
+.X.....XX.
+.XXXXXXX..
+```
+
+## Level 3-10:??40
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+     XXXX
+XXXXXX..X
+X....0..XXXXXXXXXXX
+X.XX.1..XX..X.====X
+X.2.3..4....X.====X
+X.X..56.XXX.X.====X
+X..78....XX.X.====X
+XXXX..X..X..XX.XXXX
+   X.9XXXX.....X
+```
+
+## Level 4-01
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+         XXXXXXXXXXXX
+         X==..X.....XXX
+         X==..X.0..1..X
+         X==..X2XXXX..X
+         X==......XX..X
+         X==..X.X..3.XX
+         XXXXXX.XX4.5.X
+           X.6..7.8.9.X
+           X....X.....X
+           XXXXXXXXXXXX
+```
+
+## Level 4-02:??106
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+                XXXX
+         XXXXXXXX..XXXX
+         X...XX=====..X
+         X..0..XX===X.X
+         XX..1..XXX.X.X
+          X.X.2..X....X
+          X..X.3..X...X
+          X...X.4..X..X
+          X....X.5.X.XX
+          XXXX..X.6..X
+             XX..X.7.X
+              XX.X...X
+               XXXXXXX
+```
+
+## Level 4-03:??104
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+               XXXXXXXX
+               X......X
+               X.0X1.XX
+               X.2..3X
+               XX4.5.X
+       XXXXXXXXX.6.X.XXX
+       X====..XX.7..8..X
+```
+
+## Level 4-04:??37
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+  XXXXX
+  X...XXXXXXXXX
+  X.0.1.......X
+XXXXX..2.X34..X
+X...X.XX....XXX
+X===...XX..5X
+X===X67..8..X
+X===X...X..XX
+XXXXXXXXXXXX
+```
+
+## Level 4-05:??37
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXXX  XXX
+X==..X XX.XX
+X==..XXX...X
+X==.....01.X
+X==..X.X.2.X
+X==XXX.X.3.X
+XXXX.4.X5..X
+   X..6X.7.X
+   X.8..9..X
+   X..XX...X
+   XXXXXXXXX
+```
+
+## Level 4-06:??105
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+              XXXXXXX
+          XXXXX..X..XXXX
+          X...X...0....X
+       XXXX.X12.XX.XX..X
+      XX......X.X..XX.XXX
+      X..XXX.3X4..5..6..X
+      X===....X.XX..X...X
+      X===X......X.XXX.XX
+      X===X..XXX..7..8..X
+      XXXXXXXX XX...X...X
+                XXXXXXXXX
+```
+
+## Level 4-07
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+.XXXXXXX.XXXXXX.
+.X.....XXX....X.
+.X..XX.X..01X.XX
+.X2.3.4.5.6....X
+.X.7.8.X...X...X
+```
+
+## Level 4-08
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXXXXXXXXX
+XX.....XX..X
+XX...0...1.X
+XXXX.XX.23.X
+X...4.X....X
+X.567.X.XXXX
+X...X.X.8.XX
+X..X..X..9.X
+```
+
+## Level 4-09:??64
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+                 XXXXXXX
+                 X..===X
+             XXXXX..===X
+             X......===X
+             X..XX..===X
+             XX.XX..===X
+            XXX.XXXXXXXX
+            X.012.XX
+        XXXXX..3.4.XXXXX
+       XX...X5.6...X...X
+```
+
+## Level 4-10
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+         XXXX      XXXX
+         X==XXXXXXXX==X
+         X*=*=====*=*=X
+         X.0.1.2.3.4.5X
+```
+
+## Level 5-01:??148
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+          XXXXXXXXX
+          X====...XX
+          X=X=X..0.XX
+         XX====X.X..XX
+         X.====X..X..XX
+         X.....X1.XX2.X
+         XX.XXX..3....X
+          X4..5.6.7X..X
+          X.X..8.9.XX.X
+          X..XXX..XX..X
+          X....XX.XX.XX
+```
+
+## Level 5-02:??62
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+        XXXXX      XXXX
+        X...XXXXXXXX..X
+        XX.0.......1..X
+         X.X.X..XXXX..X
+         X..2...XXXX3XX
+         X4.XX.X.5.6.X
+        XX.7..8X.....X
+        X...X......X.X
+        X...XXXXX9XXXX
+        XXXXX...X...X
+```
+
+## Level 5-03
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+........XXXXXX.....
+........X..X.XXXXXX
+..XXXXX.X..0.X====X
+.XX...X.X..X.X====X
+.X.1.2.XX3XX.X====X
+.X..X..X...X.X====X
+.X4.5..6.7.X.XX..XX
+.X.8X..XX.XX..X..X.
+```
+
+## Level 5-04
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+.............
+......XXXX...
+..XXXXX..X...
+.XX.....0X...
+XX.1..XX.XXX.
+X.2.3.X.4..X.
+XXXX.XX...5X.
+.X====X6.7.X.
+.X====X...8X.
+```
+
+## Level 5-05:??122
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+                    XXXX
+             XXXXXXXX..X
+            XX.0.1...2.X
+            X....X3..4.X
+            X..5.X..X..X
+       XXXXXXXX.6X.....X
+       X...7.....8.9.XXX
+```
+
+## Level 5-06:??52
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+         XXXXXXXX
+         X......X
+         X..0...XXXXX
+         XXXX...1...X
+         X..XX2X.3..X
+         X.....X.X.XXXXX
+        XX.XX.4.5.67...X
+        X...X..X...X...X
+       XX...XXXXXXXXXXXX
+       X====X
+       X====X
+       XXXXXX
+```
+
+## Level 5-07:??`17
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+            XXXXX
+            X...XXXXXXX
+          XXXX.0..1...X
+        XXX...23.4.5..X
+        X...X..6X.XXXXX
+        X7XXXX..8...9.X
+```
+
+## Level 5-08:??60
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+         XXXX
+         X..XXXXXXXXX
+        XX..XX..X...X
+        X..0X.1.2...XXXX
+        X3..4..X.5.6X..XX
+       XX..7XX.X8.9.....X
+```
+
+## Level 5-09:??112 rotated
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+.XXXX
+.X..XXXX
+.X0....X
+XX..XX1XX
+X.*X=X..X
+X.==*23.X
+X.=X=X..X
+XX...X.XX
+.XXX.4..X
+...X.X..X
+...X...XX
+...XXXXX
+```
+
+## Level 5-10:??102
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+         XXXXXXX
+         X..X..XXXXX
+        XX..X..X===XXX
+        X..0X..X===..X
+        X.1.X23.===..X
+        X..4X..X===.=X
+        X...X.5XXXXXXXX
+        XX6.......7.8.X
+```
+
+## Level 6-01:??134
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+           XXXXXXXXX
+           X.......X
+           X01.23X.XXXX
+       XXXXX..X..4.X..X
+       X==X..XX.5..6..X
+       X==X.78.....X..X
+       X==X..XX9XXXX.XX
+       X==XX.XX....X.X
+       X===...XX.XXX.XXX
+```
+
+## Level 6-02:??139
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+           XXXX
+  XXXXXXXXXX..X
+XXX...X...XX0.XXXXXXX
+X..12.X.....3.X..===X
+X.X...X...XX4....===X
+X.X...X.56.X..X..===X
+X.X.XXXX.X.XXXXXXXXXX
+X.X7.XXX.X..X
+X.X..X....X.X
+X.....8...X.X
+X.X..XXX.XX.X
+X.XXXX......X
+X......XXXXXX
+XXXXXXXX
+```
+
+## Level 6-03:??24
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+     XXXXXX
+ XXXXX=...X
+ X..X==XX.X
+ X..0==...X
+ X..X.=X.XX
+XXX.XX1X..X
+X.2....34.X
+X.X5X..X..X
+X...XXXXXXX
+XXXXX
+```
+
+## Level 6-04:??103
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXXXXXX
+X.......X
+X.......XXXX
+XX.XXXX.X..X
+XX.X.XX....X
+X.012.3..45X
+X..X.XX.6..X
+X..X.XX..7.XXXX
+```
+
+## Level 6-05:??146 rotated 180
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+.XXXX................
+XX..XXX..............
+X.0...X..............
+XXX.1.X..............
+.X..XXXXXXX..........
+.X..2.====XXXX.......
+.X..XXX===...XXXXXX..
+.XX.XX.===X..X....XXX
+.X.3XX.===X.XX..4..XX
+.X....XXXXX.XXX.X5.XX
+.X..X..X.XX.X...X..XX
+.XXXXX....X.X6.X.7.XX
+.....XX.X.....8.9..XX
+```
+
+## Level 6-06
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+        XXXXXXX XXXXXX
+       XX.....XXX....X
+       X..XXX...X.01.XXX
+       X.X...X..X..2...X
+       X.X345X.XXXX6XX=XXX
+      XX.......7...8.X===X
+```
+
+## Level 6-07:??128
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+             XXXXXXXXXXX
+             X.....X...XX
+             X.0......==X
+             X.....X1X==X
+         XXXXXXXXXXX..==X
+         X......2.....==X
+         X.X.X.3XX.X.X==X
+         X...X4....X..==X
+        XX5X.6.XXXXXXX..X
+       XX...7..X    X.8.X
+       X...9X..X    X...X
+```
+
+## Level 6-08:??133
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+       XXXXXXXX
+       X===...XXXXXXXX
+       X====.....0...XX
+       X=====XX.1.X2..X
+       X=====X..X..3..X
+       XXXXXXX4.XX..5.XXX
+        X........XXX.6..X
+        X..7.X.8..X..9..X
+        X..XXX.XX..X.XXXX
+```
+
+## Level 6-09:??113
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+            XXXXXX
+            X....X
+          XXX.XX.X
+        XXX..0..1XXXXXXX
+        X...2.3..X..===X
+        X.X4.X..5X..===X
+        X.X..X6.....===X
+        X.X7.X...X..===X
+```
+
+## Level 6-10
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+        XXXX
+        X..XXX
+        X.0..XXX
+        X.1.2..XXX
+        X.3.4.5..XXX
+        X.6.7.8....X
+```
+
+## Level 7-01
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+.........XXXXXXXXX
+.........X.......X
+.........X.01234.X
+.........X.5.6...X
+.....XXXXX..7.8..X
+.....X...XXXX.XXXX
+.....X.........X..
+.....XXX.XXXX..X..
+......X====XX.XX..
+......X====X..X...
+......X====X..X...
+..XXXXX=XXX...X...
+..X..XX.XXX.XXX...
+```
+
+## Level 7-02:??144 rotated
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+.XXXXXXXX.
+.X======X.
+.X==XX==X.
+.X======X.
+.X==**==X.
+.XXX==XXX.
+.X..01..X.
+.X......X.
+.X.2345.X.
+XXX....XXX
+X..6789..X
+X........X
+```
+
+## Level 7-03:??149
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+.....XXXXXXX...
+.....X..X..X...
+.....X.0...X...
+....XXX.XX.X...
+.XXXX.1..X.XX..
+.X.......X..XX.
+.X.2.3XXXX.4.X.
+.X.56.X..X..7X.
+```
+
+## Level 7-04:??115
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+           XXXXXXXXXX
+           X==..X...X
+           X==......X
+           X==..X..XXXX
+          XXXXXXX..X..XX
+          X............X
+          X..X..XX..X..X
+        XXXX.XX..XXXX.XX
+        X..0..XXXXX.X..X
+        X.X.1..2..X.3..X
+        X..4..5...X...XX
+        XXXX.XX.XXXXXXX
+           X....X
+           XXXXXX
+```
+
+## Level 7-05
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+                XXXX
+           XXXX X..X
+         XXX..XXX0.X
+        XX......1..X
+       XX..2.34XX.XX
+       X..X5XX.....X
+       X.X.6.78.X.XXX
+```
+
+## Level 7-06:??118
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+               XXXX
+               X..XX
+               X...XX
+               X.01.XX
+             XXX2..3.XX
+          XXXX....4...X
+        XXX..X.XXXXX..X
+        X....X.X====5.X
+        X.X...6.====X.X
+        X..7.X.X=*==X.X
+        XXX..XXXX.XXX.X
+          XXXX..8..XX9XX
+```
+
+## Level 7-07:??191
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+       XXXXXXXXXXXXXXXXXX
+       X.........XX.X===X
+       X.0.12X....3.X===X
+       X.4...X5XX67.X===X
+```
+
+## Level 7-08:??162
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+               XXXXXXXXX
+             XXX...X...X
+             X.0..1.23.X
+       XXX XXXXXX......X
+       X=XXX...XX..XX4.X
+       X=====*=..XX.5..X
+       X.*XX..X6.X..7..X
+       X...X..8..======X
+       XX.9XX..XXXXXXXXX
+```
+
+## Level 7-09:??
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+                 XXXXXX
+                XX....X
+               XX.....X
+              XX..01..X
+             XX.23..4.X
+             X.5....6.X
+      XXXX   X...78.XXXXX
+      X..XXXXXXXX.XX....X
+```
+
+## Level 7-10
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+         XXXXXXXXXXXXXX
+         X...XX.======X
+         X..XXX.==X=X.X
+         X.0X..==XX=.=X
+         XX.X.1X.X....X
+         X.2..3....X.XX
+         X.4X.X.5XXX6.X
+         X..X.X.7..X..X
+```
+
+## Level 8-01:?166
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXXXXXXXXXXXXX
+X..............X
+X.X.XXXXXX.....X
+X.X..0.1.2.3X..X
+X.X...4.5...XX.XX
+X.X.X6.7.8XXX===X
+```
+
+## Level 8-02:??76
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+              XXXXXXX
+        XXXXXXX.....X
+        X.....X.0.1.X
+        X23.X...XXXXXXXXX
+        X.XXX======XX...X
+        X...4======XX.X.X
+        X.XXX======.....X
+       XX...XXXX.XXX.X5XX
+       X..X6...X..7..X.X
+```
+
+## Level 8-03
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+             XXXX
+      XXXXXXXX..XXXXX
+      X.........X...X
+      X....X.XX..X..XXXX
+      XX..X.....X......XXX
+       X...XX...X.012X...X
+       X.........X...3.4.X
+       X..X..X.X.X5X..X.XX
+       XXXX..6.7.X...8..X
+```
+
+## Level 8-04:??69
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+             XXXXX
+           XXX...XXX
+          XX...0.1.X
+          X..XX.XX.XX
+          X.2=X=3...X
+          X.X=X*X...X
+          X.4===..XXX
+          XXX5X.XXX
+            X...X
+            XXXXX
+```
+
+## Level 8-05:??140
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+       XXXXXX    XXXX
+       X....XXXXXX..X
+       X.X.0........XX
+      XXXXX1.2.XXXX..XX
+      X....3...X......XX
+      X..45.X.XX6XXX78.X
+      X.....9*=*==X....X
+```
+
+## Level 8-06
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+            XXXX
+            X..XXXXX
+           XX0.XX..X
+           X..1.2..X
+           X...XX3.X
+           XXX=XX.XXX
+            X===4.5.X
+            XX==....X
+             XXXXXXXX
+```
+
+## Level 8-07:??129
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+            ####
+            #  #####
+           ##$ ##  #
+           #  $@$  #
+           #   ##$ #
+           ###.## ###
+            #...$ $ #
+            ##..    #
+             ########
+```
+
+## Level 8-08
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+         XXXXX
+         X...XX
+         X....X  XXXX
+         X.0..XXXX..X
+         X..12.3...4X
+         XXX..X5....XX
+          X..XX..6.7.XX
+          X.8..XX.XX.=X
+```
+
+## Level 8-09
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+        XXXXX XXXX
+        X===X X..XXXX
+        X===XXX..0..X
+        X====XX.1..2XXX
+        XX====XX...3..X
+        XXX===.XX.4.5.X
+        X.XX....X..6..X
+        X..XX.X.XXX.XXXX
+        X.7.X.X8..9....X
+```
+
+## Level 8-10:??158rot
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+....XXXXXXX.....
+....X...X.X.....
+.XXXX.X.X.XXXXX.
+.X....X.......X.
+.X.0X1XXXXXXX.X.
+XX2...X==X==X3XX
+X....45=====X..X
+X.6.7.X=====89.X
+XX...XX===X=X..X
+```
+
+## Level 9-01
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+.XXXXXXXX....
+.X.XX...XXXX.
+.X.0...1...X.
+.X..2.3.456X.
+.X.78X.X...X.
+```
+
+## Level 9-02:??135
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+                XXXX
+          XXXXXXX..X
+          X.....0..X
+          X...1XX.2X
+          XX3X===X.X
+           X.4===..X
+           X.X=.=X.XX
+           X...X.X5.X
+           X6..7....X
+           X..XXXXXXX
+           XXXX
+```
+
+## Level 9-03:??170
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+          XXXXXXXXX
+        XXX...XX..XXXXX
+      XXX......X..X...XXXX
+      X..01.X2.X..X..===.X
+      X.X..3X.4XX.X.X=X=.X
+      X..XX.X5..X....===.X
+      X.6X....7.X.X.X=X=.X
+      X....XX..XX8.9.===.X
+```
+
+## Level 9-04:??rot136
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXX.XXXX
+X..XXX..X
+X....0..X
+X..X.X..X
+XX.X.X1XX
+X..X=X..X
+X..*=*..X
+X..X=X.XX
+XXXX...X.
+...X.X2X.
+...X...X.
+...XXXXX.
+```
+
+## Level 9-05
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+              XXXX
+           XXXX..X
+          XX..X..X
+          X..0.1.X
+        XXX.X2...XXXX
+        X..3..XX4...X
+        X..X...5.X.6X
+        X..X......7.XXXX
+        XX.XXXX8XX.....X
+        X.9X=====X.X...X
+```
+
+## Level 9-06:??152
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+                 XXXXX
+            XXXXXX...X
+          XXX....=.0.X
+          X.1..X2=X3XX
+          X..X...=X..X
+          XX.XXXX=...X
+           X.4..X*XXXX
+           X.XX.X=..X
+           X.....=X.X
+           XXX5.....X
+             X..XXXXX
+             XXXX
+```
+
+## Level 9-07:??174
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+       XXXXX
+       X...X
+       X.X.XXXXXX
+       X......0.XXXXXX
+       X.1.XX2.XXX...X
+       X.XXXX.3....4.X
+       X.XXXXX.X..X5.XXXX
+      XX..XXXX.XX6......X
+      X..7X..8..X.XX.XX.X
+      X.........X.X===X.X
+      XXXXXX..XXX..===..X
+           XXXX X.X===X.X
+                X.XXX.X.X
+                X.......X
+                XXXXXXXXX
+```
+
+## Level 9-08:??77
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+         XXXXXX  XXXXX
+         X....XXXX...X
+         X.0...1...X.X
+         XX..X.XXX.2.X
+          X34..XXX5X.X
+         XX...X..===.X
+         X..X.6..7===X
+         X..XXXXX==XXX
+         X..X   XXXX
+         XXXX
+```
+
+## Level 9-09:??177
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+             XXXX XXXX
+           XXX..X X..X
+        XXXX..0.XXX.1X
+        X.2...3......X
+      XXX..XX.4..5..6X
+      X.......X.7.XX.X
+```
+
+## Level 9-10:??48
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+           XXXXXXXXX
+           X...XX..X
+           X.X.0.1.X
+           X..*=X..X
+           XX.X=.=XX
+           XX2XXX*XXX
+           X........X
+           X...XX.X.X
+           XXXXXX...X
+                XXXXX
+```
+
+## Level 10-01
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXXXX.....
+X.====X.....
+X.====X.....
+X.====X.....
+XX0XXXXXXXXX
+X.1.2......X
+X...X.34.5.X
+XXX.X...X6.X
+..X.X.78...X
+```
+
+## Level 10-02:??182
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+        XXXXXXXXXXXXXXXXXX
+        X.......XX===X...X
+        X.X0X1X.XXX===.2.X
+        X...3..4...==X.5.X
+      XXXXX6X7X.X..==..XXX
+      X...8.9.X.XXXXXX.XX
+      X.X.X.X.X.........X
+      X.......XXXXXXX...X
+      XXXXXXXXX     XXXXX
+```
+
+## Level 10-03
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+.XXXX....
+.X..X....
+.X0.XXX..
+.X....X..
+XX.X=.XXX
+X..X*=1.X
+X.23==X.X
+XX.XX=..X
+.X.4..XXX
+.X..XXX..
+.X..X....
+.XXXX....
+```
+
+## Level 10-04:??183
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+            XXXXXXXXX
+            X....===X
+            X.X..===X
+            X.XX..==X
+       XXXXXX.0.1.XXX
+       X===2.3.4.XX
+       X==X.5.6.7XXXXXXXX
+       X===X.8.9........X
+```
+
+## Level 10-05:??161
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+           XXXXX
+           X...XXXXXX
+           X.X==*...X
+           X.===X...X
+          XX0XX.1.2.X
+          X...X3XXXXX
+          X...4...X
+          XXXXX.X.X
+              X...X
+              XXXXX
+```
+
+## Level 10-06:??163
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+              XXXXXX
+            XXX....XX
+            X...XX..X
+          XXX0XX..X.X
+         XX.....==X.X
+         X..1X2X*=X.X
+         X.34..X=*X.XXX
+         X..56.X==X...X
+         XX....X==7...X
+          XXX8XX=.X.XXX
+            X..XXX..X
+            XX.....XX
+             XXXXXXX
+```
+
+## Level 10-07:??185
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+      XXXXXXXXXXXX  XXXXXX
+      X...X....X.XXXX====X
+      X...01X.......=====X
+      X...X.XXX...XX.====X
+      XX.XX.XXX..X...====X
+       X.2.3.....X.XX.XXXX
+       X..4.5XX..X.......X
+      XXXX.X..XXXX.XX.XX.X
+      X..X.X6...XX.XX....X
+      X.7..8..X.XX.XXXXXXX
+```
+
+## Level 10-08:??169rot
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXXXXXXX....
+X........XXXX.
+X.XXXXXX.X..XX
+X.X.0.1.2..3.X
+X.......X4...X
+XXX5..67X..XXX
+..X..XX.X.8XX.
+```
+
+## Level 10-09
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+           XXXXXXXXXXXX
+           X..........XX
+           X..X.X01.2..X
+           X3.X4X..XX..X
+          XX.XX.X.5.X.XX
+          X...6.X7..X.X
+          X...X.8...X.X
+```
+
+## Level 10-10:??190
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+                XXXX
+        XXXXXXXXX..XX
+       XX..0......1.XXXXX
+       X...XX.XX...XX===X
+       X.X23.4.56X7XX===X
+       X.X.......X...===X
+```
+
+## Level 11-01
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+         XXXXXXXXXXXXX
+         X..0.1.2=*==X
+         X.3.4.5.*===X
+         X..6.7.8=*==X
+```
+
+## Level 11-02
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+........XXXXXXXXXXX..
+........X...X.....X..
+.XXXXX..X.....0.1.X..
+.X...XXXXX.2XX.X.XX..
+.X.3.XX...X.XX.4..X..
+```
+
+## Level 11-03:??240
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+            XXXXXXXXXXXX
+           XX==....X...X
+          XX==*.0....1.X
+         XX==*=X.X.X2.XX
+         X==*=X.X.X.3..X
+      XXXX===X..X....X.X
+      X..XX.X..........X
+      X..4.5.XXX..X.X.XX
+      X.6...7...X.X...X
+      XXX89...X.X.X.X.X
+```
+
+## Level 11-04:??199
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+      XXXXX
+      X...XX
+      X.0..XXXXXXXXX
+      XX.X.X.......XXXXXX
+      XX.X...1X2X...X...X
+      X..X......3.X...4.X
+      X..XXX.XXXXXXXXX.XX
+      X..XX.==*=====.X.XX
+      XX.XX.*=*==*=*.X.XX
+      X.5XXXXXXXXXX.XX6.X
+```
+
+## Level 11-05:??rot93
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+.XXXX.......
+.X..XXXXXX..
+.X.....0.X..
+XX.XX=XX1X..
+X..X.=.X.XXX
+X...*==X...X
+XX.X.=.2.X.X
+XX.XX=X..3.X
+X..XX=X.XXXX
+X.45.6X..X..
+X..X.....X..
+XXXXXXX..X..
+......XXXX..
+```
+
+## Level 11-06:??186
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+           XXXXXXXXX
+           X...X...X
+           X.01234.X
+          XX.5.6.7.X
+          X.8......X
+          X.9.XXXX.XX
+          X..X=====.X
+          XX..=====.X
+           XXXXXXXXXX
+```
+
+## Level 11-07
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+......XXX.....
+.XXXXXX.XXXXX.
+.X==========X.
+XX=********=XX
+X==*======*==X
+X==*=****=*==X
+XXXXXX==XXXXXX
+.X..........X.
+.X.0.1234.5.X.
+```
+
+## Level 11-08
+:: Source: https://gamefaqs.gamespot.com/gameboy/585643-boxxle/faqs/52416
+
+``` text
+XXXXXXXXX
+X.0.==..X
+X.12==.3XX
+X.4.==.5.X
+XXXXXX...X
+     XXXXX
+```
