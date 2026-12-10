@@ -1,5 +1,5 @@
 // Presentation timing belongs at the browser edge, not in the game client.
-export const resetTiming = Object.freeze({ death: 750, fade: 200, settle: 350 });
+export const resetTiming = Object.freeze({ death: 1000, fade: 150, settle: 500 });
 export const transitionTiming = resetTiming;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));

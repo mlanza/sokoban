@@ -6,11 +6,11 @@ Presentation-only orchestration for board transitions, used by [main.js](./main.
 
 ## Sequence
 
-1. Play the CSS 500ms slump and hold its final frame for another 250ms
-2. Fade the board out over 200ms
+1. Play the CSS 500ms slump and hold its final frame for another 1s
+2. Fade the board out over 150ms
 3. Invoke and await reset through the selected client
-4. Stay hidden for 350ms so the existing 300ms position transitions finish
-5. Fade back in over 200ms
+4. Stay hidden for 500ms so the existing 300ms position transitions finish
+5. Fade back in over 150ms
 
 Reset restores the shell's level-entry checkpoint and flushes both undo/redo history. Level changes reuse the same fade-out/fade-in sequence without the reset slump. Reset is not undoable, so there is no reset-revival animation. Ordinary move undo retains reverse walking.
 

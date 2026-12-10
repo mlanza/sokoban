@@ -16,12 +16,12 @@ Deno.test("reset presentation completes death, fades out, awaits command, settle
     cleanup() { steps.push("cleanup"); },
   }, async ms => { steps.push(ms); });
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert(JSON.stringify(steps) === JSON.stringify(["slump", 750, "hide", 200, "reset-start"]), "Reset must not be sent before death and fade-out finish.");
+  assert(JSON.stringify(steps) === JSON.stringify(["slump", 1000, "hide", 150, "reset-start"]), "Reset must not be sent before death and fade-out finish.");
   assert(!steps.includes("show"), "Board stays hidden until the command completes.");
   finish();
   await sequence;
-  assert(JSON.stringify(steps) === JSON.stringify(["slump", 750, "hide", 200, "reset-start", "reset-end", 350, "show", 200, "cleanup"]), "Reset must finish and position slides settle before fade-in.");
-  assert(resetTiming.death > 500 && resetTiming.settle > 300, "Timing must allow the existing CSS animations to complete.");
+  assert(JSON.stringify(steps) === JSON.stringify(["slump", 1000, "hide", 150, "reset-start", "reset-end", 500, "show", 150, "cleanup"]), "Reset must finish and position slides settle before fade-in.");
+  assert(resetTiming.death >= 1000 && resetTiming.settle >= 500, "Timing must allow the existing CSS animations to complete.");
 });
 
 Deno.test("reset failure always cleans up the hidden board and propagates the error", async () => {
@@ -53,9 +53,9 @@ Deno.test("level transitions reuse the same fade timing without the reset slump"
     cleanup() { steps.push("cleanup"); },
   }, async ms => { steps.push(ms); });
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert(JSON.stringify(steps) === JSON.stringify(["hide", 200, "next-start"]), "Level transitions must hide before changing levels.");
+  assert(JSON.stringify(steps) === JSON.stringify(["hide", 150, "next-start"]), "Level transitions must hide before changing levels.");
   assert(!steps.includes("slump"), "Level transitions must not use the reset slump.");
   finish();
   await sequence;
-  assert(JSON.stringify(steps) === JSON.stringify(["hide", 200, "next-start", "next-end", 350, "show", 200, "cleanup"]), "Level transitions must settle before fading back in.");
+  assert(JSON.stringify(steps) === JSON.stringify(["hide", 150, "next-start", "next-end", 500, "show", 150, "cleanup"]), "Level transitions must settle before fading back in.");
 });

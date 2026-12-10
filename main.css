@@ -16,7 +16,7 @@ h1 {
   position: relative;
   margin: 0 auto;
   opacity: 1;
-  transition: opacity .2s ease;
+  transition: opacity .15s ease;
 }
 #board.reset-hidden {
   opacity: 0;
