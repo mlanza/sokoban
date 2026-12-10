@@ -35,7 +35,7 @@ That removes ambiguity about where each responsibility lives.
 - [sokoban/daemon.js](./sokoban/daemon.js) — the daemon entry point
 - [sokoban/client-cli.js](./sokoban/client-cli.js) — the intermittent CLI client entry point that connects to a daemon and exits after emitting JSON
 - [sokoban/daemon-admin.js](./sokoban/daemon-admin.js) — the fire-and-forget daemon admin CLI entry point, to be added with the tracer bullet
-- [browser-client.js](./browser-client.js) — the browser client entry point, postponed for later
+- `browser-client.js` — planned browser client selection/composition module used by main.js; embedded and daemon implementations share its client contract
 - [sokoban/daemon-info.md](./sokoban/daemon-info.md) — optional future protocol notes, if we need them
 
 When this spec says “daemon,” it means [sokoban/daemon.js](./sokoban/daemon.js).
@@ -58,7 +58,7 @@ The demo story is:
 - agents steer the game(s) through [sokoban/client-cli.js](./sokoban/client-cli.js)
 - operators monitor daemons through [sokoban/daemon-admin.js](./sokoban/daemon-admin.js)
 - humans watch and intervene through [browser-client.js](./browser-client.js) later
-- [main.js](./main.js) is not changed initially and is deferred for now
+- [main.js](./main.js) remains the browser UI entry point and will select a drop-in embedded or daemon client at the composition edge
 - [sokoban/shell.js](./sokoban/shell.js) itself stays uniform and does not care which client is talking to it
 
 ## Design intent
@@ -173,7 +173,7 @@ When source-file discovery is introduced, it belongs to the daemon's files API, 
 
 A browser-facing entry point is required later.
 That entry point is [browser-client.js](./browser-client.js).
-[main.js](./main.js) is not changed initially and is deferred.
+[main.js](./main.js) remains the UI entry point; the next browser tracer bullets introduce client selection there while preserving embedded behavior.
 [browser-client.js](./browser-client.js) may opt into daemon mode through the URL later, but the initial shape should stay simple.
 
 ### Example browser/client startup
@@ -240,7 +240,7 @@ The token comparison and state mutation must be atomic relative to other command
 
 ### Incremental implementation order
 
-The first client implemented is the intermittent CLI. Interactive client implementation is deferred to the backlog.
+The first implemented client is the intermittent CLI. The next browser work first establishes interchangeable embedded/daemon adapters and preserves embedded play; full interactive daemon behavior follows in the ordered browser tracer bullets under TODOs.
 The existing [sokoban/atomic-cli.js](./sokoban/atomic-cli.js) is a basis for development, not a firm requirement to copy every command and query.
 Build the new CLI incrementally around the next logical operation. Defer deciding its complete command/query surface until those steps make it clear.
 Interactive model descriptions and SSE contracts express the intended later design, not requirements for the first intermittent-client slice.
@@ -1197,7 +1197,22 @@ Local daemon listing remains priority C; it will cover locally registered daemon
 
 # TODOs
 
-- TODO [#A] Add retained api-key negotiation for other client types when interactive mode arrives
+The next work is the browser client seam, driven in the order below. Each tracer bullet ends with checks, visible demo evidence, and a small checkpoint; convert completed tasks into durable component documentation rather than retaining a completion ledger. The first acceptance gate is the Director confirming that embedded play still works. A selectable daemon implementation is not a claim of complete interactive daemon support.
+
+- TODO [#A] Browser tracer 1: define the shared async connect(config) factory, plain-world deref, current/prior subscription, async command completion, capabilities, and resource cleanup contract for embedded and daemon browser clients without changing the pure game core
+- TODO [#A] Browser tracer 1: add explicit dynamic-import selection at the browser composition edge with one common config shape and backend-specific embedded source or daemon connection settings; never import an arbitrary URL supplied by query parameters
+- TODO [#A] Browser tracer 1: implement the embedded adapter around the existing shell and route main.js rendering and controls through the shared client shape, preserving level/from/to URL behavior, moves, reset, navigation, undo/redo, animation, and solved-level progression
+- TODO [#A] Browser tracer 1: provide a daemon adapter with the same factory and protocols, validate its contract with an explicitly limited injected transport fixture, and expose unsupported capabilities or connection failures honestly without silently falling back to an embedded shell
+- TODO [#A] Browser tracer 1: add contract and embedded regression tests under tests/, demonstrate normal embedded browser play, and pause for the Director's hands-on confirmation before extending remote behavior
+- TODO [#A] Browser tracer 2: select daemon mode from sessionId and apiKey query parameters plus an explicit or documented default endpoint, reject partial configuration, avoid credential logging, and remove the key from the visible URL after reading it
+- TODO [#A] Browser tracer 2: attach the daemon adapter to a real existing session and render its initial snapshot without loading or resetting it; demonstrate the same main.js UI with embedded and daemon-backed clients, marking initial daemon support as read-only until writes and live updates are implemented
+- TODO [#A] Browser tracer 2: define a distinct browser identity with kind browser and mode interactive rather than converting a retained intermittent CLI identity, including how the supplied key authorizes browser attachment and how cross-origin browser requests are supported
+- TODO [#A] Browser tracer 3: implement race-safe snapshot plus SSE subscription, event identity and application, browser-compatible stream authentication, visible connection errors, and cleanup while keeping authoritative shells exclusively in the daemon
+- TODO [#A] Browser tracer 3: demonstrate a CLI move updating an attached browser without reload and prove another daemon session remains unchanged
+- TODO [#A] Browser tracer 4: enable browser moves through authenticated HTTP with explicit async completion and stale-state handling, serialize local submissions, and never automatically retry rejected moves
+- TODO [#A] Browser tracer 4: demonstrate browser moves, CLI snapshots, and final admin atom inspection agreeing on the same board, then play level 1 end to end and verify embedded play still works
+- TODO [#B] Browser follow-up: extend daemon reset, navigation, undo/redo, and solved-level progression only as their remote operations are supported; keep unavailable controls explicitly disabled or rejected
+- TODO [#B] Browser follow-up: implement recovery/resync, presence, and disconnect lifecycle without confusing transport closure with session closure
 - TODO [#B] Extend command/query operations beyond move and snapshot
 - TODO [#B] Define remaining client-cli startup flags and source-selection defaults
 - TODO [#C] Add a local daemon registry and verify daemon-admin list against two live daemons
@@ -1205,16 +1220,10 @@ Local daemon listing remains priority C; it will cover locally registered daemon
 - TODO Define the close-session request flow
 - TODO Define the client-cli intermittent run-and-exit protocol for command/query requests so each invocation emits JSON and exits within a second
 - TODO What are the exact CLI flags and defaults for source selection, starting level, and daemon launch?
-- TODO [#C] How do we prevent missing events between the initial snapshot response and opening the SSE subscription?
-- TODO [#C] What is the SSE endpoint, and how is its apiKey supplied (native browser EventSource cannot set Authorization headers)?
 - TODO What is the explicit client disconnect endpoint?
 - TODO How is debug inspection authenticated without limiting an authorized full snapshot?
 - TODO What defaults and validation apply to session source inputs?
 - TODO [#C] When multiple source files exist, define the daemon files API for listing available source choices, including its endpoint, discovery scope, and response format
-- TODO [#C] How will [browser-client.js](./browser-client.js) be loaded and configured in a browser, and will it replace or coexist with [main.js](./main.js)?
-- TODO [#C] How should automatic recovery/resync handle missed events or a broken SSE stream?
-- TODO Define how clients declare their interactive or intermittent connection model
-- TODO [#C] Implement interactive clients and their SSE transport
 - TODO [#C] Add `-i` interactive mode to [sokoban/client-cli.js](./sokoban/client-cli.js)
 - TODO [#C] Decide whether an omitted source file should return an error when multiple source files exist
 - TODO [#C] config files and other non-CLI config sources
@@ -1233,8 +1242,6 @@ Local daemon listing remains priority C; it will cover locally registered daemon
 - TODO [#C] multiple transport protocols
 - TODO [#C] base URL / base path routing
 - TODO [#C] optional session labels at launch
-- TODO [#C] any initial changes to [main.js](./main.js)
-- TODO [#C] any initial implementation of [browser-client.js](./browser-client.js)
 
 # Staged, Unmerged
 
