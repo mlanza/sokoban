@@ -17,7 +17,11 @@ const moveCount = dom.sel1("#move-count", el);
 
 let $s;
 try {
-  $s = await connect(configFromSearch(location.search));
+  const config = configFromSearch(location.search);
+  if (config.backend === "embedded") {
+    config.embedded.file = "./boxxle.sok";
+  }
+  $s = await connect(config);
 } catch (error) {
   const notice = document.createElement("p");
   notice.setAttribute("role", "alert");
