@@ -1,21 +1,48 @@
 // Presentation timing belongs at the browser edge, not in the game client.
 export const resetTiming = Object.freeze({ death: 750, fade: 200, settle: 350 });
+export const transitionTiming = resetTiming;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-export async function resetTransition(effects, wait = sleep) {
+async function transition(effects, wait = sleep) {
   try {
-    effects.slump();
-    // The CSS slump lasts 500ms; retain its final frame for another 250ms.
-    await wait(resetTiming.death);
+    if (effects.prelude != null) {
+      effects.prelude();
+      await wait(effects.preludeWait);
+    }
     effects.hide();
-    await wait(resetTiming.fade);
-    await effects.reset();
-    // Existing board pieces transition their positions over 300ms.
-    await wait(resetTiming.settle);
+    await wait(effects.hideWait);
+    await effects.perform();
+    await wait(effects.settleWait);
     effects.show();
-    await wait(resetTiming.fade);
+    await wait(effects.showWait);
   } finally {
     effects.cleanup();
   }
+}
+
+export function resetTransition(effects, wait = sleep) {
+  return transition({
+    prelude: effects.slump,
+    preludeWait: resetTiming.death,
+    hide: effects.hide,
+    hideWait: resetTiming.fade,
+    perform: effects.reset ?? effects.perform,
+    settleWait: resetTiming.settle,
+    show: effects.show,
+    showWait: resetTiming.fade,
+    cleanup: effects.cleanup,
+  }, wait);
+}
+
+export function levelTransition(effects, wait = sleep) {
+  return transition({
+    hide: effects.hide,
+    hideWait: resetTiming.fade,
+    perform: effects.perform,
+    settleWait: resetTiming.settle,
+    show: effects.show,
+    showWait: resetTiming.fade,
+    cleanup: effects.cleanup,
+  }, wait);
 }

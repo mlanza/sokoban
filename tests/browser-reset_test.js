@@ -1,4 +1,4 @@
-import { resetTiming, resetTransition } from "../browser-reset.js";
+import { resetTiming, levelTransition, resetTransition } from "../browser-reset.js";
 
 function assert(value, message) {
   if (!value) throw new Error(message);
@@ -40,4 +40,22 @@ Deno.test("reset failure always cleans up the hidden board and propagates the er
   assert(caught === failure, "Caller must see the command failure.");
   assert(steps.at(-1) === "cleanup", "Failure must restore visible presentation.");
   assert(!steps.includes("show"), "Normal fade-in must not claim a successful reset.");
+});
+
+Deno.test("level transitions reuse the same fade timing without the reset slump", async () => {
+  const steps = [];
+  let finish;
+  const command = new Promise(resolve => { finish = resolve; });
+  const sequence = levelTransition({
+    hide() { steps.push("hide"); },
+    async perform() { steps.push("next-start"); await command; steps.push("next-end"); },
+    show() { steps.push("show"); },
+    cleanup() { steps.push("cleanup"); },
+  }, async ms => { steps.push(ms); });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert(JSON.stringify(steps) === JSON.stringify(["hide", 200, "next-start"]), "Level transitions must hide before changing levels.");
+  assert(!steps.includes("slump"), "Level transitions must not use the reset slump.");
+  finish();
+  await sequence;
+  assert(JSON.stringify(steps) === JSON.stringify(["hide", 200, "next-start", "next-end", 350, "show", 200, "cleanup"]), "Level transitions must settle before fading back in.");
 });

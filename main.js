@@ -5,7 +5,7 @@ import {reg} from "./libs/cmd.js";
 import * as s from "./sokoban/core.js";
 import { connect, configFromSearch } from "./browser-client.js";
 import { historyCommand } from "./browser-controls.js";
-import { resetTransition } from "./browser-reset.js";
+import { levelTransition, resetTransition } from "./browser-reset.js";
 
 const div = dom.tag('div');
 
@@ -33,28 +33,30 @@ window.addEventListener("pagehide", event => {
 let solvedTimer = null;
 let historyOperation = null;
 let walkingTimer = null;
-let resetting = false;
+let transitioning = false;
 let commandQueue = Promise.resolve();
 
 function submit(command, history = null) {
-  // Ignore new input during the visual reset instead of replaying stale keys.
-  if (resetting) return commandQueue;
+  // Ignore new input during the visual transition instead of replaying stale keys.
+  if (transitioning) return commandQueue;
   commandQueue = commandQueue.then(async () => {
     historyOperation = history;
     try {
       const worker = dom.sel1("#worker", board);
-      if (command.type === "reset" && worker != null && $s.capabilities.includes("reset")) {
-        resetting = true;
+      const animating = ["reset", "next", "prev"].includes(command.type) && worker != null && $s.capabilities.includes(command.type);
+      if (animating) {
+        transitioning = true;
         clearTimeout(solvedTimer);
         solvedTimer = null;
         clearTimeout(walkingTimer);
         walkingTimer = null;
         dom.addClass(board, "resetting");
         dom.removeClass(worker, "walk", "rewind");
-        await resetTransition({
+        const transition = command.type === "reset" ? resetTransition : levelTransition;
+        await transition({
           slump() { dom.addClass(worker, "slump"); },
           hide() { dom.addClass(board, "reset-hidden"); },
-          reset() { return _.act($s, command); },
+          perform() { return _.act($s, command); },
           show() {
             dom.removeClass(worker, "slump");
             dom.removeClass(board, "reset-hidden");
@@ -74,7 +76,7 @@ function submit(command, history = null) {
         console.error(error.message);
       }
     } finally {
-      resetting = false;
+      transitioning = false;
       historyOperation = null;
     }
   });
@@ -114,7 +116,7 @@ function syncStatus(state) {
 }
 
 function animateWorker(current, previous) {
-  if (resetting) return;
+  if (transitioning) return;
   const worker = dom.sel1("#worker", board);
   const rewinding = historyOperation === "undo";
   clearTimeout(walkingTimer);
