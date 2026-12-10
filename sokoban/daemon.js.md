@@ -2,19 +2,43 @@
 
 ## Responsibilities
 
-Long-running Deno/Cliffy HTTP process. Session management belongs here, not in the headless shell. [daemon.md](../daemon.md) owns the cross-program protocol and development plan.
+Long-running Deno/Cliffy process managing **one independent [Shell](./shell.js.md) component per session ID**, plus HTTP transport and permanently session-bound client identities. The shell remains unchanged and knows nothing about the daemon or other sessions. [daemon.md](../daemon.md) owns the cross-program protocol.
 
 ## Current contract
 
-Launch with `sokoban-daemon` through the [platform wrappers](../bin/sokoban-daemon.md), or let client-cli self-start it. `--agent --help` explains launch examples, lifecycle, and POC limits without starting a server.
+Launch through the [platform wrappers](../bin/sokoban-daemon.md) or client self-start. Defaults: host `127.0.0.1`, port `4317`. Starts with zero sessions. Requires network and read permissions.
 
-`--host` defaults to `127.0.0.1`; `--port` defaults to `4317`. Starts with no sessions. `GET /health` and `/` return an `{ error, data }` envelope containing endpoint, daemonId, and listening status. Unknown routes return 404. This is transport scaffolding, not a game service yet. `POST /shutdown` acknowledges with empty 204, then gracefully closes the server. Administrative shutdown is a POC control with no authentication; do not expose this service as a security boundary.
+- `GET /health` and `/`: endpoint, daemonId, listening status
+- `POST /sessions`: create a shell with `core.init`, load `./levels.sok` through the existing adapter, register only after successful loading, and return connection data plus snapshot
+- `POST /sessions/:id/join`: no key creates another client; `Authorization: Bearer <key>` reuses the existing permanently bound client. Invalid or wrong-session keys return 401 without creating a client
+- `GET /sessions/:id`: authenticated snapshot of that shell
+- `POST /sessions/:id/commands`: authenticated `{ concurrency, command: { type: "move", details: { direction } } }`; only up/down/left/right moves are exposed in this slice
+- `GET /sessions`: minimal administrative summaries without API keys or game state
+- `GET /sessions?atom=true`: summaries plus each shell's dereferenced world under `atom`, its concurrency token, and `compact: false`
+- `GET /sessions?atom=true&compact=true`: diagnostic projection recursively omitting `levels` collections, with `compact: true`. Does not alter the shell, game snapshots, or recorded events. Not a replayable snapshot. Compaction without atom inspection is rejected
+- `POST /shutdown`: empty 204 followed by graceful server shutdown; all in-memory sessions are lost
+
+HTTP uses `{ error, data }` envelopes with actual HTTP error statuses. Health, admin inspection, and shutdown remain unauthenticated POC controls; do not expose this service to untrusted networks.
+
+## State and command contracts
+
+Normal game snapshots dereference the shell and remove **only top-level `levels`**. All other fields and complete event payloads remain intact. Admin `--atom` is explicitly a diagnostic view: it reveals the plain world, not the shell's private Journal/undo stack.
+
+Concurrency is the first six hexadecimal characters of SHA-256 over `JSON.stringify(world.board ?? null)`. It is board-based, independent of level metadata, client identity, or event history. This short POC token has collision risk; it is not a cryptographic integrity guarantee.
+
+API-key validation precedes concurrency checks. Missing tokens return 400; stale tokens return 409 with the unchanged current snapshot and token. Compare and move dispatch are synchronous, with no await between them. Successful moves return the actual new shell events and token, not replacement snapshots. No-op moves return informational 200 / `no-change`, with null data.
+
+The default source resolves relative to the daemon's working directory. Source flags and range selection remain deferred. Clients are currently labeled `kind: "cli"`, `mode: "intermittent"`; interactive handling and SSE are not implemented.
 
 ## Validation
 
-[Unit tests](../tests/daemon_test.js) cover handler responses. [Wrapper integration checks](../tests/check-client-cli.js) prove client-started process survival and reuse.
+[Handler tests](../tests/daemon_test.js), [shell integration tests](../tests/daemon-shell_test.js), and [real-wrapper checks](../tests/check-client-cli.js) prove loading, retained identity, independent sessions, moves/snapshots, stale-key/token rejection, and nonmutating admin atom/compact inspection. Normal cleanup uses admin stop.
 
 ## TODOs
 
-- TODO Add session creation and join through the existing shell
-- TODO Add bounded administrative inspection and local discovery registration
+- TODO Add client source selection, starting level, and range validation
+- TODO Extend commands and queries incrementally beyond move and snapshot
+- TODO Implement presence timestamps and idle status
+- TODO Accept and validate client kind/model declarations when additional clients arrive
+- TODO Add disconnect and session close lifecycle operations
+- TODO Add local daemon registration and discovery listing at priority C

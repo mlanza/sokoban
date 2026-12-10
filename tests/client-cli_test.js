@@ -1,4 +1,4 @@
-import { ensureDaemonHealth, fetchDaemonHealth, healthUrl, launchIntentOf, normalizeDaemonUrl } from "../sokoban/client-cli.js";
+import { connectSession, ensureDaemonHealth, fetchDaemonHealth, healthUrl, launchIntentOf, normalizeDaemonUrl } from "../sokoban/client-cli.js";
 
 function assert(condition, message) {
   if (!condition) {
@@ -10,7 +10,7 @@ Deno.test("client CLI normalizes daemon URLs and launch intent", function () {
   assert(normalizeDaemonUrl("http://127.0.0.1:4317/") === "http://127.0.0.1:4317", "Expected trailing slash removal.");
   assert(healthUrl("http://127.0.0.1:4317") === "http://127.0.0.1:4317/health", "Expected health URL generation.");
   assert(JSON.stringify(launchIntentOf({ new: true })) === JSON.stringify({ mode: "new" }), "Expected --new intent.");
-  assert(JSON.stringify(launchIntentOf({ session: "s7h1q8" })) === JSON.stringify({ mode: "join", sessionId: "s7h1q8" }), "Expected --session intent.");
+  assert(JSON.stringify(launchIntentOf({ session: "s7h1q8" })) === JSON.stringify({ mode: "join", sessionId: "s7h1q8", apiKey: null }), "Expected --session intent.");
 });
 
 Deno.test("client CLI rejects ambiguous launch intent", function () {
@@ -23,6 +23,14 @@ Deno.test("client CLI rejects ambiguous launch intent", function () {
     }
     assert(error != null && error.message.includes("--session <id> or --new"), "Expected launch intent validation.");
   }
+
+  let apiKeyError = null;
+  try {
+    launchIntentOf({ new: true, apiKey: "ak_1" });
+  } catch (caught) {
+    apiKeyError = caught;
+  }
+  assert(apiKeyError != null && apiKeyError.message.includes("--new with --api-key"), "Expected --api-key to be reserved for joins.");
 });
 
 Deno.test("client CLI extracts daemon health data from an envelope", async function () {
@@ -84,4 +92,78 @@ Deno.test("client CLI starts a local daemon when the default endpoint is absent"
     daemonId: "d3k9p2",
     status: "listening",
   }), "Expected the client to retry health after starting the daemon.");
+});
+
+Deno.test("client CLI sends new and retained-id join requests to the daemon", async function () {
+  const calls = [];
+  const newData = await connectSession("http://example.test:4317", { mode: "new" }, async function (url, init) {
+    calls.push({ url, init });
+    return {
+      ok: true,
+      json: async function () {
+        return {
+          error: null,
+          data: {
+            endpoint: "http://example.test:4317",
+            daemonId: "d3k9p2",
+            sessionId: "s7h1q8",
+            clientId: "c4m8z1",
+            apiKey: "ak_3n9p4",
+            kind: "cli",
+            mode: "intermittent",
+            state: null,
+            concurrency: "abc123",
+          },
+        };
+      },
+    };
+  });
+
+  const joinData = await connectSession("http://example.test:4317", { mode: "join", sessionId: "s7h1q8", apiKey: "ak_3n9p4" }, async function (url, init) {
+    calls.push({ url, init });
+    return {
+      ok: true,
+      json: async function () {
+        return {
+          error: null,
+          data: {
+            endpoint: "http://example.test:4317",
+            daemonId: "d3k9p2",
+            sessionId: "s7h1q8",
+            clientId: "c4m8z1",
+            apiKey: "ak_3n9p4",
+            kind: "cli",
+            mode: "intermittent",
+            state: null,
+            concurrency: "abc123",
+          },
+        };
+      },
+    };
+  });
+
+  assert(String(calls[0].url) === "http://example.test:4317/sessions", "Expected new sessions to POST to /sessions.");
+  assert(String(calls[1].url) === "http://example.test:4317/sessions/s7h1q8/join", "Expected joins to POST to the session join route.");
+  assert(JSON.stringify(newData) === JSON.stringify({
+    endpoint: "http://example.test:4317",
+    daemonId: "d3k9p2",
+    sessionId: "s7h1q8",
+    clientId: "c4m8z1",
+    apiKey: "ak_3n9p4",
+    kind: "cli",
+    mode: "intermittent",
+    state: null,
+    concurrency: "abc123",
+  }), "Expected the client to return the new-session response data.");
+  assert(JSON.stringify(joinData) === JSON.stringify({
+    endpoint: "http://example.test:4317",
+    daemonId: "d3k9p2",
+    sessionId: "s7h1q8",
+    clientId: "c4m8z1",
+    apiKey: "ak_3n9p4",
+    kind: "cli",
+    mode: "intermittent",
+    state: null,
+    concurrency: "abc123",
+  }), "Expected the client to return the retained-identity join response data.");
 });

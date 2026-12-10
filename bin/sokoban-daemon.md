@@ -4,7 +4,7 @@ This document also covers the sibling `.cmd` pass-through wrapper: it resolves p
 
 ## Contract
 
-POSIX launcher for Mac/Linux. Resolves daemon.js relative to itself, preserves cwd and quoted arguments, and execs Deno. Unlike client/admin, this command intentionally remains running. Requires Deno on PATH.
+POSIX launcher for Mac/Linux. Resolves daemon.js relative to itself, preserves cwd and quoted arguments, and execs Deno. Unlike client/admin, this command intentionally remains running. Grants network and read permissions so each session shell can load the default source. Requires Deno on PATH.
 
 ## Validation
 

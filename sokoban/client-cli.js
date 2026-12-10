@@ -39,10 +39,21 @@ export function launchIntentOf(options = {}) {
   if (hasSession === hasNew) {
     throw new CliError("Supply exactly one of --session <id> or --new.");
   }
+  if (hasNew && options.apiKey != null) {
+    throw new CliError("Do not combine --new with --api-key.");
+  }
 
   return hasNew
     ? { mode: "new" }
-    : { mode: "join", sessionId: String(options.session) };
+    : { mode: "join", sessionId: String(options.session), apiKey: options.apiKey != null ? String(options.apiKey) : null };
+}
+
+async function parseEnvelope(response, errorMessage) {
+  try {
+    return await response.json();
+  } catch {
+    throw new CliError(errorMessage, response.status >= 500 ? 70 : 69);
+  }
 }
 
 export async function fetchDaemonHealth(url = defaultDaemonUrl, fetcher = fetch) {
@@ -76,7 +87,7 @@ export async function waitForDaemonHealth(url = defaultDaemonUrl, fetcher = fetc
 export async function startLocalDaemon(host = defaultHost, port = defaultPort) {
   const daemonScript = new URL("./daemon.js", import.meta.url);
   const command = new Deno.Command("deno", {
-    args: ["run", "--allow-net", fileURLToPath(daemonScript), "--agent", "--host", host, "--port", String(port)],
+    args: ["run", "--allow-net", "--allow-read", fileURLToPath(daemonScript), "--agent", "--host", host, "--port", String(port)],
     stdout: "null",
     stderr: "null",
   });
@@ -105,10 +116,49 @@ export async function ensureDaemonHealth(options = {}, dependencies = {}) {
   }
 }
 
+export async function connectSession(url, intent, fetcher = fetch) {
+  const endpoint = normalizeDaemonUrl(url);
+  const route = intent.mode === "new"
+    ? new URL("/sessions", endpoint)
+    : new URL(`/sessions/${encodeURIComponent(intent.sessionId)}/join`, endpoint);
+  const response = await fetcher(route, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      ...(intent.apiKey == null ? {} : { authorization: `Bearer ${intent.apiKey}` }),
+    },
+    body: "{}",
+  });
+  const envelope = await parseEnvelope(response, "The endpoint is not a compatible Sokoban daemon.");
+  if (!response.ok || envelope.error != null) {
+    const message = envelope.error?.message ?? `Session request failed with ${response.status}.`;
+    const error = new CliError(message);
+    error.diagnostic = envelope.error;
+    throw error;
+  }
+  return envelope.data;
+}
+
+export async function operateSession(url, options, fetcher = fetch) {
+  const route = `/sessions/${encodeURIComponent(options.session)}${options.move == null ? "" : "/commands"}`;
+  const response = await fetcher(new URL(route, url), {
+    method: options.move == null ? "GET" : "POST",
+    headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
+    ...(options.move == null ? {} : { body: JSON.stringify({
+      concurrency: options.concurrency,
+      command: { type: "move", details: { direction: options.move } },
+    }) }),
+  });
+  return await parseEnvelope(response, "The endpoint is not a compatible Sokoban daemon.");
+}
+
 function exitWithError(err) {
-  const message = err?.message ?? String(err);
-  console.error(message);
-  Deno.exit(err?.code ?? 70);
+  console.error(JSON.stringify(err.diagnostic ?? {
+    status: err instanceof CliError ? 400 : 503,
+    code: err instanceof CliError ? "invalid-arguments" : "daemon-unavailable",
+    message: err?.message ?? String(err),
+  }));
+  Deno.exitCode = 1;
 }
 
 if (import.meta.main) {
@@ -117,29 +167,55 @@ if (import.meta.main) {
     .name("sokoban-client")
     .description(`Intermittent Sokoban client: emit one JSON result and exit.
 
-TRACER BULLET: currently confirms daemon readiness only. --new and --session
-validate launch intent; they do not create or join game sessions yet.
+TRACER BULLET: now opens or joins a session and prints the unwrapped JSON data.
+--new opens a fresh session; --session <id> joins an existing one. The daemonId,
+sessionId, clientId, apiKey, state, and concurrency travel in the success payload.
+Each session owns an independent shell loaded from ./levels.sok on the daemon.
+Use --snapshot to inspect state, or --move with the previous --concurrency token.
+These operations require --session and --api-key. Moves return events and a token;
+snapshots return state and a token. The CLI is intermittent and uses no SSE.
 
 Without --daemon, reuse the local host/port or start a daemon there if absent.
 An explicitly supplied --daemon currently requires an already running daemon.
 The daemon survives client exit. Run again with the same endpoint to reuse it.
 
-Success: daemon metadata JSON on stdout, exit 0. Failure: stderr, nonzero exit.
+Success: session data JSON on stdout, exit 0. Failure: stderr, nonzero exit.
 Local startup may retry readiness for up to five seconds.`)
     .example("Start or reuse locally", "client-cli --new")
+    .example("Join an existing session", "client-cli --session s7h1q8")
     .example("Choose a local port", "client-cli --new --port 4318")
     .example("Connect to an existing endpoint", "client-cli --new --daemon http://127.0.0.1:4317")
     .globalOption("--agent", "Agent invocation; one JSON result, no prompts or automatic game retries.")
     .option("--daemon <url:string>", "Existing daemon URL; suppress local self-start.")
     .option("--host <host:string>", "Local daemon host.", { default: defaultHost })
     .option("--port <port:number>", "Local daemon port.", { default: defaultPort })
-    .option("--new", "Declare new-session intent (not implemented beyond readiness yet).")
+    .option("--new", "Declare new-session intent.")
     .option("--session <id:string>", "Declare join intent; mutually exclusive with --new.")
+    .option("--api-key <key:string>", "Retained client identity token for a joined session.")
+    .option("--snapshot", "Return the authenticated session state and concurrency token.")
+    .option("--move <direction:string>", "Move up, down, left, or right; returns shell events and token.")
+    .option("--concurrency <sha:string>", "Last board token; required for --move.")
     .action(async options => {
       try {
-        launchIntentOf(options);
-        const data = await ensureDaemonHealth(options);
-        console.log(JSON.stringify(data));
+        const intent = launchIntentOf(options);
+        const operation = options.snapshot || options.move != null;
+        if (operation && (options.new || options.apiKey == null || (options.snapshot && options.move != null))) {
+          throw new CliError("Use either --snapshot or --move with --session and --api-key.");
+        }
+        const daemonUrl = options.daemon != null ? normalizeDaemonUrl(options.daemon) : daemonUrlOf(options.host, options.port);
+        if (options.daemon == null) {
+          await ensureDaemonHealth({ host: options.host, port: options.port, daemon: null }, { fetcher: fetch });
+        }
+        if (operation) {
+          const envelope = await operateSession(daemonUrl, options);
+          if (envelope.data != null) console.log(JSON.stringify(envelope.data));
+          if (envelope.error != null) {
+            console.error(JSON.stringify(envelope.error));
+            Deno.exitCode = envelope.error.status >= 400 ? 1 : 0;
+          }
+        } else {
+          console.log(JSON.stringify(await connectSession(daemonUrl, intent)));
+        }
       } catch (err) {
         exitWithError(err);
       }

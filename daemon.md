@@ -322,8 +322,10 @@ Example initial connection HTTP response (the CLI prints the unwrapped `data` ob
     "sessionId": "s7h1q8",
     "clientId": "c4m8z1",
     "apiKey": "ak_3n9p4",
+    "kind": "cli",
+    "mode": "intermittent",
     "state": {},
-    "concurrency": "abc123"
+    "concurrency": "74234e"
   }
 }
 ```
@@ -800,7 +802,7 @@ Authorization: Bearer <apiKey>
 The daemon uses the `apiKey` to recognize which client is speaking.
 The permission keys are separate from the `apiKey`.
 Permission keys prove session capability; the `apiKey` proves client identity.
-The initial request to connect to the daemon is the sole unauthenticated exception. It specifies a session to join or requests creation of a new session, establishes the permanently bound client identity, and returns the client's `apiKey`.
+The initial request to connect to the daemon is the sole unauthenticated exception. It specifies a session to join or requests creation of a new session, establishes the permanently bound client identity, and returns the client's `apiKey`, `kind`, and `mode`.
 All subsequent operations require that `apiKey`, including daemon info, session open/join/list, commands, queries, snapshots, ping, disconnect, and close.
 Missing, invalid, or invalidated API keys return HTTP `401 Unauthorized` with error code `invalid-api-key`.
 The initial connection endpoint and response shape remain to be defined.
@@ -1011,7 +1013,7 @@ Session listing is entirely deferred with daemon inspection mode. It is not expo
 The following fields and example document the agreed future design.
 
 The minimal session list contains `sessionId`, current level, and a count of all registered clients for each session, including idle and explicitly disconnected clients.
-It reports individual clients in a `clients` array, each containing `clientId` and `status`, so the operator can distinguish connected, idle, and disconnected clients.
+It reports individual clients in a `clients` array, each containing `clientId`, `kind`, `mode`, and `status`, so the operator can distinguish connected, idle, disconnected, and client-model details.
 
 Example minimal session-list entry:
 
@@ -1021,9 +1023,9 @@ Example minimal session-list entry:
   "level": 3,
   "clientCount": 3,
   "clients": [
-    { "clientId": "c4m8z1", "status": "connected" },
-    { "clientId": "c8r2p4", "status": "idle" },
-    { "clientId": "c1b7k9", "status": "disconnected" }
+    { "clientId": "c4m8z1", "kind": "cli", "mode": "intermittent", "status": "connected" },
+    { "clientId": "c8r2p4", "kind": "cli", "mode": "intermittent", "status": "idle" },
+    { "clientId": "c1b7k9", "kind": "browser", "mode": "interactive", "status": "disconnected" }
   ]
 }
 ```
@@ -1083,20 +1085,19 @@ Example join request:
 }
 ```
 
-If the supplied key matches the session’s stored key for that permission, the daemon grants it.
-If it does not match, the daemon returns an error.
+If the supplied permission key matches the session's stored key for that permission, the daemon grants it.
+If it does not match, the daemon returns an error. These permission passkeys are distinct from retained client API keys.
 
-Example join response:
+Example join response when reusing a retained API key:
 
 ```json
 {
   "daemonId": "d3k9p2",
   "sessionId": "s7h1q8",
-  "clientId": "c8r2p4",
-  "apiKey": "ak_8c1t2",
-  "permissions": {
-    "read": "dfk34"
-  },
+  "clientId": "c4m8z1",
+  "apiKey": "ak_3n9p4",
+  "kind": "cli",
+  "mode": "intermittent",
   "state": {
     "board": {}
   }
@@ -1168,35 +1169,41 @@ We are starting with a thin CLI-led slice:
 3. Add a smoke test that exercises the server shape without pretending the full session protocol exists yet
 4. Use the early run to learn what the daemon info/join contract should actually carry
 
-## Tracer bullet notes
+## Current tracer bullet
 
-- The first slice can be validated with a plain HTTP health route and a CLI-launched Deno server
-- The current tracer bullet reports `endpoint`, `daemonId`, and `status: "listening"` under a Supabase-style `{ error, data }` envelope
-- `Deno.serve` starts cleanly with the planned host and port flags, which makes the later session wiring a separate concern
-- The tracer bullet now has three coordinated programs in mind: `daemon.js`, `client-cli.js`, and `daemon-admin.js`
-- The intermittent client must stay fire-and-exit: start or connect, emit one JSON payload, and return immediately
-- Launch through `bin/client-cli` on Mac or `bin/client-cli.cmd` on Windows; adding `bin/` to PATH makes the command `client-cli`
-- Without explicit `--daemon`, the client probes local host/port, self-starts if unreachable, waits for readiness, and reuses an existing daemon
-- Spawned daemons must be unreferenced with their own output streams: inherited stderr kept output collectors waiting even after the client emitted JSON
-- `deno task check-client-cli` now proves actual wrapper self-start, exit under one second, daemon survival, and identity-preserving reuse (160ms cold / 37ms reuse on Mac)
-- Health requests are temporary transport proof only; `--new` and `--session` do not create or join sessions yet
-- Component development lives in [Daemon](./sokoban/daemon.js.md), [Client CLI](./sokoban/client-cli.js.md), and [Daemon Admin](./sokoban/daemon-admin.js.md); wrapper/test companions describe their own contracts and unfinished work
-- `daemon-admin inspect --daemon <endpoint>` now prints daemon metadata and exits without creating a client identity or launching a daemon
-- `daemon-admin stop --daemon <endpoint>` confirms identity, sends `POST /shutdown`, and exits silently on HTTP 204; the daemon then gracefully shuts down
-- Integration tests use daemon-admin to inspect their launched daemon and stop it during cleanup, then verify its endpoint is unreachable. OS-level killing is reserved for emergency cleanup and still fails the test
-- The three-program wrapper check verifies client self-start, second-call reuse, and admin inspection of the same daemon (151ms / 37ms / 313ms on Mac)
-- Every CLI accepts `--agent`; root help explains defaults, examples, output/exit behavior, and tracer limits. Admin subcommand help progressively discloses inspect and stop behavior
-- A single JavaScript implementation per CLI is shared by simple POSIX/CMD wrappers. Wrapper pairs share documentation; trivial CMD pass-through files do not need individual companions
-- Next slice: list all locally registered running Sokoban daemons, not scan the network or infer arbitrary processes from OS-specific process listings
+The daemon hosts one independent `shell.js` component per session ID. Creation seeds and loads the default `./levels.sok` on the daemon's machine before registering the session. Source selection flags remain the next source-handling slice. The shell and core are unchanged.
+
+`client-cli --new` creates and attaches in one operation. `--session <id>` without credentials creates another client attachment; adding `--api-key <key>` reuses the existing permanently bound intermittent CLI identity. Invalid or wrong-session keys fail without creating replacement clients. HTTP credentials use `Authorization: Bearer <key>`.
+
+`client-cli --session <id> --api-key <key> --snapshot` returns the actual dereferenced shell state (only top-level levels removed) and concurrency. Adding `--move <direction> --concurrency <token>` instead dispatches one move and returns actual shell events plus the new token. Compare and dispatch are atomic relative to other requests. Missing/stale tokens and invalid keys are rejected without mutation. Stale-token responses include the unchanged current snapshot for reconsideration, never automatic retry. Intermittent clients use no SSE.
+
+Concurrency is six hexadecimal characters from SHA-256 over the board's JSON representation, including a token for a null board. This short POC token has collision risk and is not an integrity/security guarantee.
+
+### Administrative atom inspection
+
+`daemon-admin inspect` reports minimal daemon/session/client summaries. `inspect --atom` adds each shell's dereferenced world under `atom`, plus its board token. This exposes plain world state, not the private Journal.
+
+`inspect --atom --compact` recursively omits `levels` collections from the diagnostic view, including inside displayed loaded events. This is an explicit **admin-only exception** to game snapshot/event preservation: it is not replayable, does not dispatch the shell's compact command, and never mutates canonical state or history. Game-client snapshots/events retain their agreed complete historical records. `--compact` requires `--atom`.
+
+`daemon-admin stop` confirms health identity and requests graceful shutdown; HTTP 204 is silent success. All in-memory shells are lost on shutdown. Administrative inspection and shutdown remain unauthenticated local POC controls.
+
+### Validation and component ownership
+
+[Daemon](./sokoban/daemon.js.md), [Client CLI](./sokoban/client-cli.js.md), and [Daemon Admin](./sokoban/daemon-admin.js.md) own component implementation contracts and remaining work. Platform wrapper pairs share documentation. All three support `--agent --help` without starting services.
+
+`deno task check-client-cli` runs the real wrappers and proves self-start, prompt process exit, retained identity, two independent shells, initial and successive states, stale-command/wrong-session-key rejection, full/compact admin atom views, and nonmutating inspection. Cleanup uses admin stop and checks the closed listener; OS killing is emergency fallback and still fails the check. Exploratory JSON evidence lives in ignored `.work/`.
+
+Local daemon listing remains priority C; it will cover locally registered daemons, not network scanning or OS-specific process inference.
 
 # TODOs
 
-- TODO [#B] Define the first `sokoban/daemon.js` info and join contract from the tracer bullet results
-- TODO [#B] Define the `sokoban/client-cli.js` startup flags and defaults
-- TODO [#A] Add a local daemon registry and verify daemon-admin list against two live daemons
+- TODO [#A] Add retained api-key negotiation for other client types when interactive mode arrives
+- TODO [#B] Extend command/query operations beyond move and snapshot
+- TODO [#B] Define remaining client-cli startup flags and source-selection defaults
+- TODO [#C] Add a local daemon registry and verify daemon-admin list against two live daemons
 - TODO [#C] Define undo/redo edge cases when those operations become the next implementation step
-- TODO Define the open-session, join-session, and close-session request flow.
-- TODO Define the client-cli intermittent run-and-exit protocol so each invocation emits JSON and exits within a second
+- TODO Define the close-session request flow
+- TODO Define the client-cli intermittent run-and-exit protocol for command/query requests so each invocation emits JSON and exits within a second
 - TODO What are the exact CLI flags and defaults for source selection, starting level, and daemon launch?
 - TODO [#C] How do we prevent missing events between the initial snapshot response and opening the SSE subscription?
 - TODO [#C] What is the SSE endpoint, and how is its apiKey supplied (native browser EventSource cannot set Authorization headers)?
@@ -1204,11 +1211,8 @@ We are starting with a thin CLI-led slice:
 - TODO How is debug inspection authenticated without limiting an authorized full snapshot?
 - TODO What defaults and validation apply to session source inputs?
 - TODO [#C] When multiple source files exist, define the daemon files API for listing available source choices, including its endpoint, discovery scope, and response format
-- TODO What are the command status and error response formats?
-- TODO How does an intermittent client explicitly request the latest full state and board-based SHA?
 - TODO [#C] How will [browser-client.js](./browser-client.js) be loaded and configured in a browser, and will it replace or coexist with [main.js](./main.js)?
 - TODO [#C] How should automatic recovery/resync handle missed events or a broken SSE stream?
-- TODO Define and implement intermittent-client concurrency SHA checks using the dereferenced session atom
 - TODO Define how clients declare their interactive or intermittent connection model
 - TODO [#C] Implement interactive clients and their SSE transport
 - TODO [#C] Add `-i` interactive mode to [sokoban/client-cli.js](./sokoban/client-cli.js)

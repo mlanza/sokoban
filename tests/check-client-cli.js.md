@@ -2,13 +2,19 @@
 
 ## Responsibilities
 
-Runs the real platform wrapper, not imported mocks. First verifies all three CLI root help screens and admin subcommand help with `--agent`. Selects a free loopback port, launches a cold client, checks exit under one second, then invokes it again to prove the same daemon survives and is reused. A two-second kill guard detects hanging clients. Then runs the platform daemon-admin inspect wrapper to prove all three programs agree on identity and administration exits under one second. Uses the admin stop wrapper for cleanup, then proves the listener is unreachable. OS-level process killing is an emergency fallback only and does not turn a failed admin shutdown into a passing check.
+Run the real POSIX/CMD wrappers, not imported CLI entrypoints. Check root/subcommand help with `--agent`, choose a free port, self-start the daemon, and prove retained identity across separate client processes.
+
+Create two sessions backed by independent shells. Perform two legal moves in the first, inspect successive snapshots, reject stale commands with compensating snapshots, and prove the second board remains unchanged. Pure core move discovery chooses legal fixture moves; all daemon interactions use the wrappers.
+
+Reject a wrong-session API key without creating a new client. Verify minimal admin inspection, full `--atom`, diagnostic `--atom --compact`, and that inspection does not mutate game history. Startup, retained reuse, and minimal admin inspection are checked below one second, with a two-second client kill guard.
+
+Cleanup uses daemon-admin stop and proves the endpoint unreachable. OS killing is emergency fallback only and still fails the check.
 
 ## Validation
 
-`deno task check-client-cli`; prints measured startup/reuse times and daemon identity. Unix branch verified on Mac. Windows branch requires a Windows run.
+`deno task check-client-cli`. Unix wrappers verified on Mac; Windows wrappers require a Windows run.
 
 ## TODOs
 
-- TODO Extend three-program checks to daemon-admin list with two live daemons
-- TODO Exercise retained session credentials across separate invocations
+- TODO Exercise local daemon listing with two daemons at priority C
+- TODO Extend checks as command/query operations are added

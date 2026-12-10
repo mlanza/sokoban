@@ -1,6 +1,12 @@
-#!/usr/bin/env -S deno run --allow-net
+#!/usr/bin/env -S deno run --allow-net --allow-read
 
 import { Command } from "jsr:@cliffy/command";
+import { createHash } from "node:crypto";
+import _ from "../libs/atomic_/core.js";
+import $ from "../libs/atomic_/shell.js";
+import { init } from "./core.js";
+import { sokoban } from "./shell.js";
+import load from "./load.js";
 
 export function endpointOf(host, port) {
   return `http://${host}:${port}`;
@@ -18,12 +24,204 @@ export function healthData(host, port, daemonId) {
   };
 }
 
-export function requestHandler(host, port, daemonId, shutdown = null) {
-  const data = healthData(host, port, daemonId);
-  return function (request) {
-    const { pathname } = new URL(request.url);
+export function sessionSummary(session) {
+  return {
+    sessionId: session.sessionId,
+    clientCount: session.clients.length,
+    clients: session.clients.map(client => ({
+      clientId: client.clientId,
+      kind: client.kind,
+      mode: client.mode,
+      status: client.status,
+    })),
+  };
+}
+
+function shortId(prefix) {
+  return `${prefix}${crypto.randomUUID().replaceAll("-", "").slice(0, 6)}`;
+}
+
+function makeRegistry() {
+  return { sessions: new Map() };
+}
+
+export function snapshotOf(game) {
+  const world = _.deref(game);
+  const { levels: _levels, ...state } = world;
+  return {
+    state,
+    concurrency: createHash("sha256").update(JSON.stringify(world.board ?? null)).digest("hex").slice(0, 6),
+  };
+}
+
+function errorEnvelope(status, code, message, data = null) {
+  return makeEnvelope(data, { status, code, message });
+}
+
+function sessionData(session, client, daemonId, endpoint) {
+  return {
+    endpoint,
+    daemonId,
+    sessionId: session.sessionId,
+    clientId: client.clientId,
+    apiKey: client.apiKey,
+    kind: client.kind,
+    mode: client.mode,
+    ...snapshotOf(session.game),
+  };
+}
+
+function newClient() {
+  return {
+    clientId: shortId("c"),
+    apiKey: shortId("ak_"),
+    kind: "cli",
+    mode: "intermittent",
+    status: "connected",
+  };
+}
+
+async function createSession(registry, daemonId, endpoint) {
+  // Load before registration: a failed load leaves no session or client behind.
+  const game = sokoban(init({ file: "./levels.sok" }), load);
+  try {
+    await $.dispatch(game, { type: "load" });
+  } catch (error) {
+    return errorEnvelope(error instanceof Deno.errors.NotFound ? 404 : 400,
+      error instanceof Deno.errors.NotFound ? "source-not-found" : "invalid-level-selection", error.message);
+  }
+  const client = newClient();
+  const session = { sessionId: shortId("s"), game, clients: [client] };
+  registry.sessions.set(session.sessionId, session);
+  return makeEnvelope(sessionData(session, client, daemonId, endpoint));
+}
+
+function joinSession(registry, sessionId, daemonId, endpoint, apiKey = null) {
+  const session = registry.sessions.get(sessionId);
+  if (apiKey != null) {
+    const client = session?.clients.find(entry => entry.apiKey === apiKey);
+    if (client == null) {
+      return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
+    }
+    client.status = "connected";
+    return makeEnvelope(sessionData(session, client, daemonId, endpoint));
+  }
+  if (session == null) {
+    return errorEnvelope(404, "session-not-found", "The session was not found.");
+  }
+  const client = newClient();
+  session.clients.push(client);
+  return makeEnvelope(sessionData(session, client, daemonId, endpoint));
+}
+
+function operateSession(registry, sessionId, request, body, action) {
+  const session = registry.sessions.get(sessionId);
+  const authorization = request.headers.get("authorization");
+  const client = session?.clients.find(entry => authorization === `Bearer ${entry.apiKey}`);
+  if (client == null) {
+    return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
+  }
+  const snapshot = snapshotOf(session.game);
+  if (action === "snapshot") {
+    return makeEnvelope(snapshot);
+  }
+  if (body.concurrency == null) {
+    return errorEnvelope(400, "concurrency-required", "A concurrency token is required.");
+  }
+  if (body.concurrency !== snapshot.concurrency) {
+    return errorEnvelope(409, "concurrency-mismatch", "The board has changed.", { events: null, ...snapshot });
+  }
+  const command = body.command;
+  if (command?.type !== "move" || !["up", "down", "left", "right"].includes(command.details?.direction)) {
+    return errorEnvelope(400, "invalid-arguments", "This slice supports move commands with up, down, left, or right direction.");
+  }
+  // Synchronous compare and dispatch: no request can intervene between them.
+  const before = _.deref(session.game).events.length;
+  $.dispatch(session.game, command);
+  const events = _.deref(session.game).events.slice(before);
+  if (events.length === 0) {
+    return errorEnvelope(200, "no-change", "The operation made no change.");
+  }
+  return makeEnvelope({ events, concurrency: snapshotOf(session.game).concurrency });
+}
+
+function compactAtom(value) {
+  if (Array.isArray(value)) return value.map(compactAtom);
+  if (value == null || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value)
+    .filter(([key]) => key !== "levels")
+    .map(([key, child]) => [key, compactAtom(child)]));
+}
+
+function inspectData(host, port, daemonId, registry, options) {
+  return {
+    ...healthData(host, port, daemonId),
+    sessionCount: registry.sessions.size,
+    sessions: Array.from(registry.sessions.values(), session => ({
+      ...sessionSummary(session),
+      ...(options.atom ? {
+        atom: options.compact ? compactAtom(_.deref(session.game)) : _.deref(session.game),
+        compact: options.compact,
+        concurrency: snapshotOf(session.game).concurrency,
+      } : {}),
+    })),
+  };
+}
+
+function routePath(pathname) {
+  return pathname.split("/").filter(Boolean);
+}
+
+export function requestHandler(host, port, daemonId, registryOrShutdown = null, shutdown = null) {
+  let registry = registryOrShutdown;
+  if (typeof registryOrShutdown === "function") {
+    shutdown = registryOrShutdown;
+    registry = null;
+  }
+  registry ??= makeRegistry();
+
+  return async function (request) {
+    const { pathname, searchParams } = new URL(request.url);
+    const endpoint = endpointOf(host, port);
+    const [root, sessionId, action] = routePath(pathname);
+
     if (request.method === "GET" && (pathname === "/" || pathname === "/health")) {
-      return Response.json(makeEnvelope(data));
+      return Response.json(makeEnvelope(healthData(host, port, daemonId)));
+    }
+
+    if (request.method === "GET" && pathname === "/sessions") {
+      const options = { atom: searchParams.get("atom") === "true", compact: searchParams.get("compact") === "true" };
+      if (options.compact && !options.atom) {
+        return Response.json(errorEnvelope(400, "invalid-arguments", "--compact requires --atom."), { status: 400 });
+      }
+      return Response.json(makeEnvelope(inspectData(host, port, daemonId, registry, options)));
+    }
+
+    if (request.method === "POST" && pathname === "/sessions") {
+      const envelope = await createSession(registry, daemonId, endpoint);
+      return Response.json(envelope, { status: envelope.error?.status ?? 200 });
+    }
+
+    if (request.method === "POST" && root === "sessions" && sessionId != null && action === "join") {
+      const authorization = request.headers.get("authorization");
+      const envelope = joinSession(registry, sessionId, daemonId, endpoint,
+        authorization == null ? null : authorization.replace(/^Bearer /, ""));
+      return Response.json(envelope, { status: envelope.error?.status ?? 200 });
+    }
+
+    if (root === "sessions" && sessionId != null
+        && ((request.method === "GET" && action == null) || (request.method === "POST" && action === "commands"))) {
+      let body = {};
+      if (request.method === "POST") {
+        try {
+          body = await request.json();
+          if (body == null || typeof body !== "object" || Array.isArray(body)) throw new Error();
+        } catch {
+          return Response.json(errorEnvelope(400, "invalid-arguments", "Supply a JSON command object."), { status: 400 });
+        }
+      }
+      const envelope = operateSession(registry, sessionId, request, body, action ?? "snapshot");
+      return Response.json(envelope, { status: envelope.error?.status ?? 200 });
     }
 
     if (request.method === "POST" && pathname === "/shutdown" && shutdown != null) {
@@ -31,22 +229,19 @@ export function requestHandler(host, port, daemonId, shutdown = null) {
       return new Response(null, { status: 204 });
     }
 
-    return Response.json(makeEnvelope(null, {
-      status: 404,
-      code: "not-found",
-      message: "Not found.",
-    }), { status: 404 });
+    return Response.json(errorEnvelope(404, "not-found", "Not found."), { status: 404 });
   };
 }
 
 export async function startDaemon({ host = "127.0.0.1", port = 4317 } = {}) {
-  const daemonId = crypto.randomUUID().slice(0, 6);
+  const daemonId = shortId("d");
   const endpoint = endpointOf(host, port);
+  const registry = makeRegistry();
   console.error(`Sokoban daemon listening at ${endpoint}`);
   function shutdown() {
     return server.shutdown();
   }
-  const server = Deno.serve({ hostname: host, port }, requestHandler(host, port, daemonId, shutdown));
+  const server = Deno.serve({ hostname: host, port }, requestHandler(host, port, daemonId, registry, shutdown));
   return { daemonId, endpoint, server };
 }
 
@@ -56,8 +251,7 @@ if (import.meta.main) {
     .name("sokoban-daemon")
     .description(`Long-running Sokoban HTTP daemon; client and admin CLIs exit after requests.
 
-TRACER BULLET: starts with zero sessions and exposes health metadata and
-administrative shutdown only. Game session management is not implemented yet.
+TRACER BULLET: starts with zero sessions and exposes health metadata, session inspection, and administrative shutdown. Game session management is still intentionally small.
 
 Defaults to loopback port 4317. Use different ports for multiple daemons.
 Startup diagnostics go to stderr. Stop with daemon-admin stop --daemon <url>.

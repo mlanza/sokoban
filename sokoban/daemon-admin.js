@@ -3,14 +3,36 @@
 import { Command } from "jsr:@cliffy/command";
 import { fetchDaemonHealth } from "./client-cli.js";
 
-export async function inspectDaemon(endpoint, fetcher = fetch) {
-  return await fetchDaemonHealth(endpoint, function (url) {
-    return fetcher(url, { signal: AbortSignal.timeout(750) });
+async function parseEnvelope(response, message) {
+  try {
+    return await response.json();
+  } catch {
+    throw new Error(message);
+  }
+}
+
+export async function inspectDaemon(endpoint, fetcher = fetch, options = {}) {
+  if (options.compact && !options.atom) throw new Error("--compact requires --atom.");
+  const url = new URL("/sessions", endpoint);
+  if (options.atom) url.searchParams.set("atom", "true");
+  if (options.compact) url.searchParams.set("compact", "true");
+  const response = await fetcher(url, {
+    signal: AbortSignal.timeout(750),
   });
+  if (!response.ok) {
+    throw new Error(`Daemon inspection failed with status ${response.status}.`);
+  }
+  const envelope = await parseEnvelope(response, "Daemon inspection returned invalid JSON.");
+  if (envelope.error != null || envelope.data?.status !== "listening" || !Array.isArray(envelope.data.sessions)) {
+    throw new Error("The endpoint is not a compatible Sokoban daemon.");
+  }
+  return envelope.data;
 }
 
 export async function stopDaemon(endpoint) {
-  await inspectDaemon(endpoint);
+  await fetchDaemonHealth(endpoint, function (url) {
+    return fetch(url, { signal: AbortSignal.timeout(750) });
+  });
   const response = await fetch(new URL("/shutdown", endpoint), {
     method: "POST",
     signal: AbortSignal.timeout(750),
@@ -31,21 +53,25 @@ Inspect reports JSON; stop is silent on success. Neither operation starts a
 daemon or joins a game session. Failures emit JSON to stderr and exit 1.
 HTTP requests time out after 750ms. Use client-cli --new to start a local daemon.
 
-TRACER BULLET: metadata and shutdown only. Session monitoring and listing all
-locally registered daemons are the next slices; no network scanning is done.`)
+Inspect can reveal each shell's atom with --atom, and suppress level collections
+with --atom --compact. These are diagnostic views, not game commands.
+No local daemon listing or network scanning is done.`)
       .example("Inspect the default daemon", "daemon-admin inspect")
       .example("Inspect another endpoint", "daemon-admin inspect --daemon http://127.0.0.1:4318")
       .example("Stop a daemon", "daemon-admin stop --daemon http://127.0.0.1:4318")
       .throwErrors()
       .globalOption("--agent", "Agent invocation; JSON data/diagnostics, never interactive.")
       .globalOption("--daemon <url:string>", "Daemon endpoint.", { default: "http://127.0.0.1:4317" })
-      .command("inspect", `Print endpoint, daemonId, and listening status as JSON, then exit.
+      .command("inspect", `Print daemon metadata and retained session summaries as JSON, then exit.
 
 Never starts a daemon or creates a client identity. An unreachable or
 incompatible endpoint is an error: empty stdout, JSON stderr, exit 1.`)
       .example("Inspect", "daemon-admin inspect --daemon http://127.0.0.1:4317")
+      .example("Inspect shell worlds", "daemon-admin inspect --atom --compact")
+      .option("--atom", "Include each shell's dereferenced world (not its private Journal).")
+      .option("--compact", "With --atom, omit level collections from the diagnostic view; no mutation.")
       .action(async function (options) {
-        console.log(JSON.stringify(await inspectDaemon(options.daemon)));
+        console.log(JSON.stringify(await inspectDaemon(options.daemon, fetch, options)));
       })
       .command("stop", `Gracefully shut down the entire daemon, not just one game session.
 

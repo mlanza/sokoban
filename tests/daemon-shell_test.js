@@ -1,0 +1,77 @@
+import { requestHandler, snapshotOf } from "../sokoban/daemon.js";
+import { moves, init } from "../sokoban/core.js";
+import { sokoban } from "../sokoban/shell.js";
+
+function assert(value, message) {
+  if (!value) throw new Error(message);
+}
+
+Deno.test("daemon shells mutate independently; authentication and concurrency rejection preserve state", async () => {
+  const handler = requestHandler("127.0.0.1", 4317, "test-daemon");
+  async function request(path, method = "GET", key = null, body = null) {
+    const response = await handler(new Request(`http://127.0.0.1:4317${path}`, {
+      method,
+      headers: { "content-type": "application/json", ...(key == null ? {} : { authorization: `Bearer ${key}` }) },
+      ...(body == null ? {} : { body: JSON.stringify(body) }),
+    }));
+    return { status: response.status, ...await response.json() };
+  }
+  const a = (await request("/sessions", "POST")).data;
+  const b = (await request("/sessions", "POST")).data;
+  assert(a.sessionId !== b.sessionId, "Each session must have its own identity.");
+  const path = `/sessions/${a.sessionId}`;
+  const initial = JSON.stringify({ state: a.state, concurrency: a.concurrency });
+  for (const key of [null, "bad-key", b.apiKey]) {
+    const rejected = await request(`${path}/commands`, "POST", key, { concurrency: "stale" });
+    assert(rejected.status === 401 && rejected.error.code === "invalid-api-key", "API-key validation must precede concurrency.");
+  }
+  const wrongJoin = await request(`${path}/join`, "POST", b.apiKey);
+  assert(wrongJoin.status === 401, "A key cannot switch sessions.");
+  assert((await request("/sessions/unknown/join", "POST")).status === 404, "Unknown join must fail.");
+  assert((await request(`${path}/join`, "POST", "bad-key")).status === 401, "Bad retained key must not create a client.");
+  const missing = await request(`${path}/commands`, "POST", a.apiKey, { command: moves(a.state.board)[0] });
+  assert(missing.status === 400 && missing.error.code === "concurrency-required", "Moves require concurrency.");
+  assert(JSON.stringify((await request(path, "GET", a.apiKey)).data) === initial, "Rejected requests must leave the shell unchanged.");
+
+  let current = a;
+  for (let n = 0; n < 2; n++) {
+    const command = moves(current.state.board).find(command => command.type === "move");
+    assert(command != null, "Fixture must permit a move.");
+    const result = await request(`${path}/commands`, "POST", a.apiKey, { concurrency: current.concurrency, command });
+    assert(result.status === 200 && result.data.events.length === 1, "Move returns actual shell events.");
+    assert(!("state" in result.data), "Ordinary commands return events, not replacement snapshots.");
+    const next = (await request(path, "GET", a.apiKey)).data;
+    assert(next.concurrency === result.data.concurrency && next.concurrency !== current.concurrency, "Token follows the actual board.");
+    assert(next.state.events.length === current.state.events.length + 1, "Snapshot preserves shell history.");
+    const stale = await request(`${path}/commands`, "POST", a.apiKey, { concurrency: current.concurrency, command });
+    assert(stale.status === 409 && stale.error.code === "concurrency-mismatch", "Stale moves must be rejected.");
+    assert(JSON.stringify(stale.data.state) === JSON.stringify(next.state), "Mismatch returns compensating current state.");
+    assert(JSON.stringify((await request(path, "GET", a.apiKey)).data) === JSON.stringify(next), "Stale move did not happen.");
+    current = next;
+  }
+  assert(JSON.stringify((await request(`/sessions/${b.sessionId}`, "GET", b.apiKey)).data.state) === JSON.stringify(b.state), "Second session shell remains unchanged.");
+  const summary = (await request("/sessions")).data;
+  assert(summary.sessionCount === 2 && summary.sessions.every(session => session.clientCount === 1), "Rejected keys must not add sessions or clients.");
+  assert(summary.sessions.every(session => !("atom" in session)), "Normal admin inspection stays minimal.");
+  const full = (await request("/sessions?atom=true")).data;
+  const compact = (await request("/sessions?atom=true&compact=true")).data;
+  assert(full.sessions[0].atom.levels.length > 0, "--atom must reveal the dereferenced world.");
+  assert(full.sessions[0].atom.events[0].details.levels.length > 0, "Full atom retains loaded event collections.");
+  assert(!JSON.stringify(compact).includes('"levels":'), "Compact admin view suppresses nested level collections.");
+  assert(compact.sessions[0].compact === true, "Diagnostic compaction must be explicit.");
+  assert(JSON.stringify(compact.sessions[0].atom.board) === JSON.stringify(current.state.board), "Compact view keeps the board.");
+  const afterInspection = (await request(path, "GET", a.apiKey)).data;
+  assert(afterInspection.state.events[0].details.levels.length > 0, "Admin compaction must not mutate game events.");
+  assert(JSON.stringify(afterInspection) === JSON.stringify(current), "Admin inspection must not mutate game state.");
+  assert((await request("/sessions?compact=true")).status === 400, "--compact requires --atom.");
+});
+
+Deno.test("snapshot SHA depends only on board and does not leak or modify top-level levels", () => {
+  const seed = init();
+  seed.levels = [{ internal: true }];
+  const first = snapshotOf(sokoban(seed));
+  const second = snapshotOf(sokoban({ ...seed, level: 5, events: [{ type: "example", details: { levels: seed.levels } }] }));
+  assert(first.concurrency.length === 6 && first.concurrency === second.concurrency, "Metadata and event history must not affect SHA.");
+  assert(!("levels" in first.state) && seed.levels.length === 1, "Projection must not mutate the world.");
+  assert(second.state.events[0].details.levels.length === 1, "Event payloads must remain intact.");
+});

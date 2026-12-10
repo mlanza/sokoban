@@ -2,4 +2,4 @@
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-exec deno run --allow-net "$SCRIPT_DIR/../sokoban/daemon.js" "$@"
+exec deno run --allow-net --allow-read "$SCRIPT_DIR/../sokoban/daemon.js" "$@"

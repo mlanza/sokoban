@@ -1,4 +1,4 @@
-import { endpointOf, healthData, makeEnvelope, requestHandler } from "../sokoban/daemon.js";
+import { endpointOf, healthData, makeEnvelope, requestHandler, sessionSummary } from "../sokoban/daemon.js";
 
 function assert(condition, message) {
   if (!condition) {
@@ -15,6 +15,46 @@ Deno.test("daemon tracer bullet builds the expected endpoint and health payload"
     status: "listening",
   }), "Expected health payload to advertise the daemon.");
   assert(JSON.stringify(makeEnvelope(data)) === JSON.stringify({ error: null, data }), "Expected success envelope shape.");
+});
+
+Deno.test("daemon creates sessions, joins existing sessions, and summarizes retained clients", async function () {
+  const handler = requestHandler("127.0.0.1", 4317, "d3k9p2");
+  const created = await handler(new Request("http://127.0.0.1:4317/sessions", { method: "POST" }));
+  assert(created.status === 200, "Expected new sessions to open successfully.");
+  const first = await created.json();
+  assert(first.error == null, "Expected the session response to be unwrapped data.");
+  assert(first.data.endpoint === "http://127.0.0.1:4317", "Expected the daemon endpoint in the session response.");
+  assert(typeof first.data.sessionId === "string" && first.data.sessionId.length > 0, "Expected a session id.");
+  assert(typeof first.data.clientId === "string" && typeof first.data.apiKey === "string", "Expected client identity tokens.");
+  assert(first.data.kind === "cli" && first.data.mode === "intermittent", "Expected the CLI client model.");
+  assert(first.data.state.board != null && first.data.state.events[0].type === "loaded", "Expected an actual loaded shell world.");
+  assert(!("levels" in first.data.state), "Snapshots must remove only top-level levels.");
+  assert(typeof first.data.concurrency === "string" && first.data.concurrency.length === 6, "Expected a short concurrency token.");
+
+  const joined = await handler(new Request(`http://127.0.0.1:4317/sessions/${first.data.sessionId}/join`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${first.data.apiKey}` },
+    body: "{}",
+  }));
+  assert(joined.status === 200, "Expected joins to existing sessions to succeed.");
+  const second = await joined.json();
+  assert(second.error == null, "Expected the join response to be unwrapped data.");
+  assert(second.data.sessionId === first.data.sessionId, "Expected the same session to be retained.");
+  assert(second.data.clientId === first.data.clientId, "Expected the retained client identity to be reused.");
+  assert(second.data.apiKey === first.data.apiKey, "Expected the retained apiKey to be reused.");
+  assert(second.data.kind === "cli" && second.data.mode === "intermittent", "Expected the join response to keep the CLI client model.");
+
+  const list = await handler(new Request("http://127.0.0.1:4317/sessions"));
+  assert(list.status === 200, "Expected session inspection to succeed.");
+  const summary = await list.json();
+  assert(summary.error == null, "Expected the inspection response to be unwrapped data.");
+  assert(summary.data.sessionCount === 1, "Expected one retained session.");
+  assert(JSON.stringify(summary.data.sessions[0]) === JSON.stringify(sessionSummary({
+    sessionId: first.data.sessionId,
+    clients: [
+      { clientId: first.data.clientId, kind: "cli", mode: "intermittent", status: "connected" },
+    ],
+  })), "Expected the retained session summary to preserve one client identity.");
 });
 
 Deno.test("daemon tracer bullet answers health requests and rejects unknown paths", async function () {
@@ -48,7 +88,7 @@ Deno.test("daemon shutdown acknowledges before invoking process cleanup", async 
     stopped = true;
   }
   const handler = requestHandler("127.0.0.1", 4317, "d3k9p2", shutdown);
-  const response = handler(new Request("http://127.0.0.1:4317/shutdown", { method: "POST" }));
+  const response = await handler(new Request("http://127.0.0.1:4317/shutdown", { method: "POST" }));
   assert(response.status === 204 && response.body === null, "Shutdown must return an empty 204.");
   assert(!stopped, "Shutdown must not close transport before returning the acknowledgement.");
   await new Promise(resolve => setTimeout(resolve, 10));

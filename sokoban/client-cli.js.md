@@ -2,24 +2,35 @@
 
 ## Responsibilities
 
-Intermittent Deno/Cliffy client: one request, one JSON result, then exit. It passes future session credentials and concurrency between invocations; it does not retain a live client connection. [daemon.md](../daemon.md) owns the wire design.
+Intermittent Deno/Cliffy client: one operation, JSON output, then exit. No SSE, background ping, or persistent client process. The caller retains endpoint, session ID, API key, and concurrency token. [daemon.md](../daemon.md) owns the protocol.
 
 ## Current contract
 
-Launch through [bin/client-cli](../bin/client-cli.md) on Mac or `bin/client-cli.cmd` on Windows. Require exactly one of `--new` or `--session`. These flags currently validate intent only; no session is created yet. The tracer calls `/health` and prints its unwrapped data.
+Launch through [bin/client-cli](../bin/client-cli.md) or its Windows sibling. Require exactly one of `--new` and `--session <id>`.
 
-Without `--daemon`, probe the configured local host/port and start a daemon if unreachable. Reuse a reachable daemon. Explicit endpoints currently require an existing daemon. Startup readiness is retried for up to five seconds; successful warmed runs are checked against a one-second limit.
+- `--new`: daemon creates and loads an independent shell; stdout contains endpoint, daemonId, sessionId, clientId, apiKey, kind, mode, state, and concurrency
+- `--session <id>` without a key: attach a new intermittent CLI identity
+- `--session <id> --api-key <key>`: reuse the same retained identity; invalid keys never create a replacement client
+- Add `--snapshot`: authenticated shell snapshot and concurrency token
+- Add `--move up|down|left|right --concurrency <token>`: authenticated move, returning shell events and new token
 
-The spawned child is unreferenced and has null stdout/stderr. Unreferencing alone does not prevent inherited pipes from holding output collectors open. Daemon script paths use file-URL conversion for spaces and Windows paths.
+Move/snapshot require session and API key and are mutually exclusive. Credentials travel in `Authorization: Bearer <key>`. A stale command fails without mutation; its compensating state/token go to stdout and the error object goes to stderr. No-op moves emit informational JSON stderr, empty stdout, and exit 0. Session/operation failures emit JSON diagnostics and exit 1; Cliffy parser errors remain a normalization TODO.
 
-All three CLIs accept `--agent`; help remains available with that flag. Root help explains defaults, examples, output/exit behavior, and tracer limitations.
+Game snapshots remove only top-level levels; recorded loaded-event payloads remain complete. `--atom` and `--compact` belong to daemon-admin, not the game CLI.
+
+Without `--daemon`, probe local host/port, reuse a compatible daemon, or self-start when unreachable. Explicit endpoints currently require an existing daemon. Startup readiness retries for up to five seconds. A health probe is startup plumbing, not the user-visible game operation.
+
+The daemon survives client exit. The spawned child is unreferenced with null output streams; inherited pipes would otherwise hold collectors open. Script URLs use `fileURLToPath`. The daemon receives network and read permissions. Source loading uses `./levels.sok` relative to the daemon's cwd.
+
+All CLIs support `--agent --help` without starting a server. Client identities are intermittent CLI clients; interactive mode remains deferred.
 
 ## Validation
 
-[Unit tests](../tests/client-cli_test.js) exercise intent and injected transport. [Wrapper checks](../tests/check-client-cli.js) measure cold launch, reuse, identity continuity, and child survival, then clean up.
+[Unit tests](../tests/client-cli_test.js) exercise intent and injected transport. [Wrapper checks](../tests/check-client-cli.js) prove cold startup, retained identity, two independent shells, successive moves/snapshots, rejection behavior, admin views, and cleanup.
 
 ## TODOs
 
-- TODO Replace health-only invocation with create/join and retained identity operations
-- TODO Normalize CLI failures to the agreed JSON error contract
-- TODO Define self-start behavior for explicitly supplied local endpoints
+- TODO Normalize Cliffy parser errors and incompatible-service classifications
+- TODO Extend commands and queries incrementally
+- TODO Add source file, starting level, and range choices
+- TODO Define self-start behavior for explicit local endpoints

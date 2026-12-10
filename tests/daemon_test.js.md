@@ -2,7 +2,7 @@
 
 ## Coverage
 
-Endpoint formatting, health metadata, successful response envelopes, and unknown-route errors, and shutdown acknowledgement ordering through the request handler without binding a port. [Daemon contract](../sokoban/daemon.js.md).
+Endpoint formatting, health envelopes, session creation and join, retained-session inspection, and shutdown acknowledgement. These tests exercise the HTTP handler directly; they do not launch the wrapper. The retained-session summary now records each client’s `kind` and `mode` alongside `status`. [Daemon contract](../sokoban/daemon.js.md).
 
 ## Validation
 
@@ -10,4 +10,4 @@ Endpoint formatting, health metadata, successful response envelopes, and unknown
 
 ## TODOs
 
-- TODO Extend coverage as session and admin routes arrive
+- TODO Cover session-not-found and future session mutation error envelopes
