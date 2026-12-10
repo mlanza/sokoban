@@ -5,7 +5,7 @@ import {reg} from "./libs/cmd.js";
 import * as s from "./sokoban/core.js";
 import { connect, configFromSearch } from "./browser-client.js";
 import { historyCommand } from "./browser-controls.js";
-import { resetTransition } from "./browser-reset.js";
+import { resetTransition, undoResetTransition } from "./browser-reset.js";
 
 const div = dom.tag('div');
 
@@ -42,26 +42,28 @@ function submit(command, history = null) {
     historyOperation = history;
     try {
       const worker = dom.sel1("#worker", board);
-      if (command.type === "reset" && worker != null && $s.capabilities.includes("reset")) {
+      const undoingReset = command.type === "undo" && _.deref($s).events.at(-1)?.type === "resetted";
+      if ((command.type === "reset" || undoingReset) && worker != null && $s.capabilities.includes(command.type)) {
         resetting = true;
         clearTimeout(solvedTimer);
         solvedTimer = null;
         clearTimeout(walkingTimer);
         walkingTimer = null;
-        await resetTransition({
-          slump() {
-            dom.addClass(board, "resetting");
-            dom.removeClass(worker, "walk", "rewind");
-            dom.addClass(worker, "slump");
-          },
+        dom.addClass(board, "resetting");
+        dom.removeClass(worker, "walk", "rewind");
+        const transition = undoingReset ? undoResetTransition : resetTransition;
+        await transition({
+          slump() { dom.addClass(worker, "slump"); },
           hide() { dom.addClass(board, "reset-hidden"); },
+          prepareRevive() { dom.addClass(worker, "slump", "revive", "revive-paused"); },
+          revive() { dom.removeClass(worker, "revive-paused"); },
           reset() { return _.act($s, command); },
           show() {
-            dom.removeClass(worker, "slump");
+            if (!undoingReset) dom.removeClass(worker, "slump");
             dom.removeClass(board, "reset-hidden");
           },
           cleanup() {
-            dom.removeClass(worker, "slump");
+            dom.removeClass(worker, "slump", "revive", "revive-paused");
             dom.removeClass(board, "reset-hidden", "resetting");
           },
         });

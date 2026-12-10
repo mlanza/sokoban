@@ -221,6 +221,13 @@ h1 {
 #worker.slump {
   animation: slump .5s steps(5) forwards;
 }
+#worker.slump.revive {
+  animation-direction: reverse;
+  animation-fill-mode: both;
+}
+#worker.slump.revive-paused {
+  animation-play-state: paused;
+}
 [data-what="crate"] {
   background-position: 0 -64px;
 }
