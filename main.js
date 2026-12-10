@@ -5,7 +5,7 @@ import {reg} from "./libs/cmd.js";
 import * as s from "./sokoban/core.js";
 import { connect, configFromSearch } from "./browser-client.js";
 import { historyCommand } from "./browser-controls.js";
-import { resetTransition, undoResetTransition } from "./browser-reset.js";
+import { resetTransition } from "./browser-reset.js";
 
 const div = dom.tag('div');
 
@@ -13,6 +13,7 @@ const el = dom.sel1("#sokoban");
 const board = dom.sel1("#board", el);
 const lvl = dom.sel1("#lvl", el);
 const src = dom.sel1("#source", el);
+const moveCount = dom.sel1("#move-count", el);
 
 let $s;
 try {
@@ -42,8 +43,7 @@ function submit(command, history = null) {
     historyOperation = history;
     try {
       const worker = dom.sel1("#worker", board);
-      const undoingReset = command.type === "undo" && _.deref($s).events.at(-1)?.type === "resetted";
-      if ((command.type === "reset" || undoingReset) && worker != null && $s.capabilities.includes(command.type)) {
+      if (command.type === "reset" && worker != null && $s.capabilities.includes("reset")) {
         resetting = true;
         clearTimeout(solvedTimer);
         solvedTimer = null;
@@ -51,19 +51,16 @@ function submit(command, history = null) {
         walkingTimer = null;
         dom.addClass(board, "resetting");
         dom.removeClass(worker, "walk", "rewind");
-        const transition = undoingReset ? undoResetTransition : resetTransition;
-        await transition({
+        await resetTransition({
           slump() { dom.addClass(worker, "slump"); },
           hide() { dom.addClass(board, "reset-hidden"); },
-          prepareRevive() { dom.addClass(worker, "slump", "revive", "revive-paused"); },
-          revive() { dom.removeClass(worker, "revive-paused"); },
           reset() { return _.act($s, command); },
           show() {
-            if (!undoingReset) dom.removeClass(worker, "slump");
+            dom.removeClass(worker, "slump");
             dom.removeClass(board, "reset-hidden");
           },
           cleanup() {
-            dom.removeClass(worker, "slump", "revive", "revive-paused");
+            dom.removeClass(worker, "slump");
             dom.removeClass(board, "reset-hidden", "resetting");
           },
         });
@@ -96,6 +93,7 @@ function syncStatus(state) {
 
   dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
   dom.text(dom.sel1("span", lvl), level + 1);
+  dom.text(moveCount, state.moves ?? 0);
 
   if (solvedTimer != null) {
     clearTimeout(solvedTimer);

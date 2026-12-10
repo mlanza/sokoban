@@ -19,19 +19,3 @@ export async function resetTransition(effects, wait = sleep) {
     effects.cleanup();
   }
 }
-
-export async function undoResetTransition(effects, wait = sleep) {
-  try {
-    effects.hide();
-    await wait(resetTiming.fade);
-    await effects.reset(); // Undo is also dispatched through the client.
-    await wait(resetTiming.settle);
-    effects.prepareRevive(); // Keep the reversed animation's first frame paused.
-    effects.show();
-    await wait(resetTiming.fade);
-    effects.revive();
-    await wait(resetTiming.death);
-  } finally {
-    effects.cleanup();
-  }
-}

@@ -275,6 +275,7 @@ export function init({ file = null, level = 0, from = null, to = null, prev = nu
     source: null,
     levels: null,
     board: null,
+    moves: 0,
     events: [],
   };
 }
@@ -409,7 +410,7 @@ function selectWorld(state, level) {
   if (selected == null) {
     throw new Error(`Invalid level: ${level}`);
   }
-  return { ...state, ...selected };
+  return { ...state, ...selected, moves: 0 };
 }
 
 export function actuateWorld(state, event) {
@@ -428,7 +429,10 @@ export function actuateWorld(state, event) {
       if (state.board == null) {
         throw new Error("No board loaded.");
       }
-      next = { ...state, board: actuate(state.board, event) };
+      {
+        const board = actuate(state.board, event);
+        next = { ...state, board, moves: (state.moves ?? 0) + (board === state.board ? 0 : 1) };
+      }
       break;
     case "compacted":
       next = _.dissoc(state, "source", "levels", "prev", "next");
@@ -441,6 +445,25 @@ export function actuateWorld(state, event) {
 
 export function replayWorld(seed, events = []) {
   return events.reduce(actuateWorld, seed);
+}
+
+// Rehydrate a level-entry baseline from a transported world, not Journal data.
+export function checkpointWorld(state) {
+  const records = state?.events ?? [];
+  const boundary = records.findLastIndex(event => event.type === "loaded" || event.type === "selected");
+  if (boundary < 0) return state;
+  const event = records[boundary];
+  const seed = {
+    ...state,
+    level: event.type === "selected" ? event.details.level : state.level,
+    board: null,
+    levels: null,
+    source: null,
+    prev: null,
+    next: null,
+    events: [],
+  };
+  return replayWorld(seed, records.slice(0, boundary + 1));
 }
 
 // Board reduction handles movement; world reduction owns selection and reset.

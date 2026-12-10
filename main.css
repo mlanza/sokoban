@@ -28,15 +28,28 @@ h1 {
   animation: bump .25s ease-in;
   animation-delay: .5s;
 }
-#info {
+#info, #move-counter {
   position: absolute;
-  right: 5px;
   top: 5px;
-  width: 5em;
   color: white;
-  text-align: center;
   font-family: monospace;
   font-size: 5pt;
+}
+#info {
+  right: 5px;
+  width: 5em;
+  text-align: center;
+}
+#move-counter {
+  left: 5px;
+  text-align: left;
+  white-space: nowrap;
+}
+#move-count {
+  display: inline-block;
+  width: 3ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 #source {
   font-size: 4pt;
@@ -220,13 +233,6 @@ h1 {
 }
 #worker.slump {
   animation: slump .5s steps(5) forwards;
-}
-#worker.slump.revive {
-  animation-direction: reverse;
-  animation-fill-mode: both;
-}
-#worker.slump.revive-paused {
-  animation-play-state: paused;
 }
 [data-what="crate"] {
   background-position: 0 -64px;

@@ -12,7 +12,7 @@ Presentation-only orchestration for reset, used by [main.js](./main.js.md). Rece
 4. Stay hidden for 350ms so the existing 300ms position transitions finish
 5. Fade back in over 200ms
 
-Undoing a recorded reset uses the inverse presentation: fade out, dispatch and await undo while hidden, settle restored positions, prepare the reversed slump's first frame paused, fade in, then unpause the CSS animation as revival. It uses `animation-direction: reverse`, not JavaScript frame animation. Ordinary move undo retains reverse walking.
+Reset restores the shell's level-entry checkpoint and flushes both undo/redo history. It is not undoable, so there is no reset-revival animation. Ordinary move undo retains reverse walking.
 
 Cleanup always runs, including on rejection, so the board is not left hidden. Errors propagate to UI handling. `main.js` suppresses walking and ignores new input during the sequence; it never reloads the page or replaces the client.
 

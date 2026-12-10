@@ -42,7 +42,7 @@ Board reduction does not own world history, level selection, Journal, or notific
 - `loaded` installs parsed levels and establishes the configured level's board
 - `selected` changes the selected level and establishes its starting board
 - `moved` advances the active board
-- `resetted` restores the selected level's starting board from levels
+- Historical `resetted` records restore the selected level's starting board from levels for compatibility; new shell resets rewind to the Journal checkpoint rather than producing this event
 - `compacted` removes the top-level source/level/navigation fields while preserving the event record
 
 The shell validates command intent and suppresses no-op commands before recording events. The core reduces the resulting records; replay does not rerun those commands or their I/O.
@@ -53,7 +53,13 @@ Invalid domain inputs can be rejected by the pure functions without modifying th
 `replayWorld(seed, events)` reduces events in order using `actuateWorld`; `replay` exposes the same world-replay behavior.
 The seed can be the original initialized world or a later captured world followed by only its subsequent events.
 The invariant is that a seed plus its subsequent perfect event records reproduces the complete resulting world, including its event record, without file access.
-Events are not filtered or rewritten to make replay convenient. They contain the facts necessary to reproduce their transitions.
+Events are not filtered or rewritten to make replay convenient. They contain the facts necessary to reproduce their transitions. Journal reset restores an earlier world together with its matching event record; it does not append a forward reset event.
+
+`checkpointWorld(state)` reconstructs the latest loaded/selected baseline from a transported world's level-entry event prefix, using only pure reduction. It preserves configuration and historical records, restores the entry board/metadata, and performs no I/O. Seeds without a level-entry record remain their own baseline. The shell uses this for externally held world state; live Journal reset simply restores its retained revision.
+
+## Stored move counter
+
+World state contains numeric `moves`, initialized to zero. Successful movement increments its existing value by one; blocked movement leaves it unchanged. No event-history counting is used. Load/selection sets it to zero; Journal undo/redo restores the revision's counter, and checkpoint reset restores zero. Compaction preserves it. The same pure world transition used during replay updates the stored counter so replay remains consistent.
 
 ## Pure queries and domain validation
 

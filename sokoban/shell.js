@@ -1,14 +1,16 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import { IActor, ICompactible, IRevertible } from "../libs/atomic/core.js";
-import { up, down, right, left, actuate as applyEvent, actuateWorld, selection, solved } from "./core.js";
+import { up, down, right, left, actuate as applyEvent, actuateWorld, selection, solved, checkpointWorld } from "./core.js";
 
 const moveByDirection = { up, down, right, left };
 const validTriggers = ["load", "loaded", "selected"];
 const validCommands = ["load", "move", "reset", "compact", "next", "prev"];
 
 function Sokoban(seed, load = null) {
-  this.$state = $.atom(_.journal(seed));
+  const checkpoint = checkpointWorld(seed);
+  const journal = _.journal(checkpoint);
+  this.$state = $.atom(_.eq(checkpoint, seed) ? journal : _.fmap(journal, () => seed));
   this.$load = load;
   this.$world = $.map(_.deref, this.$state);
   this.$hist = $.hist(this.$world);
@@ -30,7 +32,10 @@ function trigger(self, key, options) {
 }
 
 function applyWorldEvent(self, event) {
-  $.swap(self.$state, _.fmap(_, state => actuateWorld(state, event)));
+  $.swap(self.$state, journal => {
+    const revised = _.fmap(journal, state => actuateWorld(state, event));
+    return ["loaded", "selected"].includes(event.type) ? _.flush(revised) : revised;
+  });
   return deref(self);
 }
 
@@ -64,15 +69,10 @@ async function load(self) {
 }
 
 function reset(self) {
-  const current = deref(self);
-  const selected = selection(current);
-  if (selected != null && _.eq(current.board, selected.board)
-      && current.prev === selected.prev && current.next === selected.next) {
-    return current;
-  }
-  const state = applyWorldEvent(self, { type: "resetted" });
+  // Restart the attempt, including its event record; no undoable reset event.
+  $.swap(self.$state, _.comp(_.flush, _.revert));
   emit(self, "reset");
-  return state;
+  return deref(self);
 }
 
 function compact(self) {
@@ -158,7 +158,7 @@ function events(self) {
 
 function undone(self, event) {
   // Loaded is a history boundary; policy is checked dynamically, not recorded.
-  return event != null && event.type !== "loaded";
+  return event != null && !["loaded", "selected"].includes(event.type);
 }
 
 function on(self, key, callback) {

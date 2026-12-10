@@ -1,4 +1,4 @@
-import { resetTiming, resetTransition, undoResetTransition } from "../browser-reset.js";
+import { resetTiming, resetTransition } from "../browser-reset.js";
 
 function assert(value, message) {
   if (!value) throw new Error(message);
@@ -22,19 +22,6 @@ Deno.test("reset presentation completes death, fades out, awaits command, settle
   await sequence;
   assert(JSON.stringify(steps) === JSON.stringify(["slump", 750, "hide", 200, "reset-start", "reset-end", 350, "show", 200, "cleanup"]), "Reset must finish and position slides settle before fade-in.");
   assert(resetTiming.death > 500 && resetTiming.settle > 300, "Timing must allow the existing CSS animations to complete.");
-});
-
-Deno.test("undo reset reverses the presentation: hidden undo, settle, fade-in, then CSS revival", async () => {
-  const steps = [];
-  await undoResetTransition({
-    hide() { steps.push("hide"); },
-    async reset() { steps.push("undo"); },
-    prepareRevive() { steps.push("paused-revival"); },
-    show() { steps.push("show"); },
-    revive() { steps.push("revive"); },
-    cleanup() { steps.push("cleanup"); },
-  }, async ms => { steps.push(ms); });
-  assert(JSON.stringify(steps) === JSON.stringify(["hide", 200, "undo", 350, "paused-revival", "show", 200, "revive", 750, "cleanup"]), "Undo must reverse reset without sliding visible pieces or restarting forward death.");
 });
 
 Deno.test("reset failure always cleans up the hidden board and propagates the error", async () => {

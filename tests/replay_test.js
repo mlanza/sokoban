@@ -83,8 +83,8 @@ Deno.test("load, moves, next, prev, and reset form a replayable progression", as
   equal(replayWorld(captured, transported(state.events.slice(captured.events.length))), state,
     "Later captured state plus subsequent events must reproduce the world.");
   equal(state.events.map(event => event.type),
-    ["loaded", "moved", "selected", "moved", "selected", "moved", "resetted"],
-    "History must preserve logical progression across levels.");
+    ["loaded", "moved", "selected", "moved", "selected"],
+    "Reset discards the current attempt but preserves records preceding its checkpoint.");
 });
 
 Deno.test("blocked movement and out-of-range navigation do not add events", async function () {
@@ -115,6 +115,7 @@ Deno.test("compacted worlds can reset and navigate using recorded loaded levels"
   assert(_.deref(game) === compacted, "Repeated compaction must be a no-op.");
   moveOnce(game);
   _.act(game, { type: "reset" });
+  assert("levels" in _.deref(game), "Reset restores the entire pre-compaction checkpoint.");
   assertReplay(seed, game);
   _.act(game, { type: "next" });
   assert(_.deref(game).level === 1, "Record supplies the levels needed after compaction.");

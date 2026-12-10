@@ -4,11 +4,15 @@
 
 Browser entry point: DOM rendering, controls, animation, solved labels, and delayed level progression. Selects a browser client at the edge through [browser-client.js](./browser-client.js.md); no longer constructs or loads a shell directly. Pure game rules remain in core.js and operational state stays behind the client interface.
 
+## Move counter
+
+The upper-left counter displays `world.moves` directly, never counts event records. It shares the Level marker's font and has a fixed three-character numeric slot with right-aligned digits, keeping the word `moves` stationary. The world counter changes only on registered board movement and is restored by history operations/checkpoint reset.
+
 ## Client integration
 
 Wait for `connect` to return a ready client, then subscribe to current/prior worlds for rendering. The default or explicit embedded adapter preserves the existing game, level/range options, and controls. Connection failures show a visible alert and do not silently switch backends.
 
-Escape/reset uses the [Browser Reset Transition](./browser-reset.js.md): play slump and hold its final frame, fade out, invoke and await reset, allow position slides to settle while hidden, then fade back in. It cancels walking/solved timers, suppresses walking during respawn, ignores new input during the transition, and always cleans up without reloading the page or replacing the client. Unsupported reset capabilities do not animate. Undo detects a last recorded `resetted` event and uses the inverse fade/hidden-undo/revival sequence; ordinary move undo continues to use reverse walking.
+Escape/reset uses the [Browser Reset Transition](./browser-reset.js.md): play slump and hold its final frame, fade out, invoke and await reset, allow position slides to settle while hidden, then fade back in. It cancels walking/solved timers, suppresses walking during respawn, ignores new input during the transition, and always cleans up without reloading the page or replacing the client. Unsupported reset capabilities do not animate. Reset restores a level-entry checkpoint and flushes history, so undo/redo cannot revive the abandoned attempt. Ordinary move undo continues to use reverse walking.
 
 Commands are serialized through a promise queue so async implementations can share the same controls. History-operation context lasts until command completion, preserving rewind animation and cancellation of solved-level progression. Unavailable history remains silent; other failures report diagnostics. Automatic progression requires the client's next capability.
 
