@@ -2,7 +2,9 @@
 
 ## Responsibilities
 
-Intermittent Deno/Cliffy client: one operation, JSON output, then exit. No SSE, background ping, or persistent client process. The caller retains endpoint, session ID, API key, and concurrency token. [daemon.md](../daemon.md) owns the protocol.
+Intermittent Deno/Cliffy client: one operation, JSON output, then exit. No SSE, background ping, or persistent client process in its default mode. The caller retains endpoint, session ID, API key, and concurrency token. [daemon.md](../daemon.md) owns the protocol.
+
+`-i`/`--interactive` is a separate composition path in the same entry point, for humans at a terminal: it delegates to the [TUI](./tui.js.md) shell over the shared interactive client (the same client contract and commands as the browser, configured with a `cli/interactive` identity). The intermittent path above is unchanged and the two paths share no operation logic; interactive flags cannot combine with intermittent operation flags, and `-i` requires a TTY (with `--agent`, use the intermittent operations instead). Journey: `-i` was a deferred backlog item while the browser interactive client was built first; once that client proved host-generic, the TUI became a second host for it rather than a second implementation.
 
 ## Current contract
 
@@ -23,14 +25,15 @@ Without `--daemon`, probe local host/port, reuse a compatible daemon, or self-st
 
 The daemon survives client exit. The spawned child is unreferenced with null output streams; inherited pipes would otherwise hold collectors open. Script URLs use `fileURLToPath`. The daemon receives network and read permissions. Source loading resolves the requested file relative to the daemon's cwd (default `./level-data/levels.sok`).
 
-All CLIs support `--agent --help` without starting a server. Client identities are intermittent CLI clients; interactive mode remains deferred.
+- `-i`/`--interactive`: attach `--new` (creating the session first, source choices allowed) or `--session <id> --api-key <key>` (required) to the [TUI](./tui.js.md). The TUI mints a distinct `cli/interactive` identity authorized by the supplied key, renders board/status/event views above a pinned entry line, redraws whole frames on state change (no animation), accepts arrow-key moves and typed commands (`move <direction>`, `next`, `prev`, `reset`, `undo`, `redo`, `quit`), and disconnects its minted identity on exit. Intermittent operation flags are rejected alongside `-i`
+
+All CLIs support `--agent --help` without starting a server. Default client identities are intermittent CLI clients; `-i` identities are interactive.
 
 ## Validation
 
-[Unit tests](../tests/client-cli_test.js) exercise intent and injected transport. [Wrapper checks](../tests/check-client-cli.js) prove cold startup, retained identity, two independent shells, successive moves/snapshots, rejection behavior, admin views, and cleanup.
+[Unit tests](../tests/client-cli_test.js) exercise intent (including interactive intent), injected transport, and operation selection. [Wrapper checks](../tests/check-client-cli.js) prove cold startup, retained identity, two independent shells, successive moves/snapshots, rejection behavior, admin views, and cleanup. [TUI tests](../tests/tui_test.js) cover the interactive shell and shared-client `cli/interactive` minting; a spawned-daemon smoke with injected keys proved the real TUI path end to end.
 
 ## TODOs
 
-- TODO [#C] Wire `-i` interactive mode to the [TUI](./tui.js.md) shell as a separate composition path
 - TODO Normalize Cliffy parser errors and incompatible-service classifications
 - TODO Define self-start behavior for explicit local endpoints

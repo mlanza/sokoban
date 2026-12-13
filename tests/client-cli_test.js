@@ -1,4 +1,4 @@
-import { commandOf, connectSession, ensureDaemonHealth, fetchDaemonHealth, healthUrl, launchIntentOf, normalizeDaemonUrl, operateSession } from "../sokoban/client-cli.js";
+import { commandOf, connectSession, ensureDaemonHealth, fetchDaemonHealth, healthUrl, interactiveIntentOf, launchIntentOf, normalizeDaemonUrl, operateSession } from "../sokoban/client-cli.js";
 
 function assert(condition, message) {
   if (!condition) {
@@ -164,6 +164,16 @@ Deno.test("client CLI sends status queries to the queries route without concurre
   });
   assert(sent.url === "http://example.test:4317/sessions/s1/queries" && sent.init.method === "POST", "Expected status query POST.");
   assert(sent.init.body === JSON.stringify({ query: { type: "status" } }), "Expected status query body with no concurrency.");
+});
+
+Deno.test("client CLI interactive intent reuses launch intent and rejects intermittent operations", function () {
+  assert(JSON.stringify(interactiveIntentOf({ session: "s1", apiKey: "k" })) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected interactive join intent.");
+  assert(JSON.stringify(interactiveIntentOf({ new: true, from: 2 })) === JSON.stringify({ mode: "new", source: { from: 2 } }), "Expected interactive new-session intent with source choices.");
+  for (const options of [{ session: "s1", apiKey: "k", move: "up" }, { session: "s1", apiKey: "k", snapshot: true }]) {
+    let error = null;
+    try { interactiveIntentOf(options); } catch (caught) { error = caught; }
+    assert(error != null && error.message.includes("cannot combine"), "Expected intermittent flags to be rejected with -i.");
+  }
 });
 
 Deno.test("client CLI sends source choices in the new-session request body", async function () {

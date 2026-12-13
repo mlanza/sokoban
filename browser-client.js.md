@@ -2,7 +2,9 @@
 
 ## Responsibilities
 
-Composition boundary used by [main.js](./main.js). Select an embedded or daemon browser client through explicit dynamic imports. No DOM, game rules, or daemon process management. [Adapter implementations](./clients/interactive-client.js.md) share the contract below; [daemon.md](./daemon.md) owns the broader browser tracer plan.
+Composition boundary used by [main.js](./main.js). Select an embedded or daemon browser client through explicit dynamic imports. No DOM, game rules, or daemon process management. [Adapter implementations](./clients/interactive-client.js.md) share the contract below; [daemon.md](./daemon.md) owns the broader browser tracer plan. This module is only the browser *host* side (URL configuration, remembered keys, explicit module selection); the interactive client it selects is host-generic and also serves the interactive CLI, which configures its own `cli` identity kind instead of browser.
+
+Journey: this selection layer began with a read-only daemon fixture and honest not-yet-implemented errors. Real attachment, SSE mirroring, and writes landed behind the same `connect(config)` seam without changing `main.js`’s contract — which is how the shared client underneath proved generic enough to rename from browser client to interactive client.
 
 ## Shared contract
 

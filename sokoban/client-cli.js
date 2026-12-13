@@ -2,6 +2,10 @@
 
 import { Command } from "jsr:@cliffy/command";
 import { fileURLToPath } from "node:url";
+import _ from "../libs/atomic_/core.js";
+import $ from "../libs/atomic_/shell.js";
+import { connect as connectInteractive } from "../clients/daemon-client.js";
+import { runTui } from "./tui.js";
 
 const defaultHost = "127.0.0.1";
 const defaultPort = 4317;
@@ -191,6 +195,13 @@ export async function operateSession(url, options, fetcher = fetch) {
   return await parseEnvelope(response, "The endpoint is not a compatible Sokoban daemon.");
 }
 
+export function interactiveIntentOf(options = {}) {
+  if (commandOf(options) != null) {
+    throw new CliError("Interactive mode (-i) cannot combine with an intermittent operation flag.");
+  }
+  return launchIntentOf(options);
+}
+
 function exitWithError(err) {
   console.error(JSON.stringify(err.diagnostic ?? {
     status: err instanceof CliError ? 400 : 503,
@@ -214,7 +225,9 @@ Use exactly one operation with --session and --api-key: --snapshot, or a command
 (--move, --next, --prev, --reset, --undo, --redo) with the previous --concurrency token,
 or --disconnect / --close <soft|hard> (silent on success).
 Moves/navigation return events and a token; snapshots, undo/redo, and reset return state and a token.
-The CLI is intermittent and uses no SSE.
+The CLI is intermittent and uses no SSE unless -i is given: -i runs the interactive TUI
+(attach with --new or --session plus --api-key, needs a terminal) over the same daemon
+session model as the browser client, with arrow-key moves and typed commands.
 
 Without --daemon, reuse the local host/port or start a daemon there if absent.
 An explicitly supplied --daemon currently requires an already running daemon.
@@ -227,10 +240,12 @@ Local startup may retry readiness for up to five seconds.`)
     .example("Choose a local port", "client-cli --new --port 4318")
     .example("Connect to an existing endpoint", "client-cli --new --daemon http://127.0.0.1:4317")
     .example("Start at level 3 of a range", "client-cli --new --from 2 --to 5 --level 3")
+    .example("Interactive TUI", "client-cli -i --session s7h1q8 --api-key <key>")
     .globalOption("--agent", "Agent invocation; one JSON result, no prompts or automatic game retries.")
     .option("--daemon <url:string>", "Existing daemon URL; suppress local self-start.")
     .option("--host <host:string>", "Local daemon host.", { default: defaultHost })
     .option("--port <port:number>", "Local daemon port.", { default: defaultPort })
+    .option("-i, --interactive", "Run the interactive TUI against a session instead of one intermittent operation.")
     .option("--new", "Declare new-session intent.")
     .option("--session <id:string>", "Declare join intent; mutually exclusive with --new.")
     .option("--api-key <key:string>", "Retained client identity token for a joined session.")
@@ -252,13 +267,41 @@ Local startup may retry readiness for up to five seconds.`)
     .option("--level <level:number>", "With --new, starting level (1-based) within the requested range.")
     .action(async options => {
       try {
+        if (options.interactive && (!Deno.stdin.isTerminal() || !Deno.stdout.isTerminal())) {
+          throw new CliError("Interactive mode needs a terminal; run without -i for intermittent JSON operations.");
+        }
         const intent = launchIntentOf(options);
         const operation = commandOf(options) != null;
         const daemonUrl = options.daemon != null ? normalizeDaemonUrl(options.daemon) : daemonUrlOf(options.host, options.port);
         if (options.daemon == null) {
           await ensureDaemonHealth({ host: options.host, port: options.port, daemon: null }, { fetcher: fetch });
         }
-        if (operation) {
+        if (options.interactive) {
+          const interactiveIntent = interactiveIntentOf(options);
+          let sessionId = interactiveIntent.sessionId ?? null;
+          let apiKey = interactiveIntent.apiKey ?? null;
+          if (interactiveIntent.mode === "new") {
+            const created = await connectSession(daemonUrl, interactiveIntent);
+            sessionId = created.sessionId;
+            apiKey = created.apiKey;
+            console.error(JSON.stringify({ sessionId, endpoint: daemonUrl }));
+          } else if (apiKey == null) {
+            throw new CliError("Interactive join requires --api-key.");
+          }
+          const client = await connectInteractive({
+            backend: "daemon",
+            daemon: { endpoint: daemonUrl, sessionId, apiKey, kind: "cli", mode: "interactive" },
+          });
+          try {
+            await runTui({ client: {
+              getState: () => _.deref(client),
+              onChange: callback => $.sub(client, callback),
+              act: command => _.act(client, command),
+            } });
+          } finally {
+            await client.close();
+          }
+        } else if (operation) {
           const envelope = await operateSession(daemonUrl, options);
           if (envelope.data != null) console.log(JSON.stringify(envelope.data));
           if (envelope.error != null) {

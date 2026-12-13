@@ -9,11 +9,12 @@ Interactive terminal front-end for a daemon session: the browser-client model (s
 
 The shared interactive client ([daemon-client.js](../clients/daemon-client.js) over the [interactive-client.js](../clients/interactive-client.js) facade) is reused unchanged: each host configures its identity kind at connect time — browser attachments declare `browser/interactive`, the interactive CLI declares `cli/interactive`.
 
+Journey: this layer was designed after the browser interactive client existed, by asking whether that client was tied to browsers enough to block CLI reuse. It was not — facade and transport are host-generic, so the TUI became a second host (terminal instead of DOM) rather than a second client implementation, and the shared modules were renamed accordingly (see [Client Adapters](../clients/interactive-client.js.md)). `client-cli -i` is the only composition point that knows both the CLI flags and this shell; intermittent CLI logic is not shared with it.
+
 ## Validation
 
-[TUI tests](../tests/tui_test.js) cover view rendering, command parsing, the shell with a fake client/key stream (redraw, pinned input, restore), and cli/interactive minting through the shared transport. Browser and intermittent CLI suites guard the shared pieces.
+[TUI tests](../tests/tui_test.js) cover view rendering, command parsing, the shell with a fake client/key stream (redraw, pinned input, restore), and cli/interactive minting through the shared transport. Browser and intermittent CLI suites guard the shared pieces, and a spawned-daemon smoke with injected keys proved arrow moves landing in the daemon through the real transport with the identity disconnecting on close.
 
 ## TODOs
 
-- TODO Wire `client-cli -i` to this shell as a separate composition path
 - TODO Exercise the real TTY path manually against a live daemon and record receipts in ignored `.work/`

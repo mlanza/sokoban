@@ -1189,7 +1189,7 @@ Concurrency is six hexadecimal characters from SHA-256 over the board's JSON rep
 
 ### Browser adapter seam
 
-The first browser seam is implemented through [Browser Client Selection](./browser-client.js.md) and [Client Adapters](./clients/interactive-client.js.md). `main.js` uses a common ready-state factory and Atomic protocols rather than creating its own shell. Explicit `?backend=embedded` and the default browser URL both use the existing embedded game. The daemon serves authenticated SSE streams (race-safe initial snapshot, appended-event frames, snapshot fallback for history operations), mints distinct browser/interactive identities on declared joins authorized by a valid session key, and answers local CORS preflight. The browser daemon adapter performs real attachment and writes: it mints its browser identity, attaches at the stream snapshot, mirrors live events (deduplicated by eventId) without loading a local game, and issues tracked-concurrency HTTP commands. A headless Chrome check against a spawned daemon proved daemon-mode rendering, URL apiKey stripping, browser writes landing, and daemon-side moves updating the page over SSE.
+The first browser seam is implemented through [Browser Client Selection](./browser-client.js.md) and [Client Adapters](./clients/interactive-client.js.md). `main.js` uses a common ready-state factory and Atomic protocols rather than creating its own shell. Explicit `?backend=embedded` and the default browser URL both use the existing embedded game. The daemon serves authenticated SSE streams (race-safe initial snapshot, appended-event frames, snapshot fallback for history operations), mints distinct browser/interactive identities on declared joins authorized by a valid session key, and answers local CORS preflight. The browser daemon adapter performs real attachment and writes: it mints its browser identity, attaches at the stream snapshot, mirrors live events (deduplicated by eventId) without loading a local game, and issues tracked-concurrency HTTP commands. A headless Chrome check against a spawned daemon proved daemon-mode rendering, URL apiKey stripping, browser writes landing, and daemon-side moves updating the page over SSE. The shared client was then generalized from browser client to interactive client (facade and daemon transport renamed host-generic, each host configuring its identity kind), and `client-cli -i` runs it under a terminal [TUI](./sokoban/tui.js.md) — pure views plus a redraw-only shell, no animation — as a separate composition path from the intermittent CLI.
 
 ### Validation and component ownership
 
@@ -1208,7 +1208,6 @@ The next work is interactive daemon-backed browser play, driven in the order bel
 - TODO [#C] Add a local daemon registry and verify daemon-admin list against two live daemons
 - TODO How is debug inspection authenticated without limiting an authorized full snapshot?
 - TODO [#C] When multiple source files exist, define the daemon files API for listing available source choices, including its endpoint, discovery scope, and response format
-- TODO [#C] Add `-i` interactive mode to [sokoban/client-cli.js](./sokoban/client-cli.js)
 - TODO [#C] Decide whether an omitted source file should return an error when multiple source files exist
 - TODO [#C] config files and other non-CLI config sources
 - TODO [#C] TLS / `https`
