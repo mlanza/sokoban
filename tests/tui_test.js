@@ -73,6 +73,8 @@ Deno.test("shell drops the right column when declared minimums exceed the termin
   const wide = [];
   await runTui({ client, views: [boardStub, sideStub], keys: quitKeys(), write: text => wide.push(text), size: () => ({ columns: 30, rows: 10 }) });
   assert(wide.map(stripAnsi).join("\n").match(/BOARD\s+EVENTS/) != null, "Wide terminal docks the right column beside the board.");
+  const wideLine = wide.map(stripAnsi).join("\n").split("\n").find(line => line.includes("EVENTS"));
+  assert(wideLine.replaceAll("\r", "").length === 30, "Right column is flush with the right edge of the terminal.");
 });
 
 Deno.test("TUI command line parses the same commands the browser issues", () => {

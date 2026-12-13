@@ -117,10 +117,13 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
     const leftLines = activeMain.flatMap(callView);
     const rightLines = activeRight.flatMap(callView);
     const leftWidth = Math.max(0, ...leftLines.map(visibleLength));
+    const rightWidth = Math.max(0, ...rightLines.map(visibleLength));
+    const gutter = viewport?.columns == null ? 2 : Math.max(2, viewport.columns - leftWidth - rightWidth);
     const lines = Array.from({ length: Math.max(leftLines.length, rightLines.length) }, (_unused, index) => {
       const left = leftLines[index] ?? "";
       if (rightLines[index] == null) return left;
-      return `${left}${" ".repeat(leftWidth - visibleLength(left))}  ${rightLines[index]}`;
+      const right = `${" ".repeat(rightWidth - visibleLength(rightLines[index]))}${rightLines[index]}`;
+      return `${left}${" ".repeat(leftWidth - visibleLength(left))}${" ".repeat(gutter)}${right}`;
     });
     if (showNotice) lines.push(notice);
     const atCursor = buffer[cursor] ?? " ";
