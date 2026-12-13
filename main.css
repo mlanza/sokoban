@@ -351,6 +351,7 @@ body.skin-auto52 [data-what] {
 }
 body.skin-auto52 #worker {
   background-image: url(./images/auto52/dudeset.png);
+  margin-top: -3px;
 }
 #worker[data-facing="left"] {
   transform: scaleX(-1);
