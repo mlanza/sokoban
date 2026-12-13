@@ -128,11 +128,11 @@ Say this during the demo, as the boards fall. As each of the first three levels'
 
 **Third board falls:**
 
-> "And because the running game announces its changes instead of owning a screen, any interface can attach to it. Your browser window is one: it watches the announcements and draws the tiles you recognize. Out here, I am another: I send one move at a time and read back plain structured answers. Same game, two very different seats. And that clean split is what makes agentic operations sane: the agent is not impersonating a person at the keyboard, and it is not reaching inside the human's program. It has its own proper surface, issuing the same commands, getting the same answers, leaving the same track. That clean separation of concerns is the real prize."
+> "And because the running game announces its changes instead of owning a screen, any interface can attach to it. Your browser window is one: it watches the announcements and draws the tiles you recognize. Out here, I operate a command line interface: I send one move at a time and read back structured answers. Same game, different seats. And that clean split is what makes agentic operations sane: the agent is not impersonating a person at the keyboard, and it is not reaching inside the human's program. It has its own proper surface, issuing the same commands, getting the same answers, controlling the very same session. That clean separation of concerns is the real prize."
 
 **Fourth board, nearly done:**
 
-> "That is the whole idea — and Sokoban was small on purpose, just to make it easy to present. Build the logic once, as a headless core wrapped in a small shell, and then let everyone connect the way that suits them. You get the familiar picture, with arrows under your fingers. An agent gets the precise, machine-readable surface it prefers. The agent is not reaching into the human's game from outside — it is playing in the same running session, in plain sight."
+> "That is the whole idea — and Sokoban was small on purpose, an easy demo. Build the logic once, as a headless core, and then wrap it with different clients with different APIs. You can drive the game from a keyboard with your hands. An agent the text-based surface it prefers. The agent doesn't have to reach into the human's game from outside — and yet it has exactly what it needs to participate in the same session."
 
 **A few moves from the end — pause, do not finish it:**
 
