@@ -64,6 +64,10 @@ export function boardView(state) {
   return lines;
 }
 
+boardView.minimum = state => state?.board == null
+  ? { width: "(no board loaded)".length, height: 1 }
+  : { width: state.board.fixtures?.[0]?.length ?? 0, height: state.board.fixtures?.length ?? 0 };
+
 export function statusView(state) {
   if (state?.board == null) return ["(no board loaded)"];
   const { board } = state;
@@ -72,6 +76,8 @@ export function statusView(state) {
   const worker = board.worker == null ? "?" : `(${board.worker[0]},${board.worker[1]})`;
   return [`Level ${(state.level ?? 0) + 1} · moves ${state.moves ?? 0} · worker ${worker} · crates ${onDests}/${board.dests?.length ?? 0} on destinations${solved(board) ? " · Solved!" : ""}`];
 }
+
+statusView.minimum = state => ({ width: statusView(state)[0]?.length ?? 0, height: 1 });
 
 export function describeEvent(event, state) {
   if (event == null) return "(no events yet)";
@@ -113,6 +119,12 @@ export function eventListView(state, viewport = null) {
   return lines;
 }
 eventListView.placement = "right";
+eventListView.minimum = state => {
+  const events = state?.events ?? [];
+  const header = `events ${Math.min(1, events.length)}/${events.length}`;
+  const lastEntry = events.length === 0 ? "" : `${events.length}. ${describeListEvent(events.at(-1))}`;
+  return { width: Math.max(header.length, lastEntry.length), height: events.length === 0 ? 1 : 2 };
+};
 
 export const defaultViews = Object.freeze([boardView, statusView, eventListView]);
 

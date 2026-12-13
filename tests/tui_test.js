@@ -50,6 +50,32 @@ Deno.test("event list view shows the most recent events that fit with a displaye
   assert(interactiveViews()[2] === eventListView, "Standard stack docks the event list instead of a last-event line.");
 });
 
+Deno.test("views declare their minimum size from state", () => {
+  equal(boardView.minimum(fixtureState), { width: 3, height: 3 }, "Board minimum is its fixture dimensions.");
+  const statusMin = statusView.minimum(fixtureState);
+  assert(statusMin.height === 1 && statusMin.width === statusView(fixtureState)[0].length, "Status minimum is its one line.");
+  equal(eventListView.minimum({ events: [] }), { width: 10, height: 1 }, "Empty event list minimum is its header.");
+  const listMin = eventListView.minimum(fixtureState);
+  assert(listMin.height === 2 && listMin.width >= "events 1/2".length, "Event list minimum covers header plus an entry.");
+});
+
+Deno.test("shell drops the right column when declared minimums exceed the terminal width", async () => {
+  const boardStub = Object.assign(() => ["BOARD"], { minimum: () => ({ width: 10, height: 2 }) });
+  const sideStub = Object.assign(() => ["EVENTS"], { placement: "right", minimum: () => ({ width: 10, height: 2 }) });
+  const client = { getState: () => fixtureState, onChange: () => () => {}, async act() {} };
+  async function* quitKeys() {
+    for (const ch of "quit") yield { key: ch };
+    yield { key: "enter" };
+  }
+  const narrow = [];
+  await runTui({ client, views: [boardStub, sideStub], keys: quitKeys(), write: text => narrow.push(text), size: () => ({ columns: 15, rows: 10 }) });
+  const narrowText = narrow.map(stripAnsi).join("\n");
+  assert(narrowText.includes("BOARD") && !narrowText.includes("EVENTS"), "Narrow terminal drops the right column but keeps the board.");
+  const wide = [];
+  await runTui({ client, views: [boardStub, sideStub], keys: quitKeys(), write: text => wide.push(text), size: () => ({ columns: 30, rows: 10 }) });
+  assert(wide.map(stripAnsi).join("\n").match(/BOARD\s+EVENTS/) != null, "Wide terminal docks the right column beside the board.");
+});
+
 Deno.test("TUI command line parses the same commands the browser issues", () => {
   equal(parseCommandLine("move right"), { type: "move", details: { direction: "right" } }, "Expected typed move command.");
   equal(parseCommandLine("--move up"), { type: "move", details: { direction: "up" } }, "Expected intermittent flag spelling to parse the same.");
@@ -94,7 +120,7 @@ Deno.test("TUI shell redraws on arrow moves and typed commands, pins input at th
     yield { key: "enter" };
   }
   const frames = [];
-  await runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 24, rows: 8 }), kbd: true });
+  await runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 80, rows: 8 }), kbd: true });
   equal(acted, [
     { type: "move", details: { direction: "up" } },
     { type: "undo" },
@@ -129,7 +155,7 @@ Deno.test("TUI shell is command-driven by default and ignores arrow keys until -
     for (const ch of "quit") yield { key: ch };
     yield { key: "enter" };
   }
-  await runTui({ client, keys: keys(), write: () => {}, size: () => ({ columns: 24, rows: 8 }) });
+  await runTui({ client, keys: keys(), write: () => {}, size: () => ({ columns: 80, rows: 8 }) });
   equal(acted, [{ type: "move", details: { direction: "up" } }], "Only the typed command acts; the arrow key is ignored without kbd.");
 });
 
@@ -157,7 +183,7 @@ Deno.test("TUI renders external updates while a command is in flight and keeps t
     yield { key: "enter" };
   }
   const frames = [];
-  const done = runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 24, rows: 8 }) });
+  const done = runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 80, rows: 8 }) });
   for (let i = 0; i < 100 && resolveAct == null; i++) await new Promise(resolve => setTimeout(resolve, 1));
   assert(resolveAct != null, "Typed command should be in flight.");
   state = { ...fixtureState, moves: 99 };
@@ -181,7 +207,7 @@ Deno.test("TUI entry cursor blinks by toggling its block rendering", async () =>
     yield { key: "enter" };
   }
   const frames = [];
-  await runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 24, rows: 8 }), blinkMs: 5 });
+  await runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 80, rows: 8 }), blinkMs: 5 });
   assert(frames.some(frame => frame.includes(">") && frame.includes("\x1b[7m")), "Cursor block renders in the on phase.");
   assert(frames.some(frame => frame.includes(">") && !frame.includes("\x1b[7m")), "Cursor block disappears in the off phase.");
 });
@@ -200,7 +226,7 @@ Deno.test("TUI shell maps Ctrl-Z/Ctrl-Y history keys like the browser", async ()
     for (const ch of "quit") yield { key: ch };
     yield { key: "enter" };
   }
-  await runTui({ client, keys: keys(), write: () => {}, size: () => ({ columns: 24, rows: 8 }) });
+  await runTui({ client, keys: keys(), write: () => {}, size: () => ({ columns: 80, rows: 8 }) });
   equal(acted.map(command => command.type), ["undo", "redo", "redo"], "Ctrl-Z undoes; Ctrl-Y and Ctrl-Shift-Z redo, matching browser-controls.");
 });
 

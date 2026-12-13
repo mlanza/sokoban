@@ -89,16 +89,37 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
   function render() {
     const state = client.getState();
     const viewport = size() ?? null;
+    const columns = viewport?.columns ?? Infinity;
+    const rowsLimit = viewport?.rows ?? Infinity;
     const callView = view => view(state, viewport);
-    const leftLines = views.filter(view => view.placement !== "right").flatMap(callView);
-    const rightLines = views.filter(view => view.placement === "right").flatMap(callView);
+    // Layout by declared minimums: keep dropping optional views (right
+    // column first, then the notice, then secondary main views) until the
+    // stack fits; the first main view (the board) is never dropped.
+    let activeMain = views.filter(view => view.placement !== "right");
+    let activeRight = views.filter(view => view.placement === "right");
+    let showNotice = notice !== "";
+    const minimumOf = view => view.minimum?.(state) ?? { width: 0, height: 1 };
+    const widthNeed = () => Math.max(0, ...activeMain.map(view => minimumOf(view).width))
+      + (activeRight.length > 0 ? 2 + Math.max(0, ...activeRight.map(view => minimumOf(view).width)) : 0);
+    const heightNeed = () => Math.max(
+      activeMain.reduce((sum, view) => sum + minimumOf(view).height, 0),
+      activeRight.reduce((sum, view) => sum + minimumOf(view).height, 0),
+    ) + (showNotice ? 1 : 0) + 1;
+    while (widthNeed() > columns || heightNeed() > rowsLimit) {
+      if (activeRight.length > 0) activeRight.pop();
+      else if (showNotice) showNotice = false;
+      else if (activeMain.length > 1) activeMain.pop();
+      else break;
+    }
+    const leftLines = activeMain.flatMap(callView);
+    const rightLines = activeRight.flatMap(callView);
     const leftWidth = Math.max(0, ...leftLines.map(visibleLength));
     const lines = Array.from({ length: Math.max(leftLines.length, rightLines.length) }, (_unused, index) => {
       const left = leftLines[index] ?? "";
       if (rightLines[index] == null) return left;
       return `${left}${" ".repeat(leftWidth - visibleLength(left))}  ${rightLines[index]}`;
     });
-    if (notice !== "") lines.push(notice);
+    if (showNotice) lines.push(notice);
     const atCursor = buffer[cursor] ?? " ";
     const shownCursor = cursorVisible ? `\x1b[7m${atCursor}\x1b[0m` : atCursor;
     const input = `> ${buffer.slice(0, cursor)}${shownCursor}${buffer.slice(cursor + 1)}`;
@@ -125,6 +146,7 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
     schedule();
   }, blinkMs);
   blinkTimer?.unref?.();
+  try { Deno.addSignalListener("SIGWINCH", schedule); } catch {}
   out(ALT_ON);
   const unsubscribe = client.onChange(schedule);
   render();
@@ -213,6 +235,7 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
     }
   } finally {
     if (blinkTimer != null) clearInterval(blinkTimer);
+    try { Deno.removeSignalListener("SIGWINCH", schedule); } catch {}
     unsubscribe?.();
     out(ansi.cursorShow().toString() + ALT_OFF);
   }
