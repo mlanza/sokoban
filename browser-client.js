@@ -18,7 +18,7 @@ export function configFromSearch(search = "") {
   const level = queryInt("level");
   const config = {
     backend,
-    embedded: { file: resolveFile(params.get("file")), level: level == null ? 0 : (level - 1) || 0, from: queryInt("from"), to: queryInt("to") },
+    embedded: { file: resolveFile(params.get("level-data")), level: level == null ? 0 : (level - 1) || 0, from: queryInt("from"), to: queryInt("to") },
     daemon: {
       endpoint: params.get("daemon") ?? "http://127.0.0.1:4317",
       sessionId: params.get("sessionId"),
