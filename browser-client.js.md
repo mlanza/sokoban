@@ -26,7 +26,7 @@ Config has `backend`, `embedded: { file, level, from, to }`, and `daemon: { endp
 
 ## Validation
 
-[Browser client tests](./tests/browser-client_test.js) prove config selection, factory/protocol parity, embedded shell behavior, fixture-based daemon parity, and fake-fetch daemon mirroring (minting, event application/deduplication, snapshot replacement, cleanup). A headless Chrome check exercised actual embedded rendering/keys, undo/redo, reset, navigation, all level-1 moves, solved progression, and default level/range settings. Local script/screenshot receipts are ignored `.work/` artifacts.
+[Browser client tests](./tests/browser-client_test.js) prove config selection, factory/protocol parity, embedded shell behavior, fixture-based daemon parity, and fake-fetch daemon mirroring (minting, event application/deduplication, snapshot replacement, cleanup). A headless Chrome check exercised actual embedded rendering/keys, undo/redo, reset, navigation, all level-1 moves, solved progression, and default level/range settings; a follow-up spawned-daemon Chrome check proved daemon-mode rendering of an existing session, apiKey stripping, browser writes landing in the daemon, and daemon-side moves updating the page over SSE, with embedded basics re-verified in the same run. Local script/screenshot receipts are ignored `.work/` artifacts.
 
 ## TODOs
 

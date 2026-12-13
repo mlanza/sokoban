@@ -1189,7 +1189,7 @@ Concurrency is six hexadecimal characters from SHA-256 over the board's JSON rep
 
 ### Browser adapter seam
 
-The first browser seam is implemented through [Browser Client Selection](./browser-client.js.md) and [Client Adapters](./clients/client.js.md). `main.js` uses a common ready-state factory and Atomic protocols rather than creating its own shell. Explicit `?backend=embedded` and the default browser URL both use the existing embedded game. The daemon serves authenticated SSE streams (race-safe initial snapshot, appended-event frames, snapshot fallback for history operations), mints distinct browser/interactive identities on declared joins authorized by a valid session key, and answers local CORS preflight. The browser daemon adapter now performs real read-only attachment: it mints its browser identity, attaches at the stream snapshot, and mirrors live events (deduplicated by eventId) without loading a local game; remote writes are next.
+The first browser seam is implemented through [Browser Client Selection](./browser-client.js.md) and [Client Adapters](./clients/client.js.md). `main.js` uses a common ready-state factory and Atomic protocols rather than creating its own shell. Explicit `?backend=embedded` and the default browser URL both use the existing embedded game. The daemon serves authenticated SSE streams (race-safe initial snapshot, appended-event frames, snapshot fallback for history operations), mints distinct browser/interactive identities on declared joins authorized by a valid session key, and answers local CORS preflight. The browser daemon adapter performs real attachment and writes: it mints its browser identity, attaches at the stream snapshot, mirrors live events (deduplicated by eventId) without loading a local game, and issues tracked-concurrency HTTP commands. A headless Chrome check against a spawned daemon proved daemon-mode rendering, URL apiKey stripping, browser writes landing, and daemon-side moves updating the page over SSE.
 
 ### Validation and component ownership
 
@@ -1203,8 +1203,8 @@ Local daemon listing remains priority C; it will cover locally registered daemon
 
 The next work is interactive daemon-backed browser play, driven in the order below. Each step ends with focused checks and a small checkpoint; component TODO lists own implementation detail, while this list owns cross-program order and acceptance evidence. Embedded selection remains the default and daemon failures never fall back silently. A selectable daemon implementation is not a claim of complete interactive support until its live stream and writes are proved.
 
-- DOING [#B] Add browser stream recovery and reconnect without losing the session attachment
 - TODO [#B] Prove a browser move and final admin atom inspection agree on the same board
+- TODO [#C] Add browser stream recovery and reconnect without losing the session attachment
 - TODO [#B] Obtain the Director's hands-on confirmation of embedded and daemon-backed play through the same main.js UI
 - TODO [#C] Add a local daemon registry and verify daemon-admin list against two live daemons
 - TODO How is debug inspection authenticated without limiting an authorized full snapshot?
