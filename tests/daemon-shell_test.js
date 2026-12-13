@@ -143,6 +143,43 @@ Deno.test("daemon meta commands undo/redo/reset return snapshots; navigation ret
   assert(bad.status === 400 && bad.error.code === "invalid-arguments", "Unknown commands are rejected.");
 });
 
+Deno.test("daemon disconnect invalidates keys and soft/hard close ends sessions", async () => {
+  const handler = requestHandler("127.0.0.1", 4317, "test-daemon");
+  async function request(path, method = "GET", key = null, body = null) {
+    const response = await handler(new Request(`http://127.0.0.1:4317${path}`, {
+      method,
+      headers: { "content-type": "application/json", ...(key == null ? {} : { authorization: `Bearer ${key}` }) },
+      ...(body == null ? {} : { body: JSON.stringify(body) }),
+    }));
+    return { status: response.status, ...(response.status === 204 ? {} : await response.json()) };
+  }
+  const a = (await request("/sessions", "POST")).data;
+  const b = (await request(`/sessions/${a.sessionId}/join`, "POST")).data;
+  assert(b.clientId !== a.clientId, "Join without a key creates a second client.");
+  const blocked = await request(`/sessions/${a.sessionId}/close`, "POST", a.apiKey, {});
+  assert(blocked.status === 409 && blocked.error.code === "session-in-use", "Soft close is blocked by the other attached client.");
+  assert(blocked.data.clients.length === 1 && blocked.data.clients[0].clientId === b.clientId, "Blockers list excludes the requester.");
+  assert((await request(`/sessions/${a.sessionId}`, "GET", a.apiKey)).status === 200, "Blocked soft close leaves the session alive.");
+  assert((await request(`/sessions/${a.sessionId}/disconnect`, "POST", "bad-key")).status === 401, "Disconnect requires a valid key.");
+  const disconnected = await request(`/sessions/${a.sessionId}/disconnect`, "POST", b.apiKey);
+  assert(disconnected.status === 204, "Disconnect succeeds silently.");
+  assert((await request(`/sessions/${a.sessionId}`, "GET", b.apiKey)).status === 401, "Disconnected key no longer authenticates.");
+  assert((await request(`/sessions/${a.sessionId}/join`, "POST", b.apiKey)).status === 401, "Disconnected key cannot rejoin as the old identity.");
+  assert((await request(`/sessions/${a.sessionId}/disconnect`, "POST", b.apiKey)).status === 401, "Second disconnect with the dead key fails.");
+  const summary = (await request("/sessions")).data;
+  assert(summary.sessions[0].clients.some(client => client.clientId === b.clientId && client.status === "disconnected"), "Disconnected record remains visible to admin.");
+  const badMode = await request(`/sessions/${a.sessionId}/close`, "POST", a.apiKey, { mode: "explode" });
+  assert(badMode.status === 400 && badMode.error.code === "invalid-arguments", "Unknown close modes are rejected.");
+  assert((await request(`/sessions/${a.sessionId}/close`, "POST", a.apiKey, {})).status === 204, "Soft close succeeds once blockers disconnect.");
+  assert((await request(`/sessions/${a.sessionId}`, "GET", a.apiKey)).status === 401, "Closed session keys are invalid.");
+  assert((await request(`/sessions/${a.sessionId}/join`, "POST")).status === 404, "Closed session cannot be joined.");
+  const c = (await request("/sessions", "POST")).data;
+  const d = (await request(`/sessions/${c.sessionId}/join`, "POST")).data;
+  assert(d.clientId !== c.clientId, "Second setup has two clients.");
+  assert((await request(`/sessions/${c.sessionId}/close`, "POST", c.apiKey, { mode: "hard" })).status === 204, "Hard close ignores other attached clients.");
+  assert((await request(`/sessions/${c.sessionId}`, "GET", d.apiKey)).status === 401, "Hard close invalidates every key.");
+});
+
 Deno.test("snapshot SHA depends only on board and does not leak or modify top-level levels", () => {
   const seed = init();
   seed.levels = [{ internal: true }];

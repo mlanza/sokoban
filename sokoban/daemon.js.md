@@ -16,6 +16,8 @@ Launch through the [platform wrappers](../bin/sokoban-daemon.md) or client self-
 - `GET /sessions`: minimal administrative summaries without API keys or game state
 - `GET /sessions?atom=true`: summaries plus each shell's dereferenced world under `atom`, its concurrency token, and `compact: false`
 - `GET /sessions?atom=true&compact=true`: diagnostic projection recursively omitting `levels` collections, with `compact: true`. Does not alter the shell, game snapshots, or recorded events. Not a replayable snapshot. Compaction without atom inspection is rejected
+- `POST /sessions/:id/disconnect`: authenticated explicit disconnect; invalidates the client's API key (record remains, status `disconnected`), empty 204. Process exit is not disconnect
+- `POST /sessions/:id/close` with `{ mode: "soft" | "hard" }` (default soft): authenticated; soft is `409 session-in-use` listing other attached (non-disconnected) clients as `{ clientId, status }` excluding the requester; hard closes regardless. Success removes the session, invalidates every attached key, and returns empty 204. Unknown modes are `400 invalid-arguments`
 - `POST /shutdown`: empty 204 followed by graceful server shutdown; all in-memory sessions are lost
 
 HTTP uses `{ error, data }` envelopes with actual HTTP error statuses. Health, admin inspection, and shutdown remain unauthenticated POC controls; do not expose this service to untrusted networks.
@@ -41,5 +43,4 @@ A full level-1 wrapper demo verifies the end-to-end game path: create a session,
 - TODO Extend commands and queries incrementally beyond move and snapshot
 - TODO Implement presence timestamps and idle status
 - TODO Accept and validate client kind/model declarations when additional clients arrive
-- TODO Add disconnect and session close lifecycle operations
 - TODO Add local daemon registration and discovery listing at priority C

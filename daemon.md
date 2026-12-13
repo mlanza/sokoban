@@ -1175,7 +1175,7 @@ The daemon hosts one independent `shell.js` component per session ID. Creation s
 
 `client-cli --new` creates and attaches in one operation. `--session <id>` without credentials creates another client attachment; adding `--api-key <key>` reuses the existing permanently bound intermittent CLI identity. Invalid or wrong-session keys fail without creating replacement clients. HTTP credentials use `Authorization: Bearer <key>`.
 
-`client-cli --session <id> --api-key <key> --snapshot` returns the actual dereferenced shell state (only top-level levels removed) and concurrency. Adding a command with `--concurrency <token>` dispatches it: `--move/--next/--prev` return actual shell events plus the new token, while `--undo/--redo/--reset` return a full snapshot plus token; unavailable history and boundary navigation are informational `no-change`. Compare and dispatch are atomic relative to other requests. Missing/stale tokens and invalid keys are rejected without mutation. Stale-token responses include the unchanged current snapshot for reconsideration, never automatic retry. Intermittent clients use no SSE.
+`client-cli --session <id> --api-key <key> --snapshot` returns the actual dereferenced shell state (only top-level levels removed) and concurrency. Adding a command with `--concurrency <token>` dispatches it: `--move/--next/--prev` return actual shell events plus the new token, while `--undo/--redo/--reset` return a full snapshot plus token; unavailable history and boundary navigation are informational `no-change`. Compare and dispatch are atomic relative to other requests. Missing/stale tokens and invalid keys are rejected without mutation. Stale-token responses include the unchanged current snapshot for reconsideration, never automatic retry. Intermittent clients use no SSE. `--disconnect` explicitly ends a client identity (204, key invalidated, record retained as disconnected); `--close soft|hard` ends the session (soft `409 session-in-use` while other clients remain attached), also silent 204 on success.
 
 Concurrency is six hexadecimal characters from SHA-256 over the board's JSON representation, including a token for a null board. This short POC token has collision risk and is not an integrity/security guarantee.
 
@@ -1216,9 +1216,7 @@ The next work is the browser client seam, driven in the order below. Each tracer
 - TODO [#B] Extend queries beyond snapshot
 - TODO [#C] Add a local daemon registry and verify daemon-admin list against two live daemons
 - TODO [#C] Define undo/redo edge cases when those operations become the next implementation step
-- TODO Define the close-session request flow
 - TODO Define the client-cli intermittent run-and-exit protocol for command/query requests so each invocation emits JSON and exits within a second
-- TODO What is the explicit client disconnect endpoint?
 - TODO How is debug inspection authenticated without limiting an authorized full snapshot?
 - TODO [#C] When multiple source files exist, define the daemon files API for listing available source choices, including its endpoint, discovery scope, and response format
 - TODO [#C] Add `-i` interactive mode to [sokoban/client-cli.js](./sokoban/client-cli.js)

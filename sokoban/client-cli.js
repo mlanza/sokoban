@@ -146,13 +146,17 @@ export async function connectSession(url, intent, fetcher = fetch) {
 }
 
 export function commandOf(options = {}) {
+  if (options.close != null && !["soft", "hard"].includes(options.close)) {
+    throw new CliError("--close mode must be soft or hard.");
+  }
   const operations = [
     ...(options.snapshot ? ["snapshot"] : []),
     ...(options.move != null ? ["move"] : []),
-    ...["reset", "next", "prev", "undo", "redo"].filter(type => options[type]),
+    ...["reset", "next", "prev", "undo", "redo", "disconnect"].filter(type => options[type]),
+    ...(options.close != null ? ["close"] : []),
   ];
   if (operations.length > 1) {
-    throw new CliError("Use exactly one operation: --snapshot, --move, --reset, --next, --prev, --undo, or --redo.");
+    throw new CliError("Use exactly one operation: --snapshot, --move, --reset, --next, --prev, --undo, --redo, --disconnect, or --close.");
   }
   if (operations.length === 0) return null;
   if (options.new || options.session == null || options.apiKey == null) {
@@ -161,18 +165,25 @@ export function commandOf(options = {}) {
   const type = operations[0];
   return type === "snapshot" ? { type }
     : type === "move" ? { type, details: { direction: options.move } }
+    : type === "close" ? { type, mode: options.close }
     : { type };
 }
 
 export async function operateSession(url, options, fetcher = fetch) {
   const command = commandOf(options);
   const isCommand = command != null && command.type !== "snapshot";
-  const route = `/sessions/${encodeURIComponent(options.session)}${isCommand ? "/commands" : ""}`;
+  const suffix = !isCommand ? ""
+    : ["disconnect", "close"].includes(command.type) ? `/${command.type}`
+    : "/commands";
+  const route = `/sessions/${encodeURIComponent(options.session)}${suffix}`;
   const response = await fetcher(new URL(route, url), {
     method: isCommand ? "POST" : "GET",
     headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
-    ...(isCommand ? { body: JSON.stringify({ concurrency: options.concurrency, command }) } : {}),
+    ...(isCommand ? { body: JSON.stringify(command.type === "close" ? { mode: command.mode }
+      : command.type === "disconnect" ? {}
+      : { concurrency: options.concurrency, command }) } : {}),
   });
+  if (response.status === 204) return { error: null, data: null };
   return await parseEnvelope(response, "The endpoint is not a compatible Sokoban daemon.");
 }
 
@@ -196,7 +207,8 @@ TRACER BULLET: now opens or joins a session and prints the unwrapped JSON data.
 sessionId, clientId, apiKey, state, and concurrency travel in the success payload.
 Each session owns an independent shell loaded from ./level-data/levels.sok on the daemon unless --new supplies --file, --from, --to, or --level (1-based). Source choices require --new.
 Use exactly one operation with --session and --api-key: --snapshot, or a command
-(--move, --next, --prev, --reset, --undo, --redo) with the previous --concurrency token.
+(--move, --next, --prev, --reset, --undo, --redo) with the previous --concurrency token,
+or --disconnect / --close <soft|hard> (silent on success).
 Moves/navigation return events and a token; snapshots, undo/redo, and reset return state and a token.
 The CLI is intermittent and uses no SSE.
 
@@ -226,6 +238,8 @@ Local startup may retry readiness for up to five seconds.`)
     .option("--prev", "Select the previous level; returns shell events and token.")
     .option("--undo", "Undo within the current attempt; returns state and token.")
     .option("--redo", "Redo within the current attempt; returns state and token.")
+    .option("--disconnect", "Explicitly disconnect this client and invalidate its API key; silent on success.")
+    .option("--close <mode:string>", "Close the session (soft|hard); silent on success. Soft fails while other clients remain attached.")
     .option("--file <path:string>", "With --new, source file path resolved by the daemon.")
     .option("--from <from:number>", "With --new, first level of the requested range (1-based, inclusive).")
     .option("--to <to:number>", "With --new, last level of the requested range (1-based, inclusive).")

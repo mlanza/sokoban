@@ -132,6 +132,28 @@ Deno.test("client CLI selects exactly one operation and sends meta commands", as
   assert(sent.init.body === JSON.stringify({ concurrency: "abc123", command: { type: "redo" } }), "Expected redo body with concurrency.");
 });
 
+Deno.test("client CLI sends disconnect and close operations and treats 204 as silent success", async function () {
+  assert(JSON.stringify(commandOf({ session: "s1", apiKey: "k", close: "hard" })) === JSON.stringify({ type: "close", mode: "hard" }), "Expected close command.");
+  assert(JSON.stringify(commandOf({ session: "s1", apiKey: "k", disconnect: true })) === JSON.stringify({ type: "disconnect" }), "Expected disconnect command.");
+  let error = null;
+  try {
+    commandOf({ session: "s1", apiKey: "k", close: "explode" });
+  } catch (caught) {
+    error = caught;
+  }
+  assert(error != null && error.message.includes("soft or hard"), "Expected close mode validation.");
+  const calls = [];
+  const fetcher = async function (url, init) {
+    calls.push({ url: String(url), init });
+    return { status: 204 };
+  };
+  const closed = await operateSession("http://example.test:4317", { session: "s1", apiKey: "k", close: "soft" }, fetcher);
+  assert(JSON.stringify(closed) === JSON.stringify({ error: null, data: null }), "Expected silent-success envelope for 204.");
+  assert(calls[0].url === "http://example.test:4317/sessions/s1/close" && calls[0].init.body === JSON.stringify({ mode: "soft" }), "Expected soft-close request.");
+  await operateSession("http://example.test:4317", { session: "s1", apiKey: "k", disconnect: true }, fetcher);
+  assert(calls[1].url === "http://example.test:4317/sessions/s1/disconnect" && calls[1].init.body === "{}", "Expected disconnect request.");
+});
+
 Deno.test("client CLI sends source choices in the new-session request body", async function () {
   let sent = null;
   await connectSession("http://example.test:4317", { mode: "new", source: { from: 2, level: 3 } }, async function (url, init) {

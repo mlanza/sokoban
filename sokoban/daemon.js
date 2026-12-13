@@ -149,10 +149,46 @@ function joinSession(registry, sessionId, daemonId, endpoint, apiKey = null) {
   return makeEnvelope(sessionData(session, client, daemonId, endpoint));
 }
 
-function operateSession(registry, sessionId, request, body, action) {
+function clientOf(registry, sessionId, request) {
   const session = registry.sessions.get(sessionId);
   const authorization = request.headers.get("authorization");
-  const client = session?.clients.find(entry => authorization === `Bearer ${entry.apiKey}`);
+  const client = session?.clients.find(entry => entry.apiKey != null && authorization === `Bearer ${entry.apiKey}`);
+  return client == null ? {} : { session, client };
+}
+
+function disconnectSession(registry, sessionId, request) {
+  const { client } = clientOf(registry, sessionId, request);
+  if (client == null) {
+    return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
+  }
+  client.apiKey = null;
+  client.status = "disconnected";
+  return null;
+}
+
+function closeSession(registry, sessionId, request, body) {
+  const { session, client } = clientOf(registry, sessionId, request);
+  if (client == null) {
+    return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
+  }
+  const mode = body.mode ?? "soft";
+  if (!["soft", "hard"].includes(mode)) {
+    return errorEnvelope(400, "invalid-arguments", "Close mode must be soft or hard.");
+  }
+  if (mode === "soft") {
+    const blockers = session.clients.filter(entry => entry !== client && entry.status !== "disconnected");
+    if (blockers.length > 0) {
+      return errorEnvelope(409, "session-in-use", "Other clients are still attached.", {
+        clients: blockers.map(entry => ({ clientId: entry.clientId, status: entry.status })),
+      });
+    }
+  }
+  registry.sessions.delete(sessionId);
+  return null;
+}
+
+function operateSession(registry, sessionId, request, body, action) {
+  const { session, client } = clientOf(registry, sessionId, request);
   if (client == null) {
     return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
   }
@@ -264,6 +300,23 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
       const envelope = joinSession(registry, sessionId, daemonId, endpoint,
         authorization == null ? null : authorization.replace(/^Bearer /, ""));
       return Response.json(envelope, { status: envelope.error?.status ?? 200 });
+    }
+
+    if (request.method === "POST" && root === "sessions" && sessionId != null && ["disconnect", "close"].includes(action)) {
+      let body = {};
+      const text = await request.text();
+      if (text !== "") {
+        try {
+          body = JSON.parse(text);
+        } catch {
+          return Response.json(errorEnvelope(400, "invalid-arguments", "Supply a JSON object."), { status: 400 });
+        }
+      }
+      const envelope = action === "disconnect"
+        ? disconnectSession(registry, sessionId, request)
+        : closeSession(registry, sessionId, request, body ?? {});
+      if (envelope == null) return new Response(null, { status: 204 });
+      return Response.json(envelope, { status: envelope.error.status });
     }
 
     if (root === "sessions" && sessionId != null
