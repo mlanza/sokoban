@@ -4,7 +4,7 @@ import { Command } from "jsr:@cliffy/command";
 import { createHash } from "node:crypto";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { init } from "./core.js";
+import { init, status as boardStatus } from "./core.js";
 import { sokoban } from "./shell.js";
 import load from "./load.js";
 
@@ -228,6 +228,22 @@ function closeSession(registry, sessionId, request, body, now = () => Date.now()
   return null;
 }
 
+function querySession(registry, sessionId, request, body, now = () => Date.now()) {
+  const { session, client } = clientOf(registry, sessionId, request);
+  if (client == null) {
+    return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
+  }
+  touch(client, now());
+  if (body.query?.type !== "status") {
+    return errorEnvelope(400, "invalid-arguments", "Queries are status.");
+  }
+  const board = _.deref(session.game).board;
+  if (board == null) {
+    return errorEnvelope(400, "invalid-arguments", "No board is loaded.");
+  }
+  return makeEnvelope(boardStatus(board));
+}
+
 function operateSession(registry, sessionId, request, body, action, now = () => Date.now()) {
   const { session, client } = clientOf(registry, sessionId, request);
   if (client == null) {
@@ -377,7 +393,7 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
     }
 
     if (root === "sessions" && sessionId != null
-        && ((request.method === "GET" && action == null) || (request.method === "POST" && action === "commands"))) {
+        && ((request.method === "GET" && action == null) || (request.method === "POST" && ["commands", "queries"].includes(action)))) {
       let body = {};
       if (request.method === "POST") {
         try {
@@ -387,7 +403,9 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
           return Response.json(errorEnvelope(400, "invalid-arguments", "Supply a JSON command object."), { status: 400 });
         }
       }
-      const envelope = operateSession(registry, sessionId, request, body, action ?? "snapshot", now);
+      const envelope = action === "queries"
+        ? querySession(registry, sessionId, request, body, now)
+        : operateSession(registry, sessionId, request, body, action ?? "snapshot", now);
       return Response.json(envelope, { status: envelope.error?.status ?? 200 });
     }
 

@@ -12,6 +12,7 @@ Launch through [bin/client-cli](../bin/client-cli.md) or its Windows sibling. Re
 - `--session <id>` without a key: attach a new intermittent CLI identity
 - `--session <id> --api-key <key>`: reuse the same retained identity; invalid keys never create a replacement client
 - Add `--snapshot`: authenticated shell snapshot and concurrency token
+- Add `--status`: board status facts via the queries route; no concurrency token required or returned
 - Add a command with `--concurrency <token>`: `--move up|down|left|right`, `--next`, `--prev`, `--reset`, `--undo`, `--redo`. Moves/navigation return shell events and new token; undo/redo/reset return state and token; boundary or unavailable-history operations return the informational `no-change` diagnostic on stderr with empty stdout and exit 0
 
 Snapshot/commands require session and API key and are mutually exclusive (exactly one operation flag). `--disconnect` invalidates the retained key; `--close soft|hard` ends the session (soft fails while other clients remain attached). Both are silent on success (HTTP 204): empty streams, exit 0. Process exit alone never disconnects. `--ping` refreshes daemon-stamped presence (204, silent); between invocations the retained identity simply goes idle at the daemon. Credentials travel in `Authorization: Bearer <key>`. A stale command fails without mutation; its compensating state/token go to stdout and the error object goes to stderr. No-op moves emit informational JSON stderr, empty stdout, and exit 0. Session/operation failures emit JSON diagnostics and exit 1; Cliffy parser errors remain a normalization TODO.
@@ -31,5 +32,4 @@ All CLIs support `--agent --help` without starting a server. Client identities a
 ## TODOs
 
 - TODO Normalize Cliffy parser errors and incompatible-service classifications
-- TODO Extend queries incrementally beyond snapshot
 - TODO Define self-start behavior for explicit local endpoints

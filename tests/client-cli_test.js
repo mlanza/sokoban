@@ -156,6 +156,16 @@ Deno.test("client CLI sends disconnect and close operations and treats 204 as si
   assert(calls[2].url === "http://example.test:4317/sessions/s1/disconnect" && calls[2].init.body === "{}", "Expected disconnect request.");
 });
 
+Deno.test("client CLI sends status queries to the queries route without concurrency", async function () {
+  let sent = null;
+  await operateSession("http://example.test:4317", { session: "s1", apiKey: "k", status: true }, async function (url, init) {
+    sent = { url: String(url), init };
+    return { ok: true, json: async function () { return { error: null, data: {} }; } };
+  });
+  assert(sent.url === "http://example.test:4317/sessions/s1/queries" && sent.init.method === "POST", "Expected status query POST.");
+  assert(sent.init.body === JSON.stringify({ query: { type: "status" } }), "Expected status query body with no concurrency.");
+});
+
 Deno.test("client CLI sends source choices in the new-session request body", async function () {
   let sent = null;
   await connectSession("http://example.test:4317", { mode: "new", source: { from: 2, level: 3 } }, async function (url, init) {

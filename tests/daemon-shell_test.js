@@ -236,6 +236,29 @@ Deno.test("daemon validates client kind/mode declarations and binds retained ide
   assert(retained.status === 200 && retained.data.clientId === browser.data.clientId && retained.data.kind === "browser", "Retained identity keeps its original binding.");
 });
 
+Deno.test("daemon status query returns board facts without a concurrency token", async () => {
+  const handler = requestHandler("127.0.0.1", 4317, "test-daemon");
+  async function request(path, method = "GET", key = null, body = null) {
+    const response = await handler(new Request(`http://127.0.0.1:4317${path}`, {
+      method,
+      headers: { "content-type": "application/json", ...(key == null ? {} : { authorization: `Bearer ${key}` }) },
+      ...(body == null ? {} : { body: JSON.stringify(body) }),
+    }));
+    return { status: response.status, ...await response.json() };
+  }
+  const a = (await request("/sessions", "POST")).data;
+  const queries = `/sessions/${a.sessionId}/queries`;
+  assert((await request(queries, "POST", "bad-key", { query: { type: "status" } })).status === 401, "Queries require a valid key.");
+  const unknown = await request(queries, "POST", a.apiKey, { query: { type: "teleport" } });
+  assert(unknown.status === 400 && unknown.error.code === "invalid-arguments", "Unknown queries are rejected.");
+  const status = await request(queries, "POST", a.apiKey, { query: { type: "status" } });
+  assert(status.status === 200, "Status query succeeds without concurrency.");
+  assert(status.data.solved === false && status.data.match === true, "Status reports solved/match facts.");
+  assert(JSON.stringify(status.data.worker) === JSON.stringify(a.state.board.worker), "Status worker matches the board.");
+  assert(status.data.crates === a.state.board.crates.length && status.data.dests === a.state.board.dests.length, "Status counts match the board.");
+  assert(!("concurrency" in status.data) && !("state" in status.data), "Non-snapshot queries omit concurrency and state.");
+});
+
 Deno.test("snapshot SHA depends only on board and does not leak or modify top-level levels", () => {
   const seed = init();
   seed.levels = [{ internal: true }];

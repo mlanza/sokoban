@@ -151,6 +151,7 @@ export function commandOf(options = {}) {
   }
   const operations = [
     ...(options.snapshot ? ["snapshot"] : []),
+    ...(options.status ? ["status"] : []),
     ...(options.move != null ? ["move"] : []),
     ...["reset", "next", "prev", "undo", "redo", "disconnect", "ping"].filter(type => options[type]),
     ...(options.close != null ? ["close"] : []),
@@ -171,17 +172,20 @@ export function commandOf(options = {}) {
 
 export async function operateSession(url, options, fetcher = fetch) {
   const command = commandOf(options);
-  const isCommand = command != null && command.type !== "snapshot";
-  const suffix = !isCommand ? ""
+  const isCommand = command != null && !["snapshot", "status"].includes(command.type);
+  const isQuery = command?.type === "status";
+  const suffix = isQuery ? "/queries"
+    : !isCommand ? ""
     : ["disconnect", "close", "ping"].includes(command.type) ? `/${command.type}`
     : "/commands";
   const route = `/sessions/${encodeURIComponent(options.session)}${suffix}`;
   const response = await fetcher(new URL(route, url), {
-    method: isCommand ? "POST" : "GET",
+    method: isCommand || isQuery ? "POST" : "GET",
     headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
-    ...(isCommand ? { body: JSON.stringify(command.type === "close" ? { mode: command.mode }
-      : ["disconnect", "ping"].includes(command.type) ? {}
-      : { concurrency: options.concurrency, command }) } : {}),
+    ...(isQuery ? { body: JSON.stringify({ query: { type: "status" } }) }
+      : isCommand ? { body: JSON.stringify(command.type === "close" ? { mode: command.mode }
+        : ["disconnect", "ping"].includes(command.type) ? {}
+        : { concurrency: options.concurrency, command }) } : {}),
   });
   if (response.status === 204) return { error: null, data: null };
   return await parseEnvelope(response, "The endpoint is not a compatible Sokoban daemon.");
@@ -231,6 +235,7 @@ Local startup may retry readiness for up to five seconds.`)
     .option("--session <id:string>", "Declare join intent; mutually exclusive with --new.")
     .option("--api-key <key:string>", "Retained client identity token for a joined session.")
     .option("--snapshot", "Return the authenticated session state and concurrency token.")
+    .option("--status", "Return board status facts (solved, worker, crate/destination counts); no concurrency token.")
     .option("--move <direction:string>", "Move up, down, left, or right; returns shell events and token.")
     .option("--concurrency <sha:string>", "Last board token; required for commands (--move/--reset/--next/--prev/--undo/--redo).")
     .option("--reset", "Restart the current attempt; returns state and token.")
