@@ -16,6 +16,8 @@ const COMMAND_HINT = "commands: move <up|down|left|right>, next, prev, reset, un
 
 const directions = { up: "up", down: "down", left: "left", right: "right" };
 
+export const CURSOR_BLINK_MS = 530;
+
 export function parseCommandLine(text) {
   const trimmed = text.trim();
   if (trimmed === "") return null;
@@ -69,7 +71,7 @@ function defaultSize() {
   }
 }
 
-export async function runTui({ client, keys, write, size = defaultSize, views = defaultViews, kbd = false }) {
+export async function runTui({ client, keys, write, size = defaultSize, views = defaultViews, kbd = false, blinkMs = CURSOR_BLINK_MS }) {
   const encoder = new TextEncoder();
   const out = write ?? (text => Deno.stdout.writeSync(encoder.encode(text)));
   const keyStream = keys ?? stdinKeys();
@@ -77,13 +79,15 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
   let cursor = 0;
   let notice = `${COMMAND_HINT}${kbd ? " · arrow keys move" : ""} · Ctrl-C quits`;
   let scheduled = false;
+  let cursorVisible = true;
 
   function render() {
     const state = client.getState();
     const lines = views.flatMap(view => view(state));
     if (notice !== "") lines.push(notice);
     const atCursor = buffer[cursor] ?? " ";
-    const input = `> ${buffer.slice(0, cursor)}\x1b[7m${atCursor}\x1b[0m${buffer.slice(cursor + 1)}`;
+    const shownCursor = cursorVisible ? `\x1b[7m${atCursor}\x1b[0m` : atCursor;
+    const input = `> ${buffer.slice(0, cursor)}${shownCursor}${buffer.slice(cursor + 1)}`;
     const body = [...lines, input];
     const rows = size()?.rows;
     if (rows != null && rows > body.length) {
@@ -102,6 +106,11 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
     });
   }
 
+  const blinkTimer = blinkMs == null ? null : setInterval(() => {
+    cursorVisible = !cursorVisible;
+    schedule();
+  }, blinkMs);
+  blinkTimer?.unref?.();
   out(ALT_ON);
   const unsubscribe = client.onChange(schedule);
   render();
@@ -178,6 +187,7 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
       }
     }
   } finally {
+    if (blinkTimer != null) clearInterval(blinkTimer);
     unsubscribe?.();
     out(ansi.cursorShow().toString() + ALT_OFF);
   }

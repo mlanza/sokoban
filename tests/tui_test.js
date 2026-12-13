@@ -152,6 +152,23 @@ Deno.test("TUI renders external updates while a command is in flight and keeps t
   await done;
 });
 
+Deno.test("TUI entry cursor blinks by toggling its block rendering", async () => {
+  const client = {
+    getState: () => fixtureState,
+    onChange: () => () => {},
+    async act() {},
+  };
+  async function* keys() {
+    await new Promise(resolve => setTimeout(resolve, 30));
+    for (const ch of "quit") yield { key: ch };
+    yield { key: "enter" };
+  }
+  const frames = [];
+  await runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 24, rows: 8 }), blinkMs: 5 });
+  assert(frames.some(frame => frame.includes(">") && frame.includes("\x1b[7m")), "Cursor block renders in the on phase.");
+  assert(frames.some(frame => frame.includes(">") && !frame.includes("\x1b[7m")), "Cursor block disappears in the off phase.");
+});
+
 Deno.test("shared daemon client mints a cli/interactive identity when asked", async () => {
   const world = { level: 0, moves: 0, board: { fixtures: [[" "]], worker: [0, 0], crates: [], dests: [] }, events: [] };
   let joinBody = null;
