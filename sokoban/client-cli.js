@@ -1,4 +1,4 @@
-#!/usr/bin/env -S deno run --allow-net --allow-run --allow-env
+#!/usr/bin/env -S deno run --allow-net --allow-run
 
 import { Command } from "jsr:@cliffy/command";
 import { fileURLToPath } from "node:url";
@@ -298,7 +298,7 @@ Local startup may retry readiness for up to five seconds.`)
             daemon: { endpoint: daemonUrl, sessionId, apiKey, kind: "cli", mode: "interactive" },
           });
           try {
-            await runTui({ kbd: options.kbd === true, views: interactiveViews(Deno.env.toObject()), client: {
+            await runTui({ kbd: options.kbd === true, views: interactiveViews(), client: {
               getState: () => _.deref(client),
               onChange: callback => $.sub(client, callback),
               act: command => _.act(client, command),

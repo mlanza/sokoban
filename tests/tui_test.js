@@ -1,6 +1,6 @@
 import { connect } from "../clients/daemon-client.js";
 import { parseCommandLine, runTui } from "../sokoban/tui.js";
-import { boardView, eventView, interactiveViews, spriteBoardView, statusView, supportsSprites } from "../sokoban/tui-views.js";
+import { boardView, eventView, interactiveViews, statusView } from "../sokoban/tui-views.js";
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -27,30 +27,14 @@ const fixtureState = {
   ],
 };
 
-Deno.test("TUI views render board glyphs, status facts, and the last event without animation", () => {
-  equal(boardView(fixtureState).map(stripAnsi), ["███", "█▣█", "█@█"], "Board view maps fixtures, crates, destinations, and worker to glyphs.");
+Deno.test("TUI views render the .sok ASCII legend, status facts, and the last event without animation", () => {
+  equal(boardView(fixtureState).map(stripAnsi), ["###", "#*#", "#@#"], "Board view uses the .sok legend: # wall, * crate on destination, @ worker.");
+  assert(interactiveViews().length === 3 && interactiveViews()[0] === boardView, "Standard stack is board, status, and event views.");
   equal(boardView({ board: null }), ["(no board loaded)"], "Missing board renders a placeholder.");
   const status = statusView(fixtureState)[0];
   assert(status.includes("Level 1") && status.includes("moves 2") && status.includes("worker (1,2)"), "Status view reports level, moves, and worker.");
   assert(status.includes("crates 1/2 on destinations"), "Status view counts crates on destinations.");
   equal(eventView(fixtureState), ["last event: moved up"], "Event view describes the latest recorded event.");
-});
-
-Deno.test("sprite board view renders hazmat half-blocks at eight pixels per tile", () => {
-  const lines = spriteBoardView(fixtureState);
-  assert(lines.length === 12, "Sprite board renders four terminal lines per tile row.");
-  for (const line of lines) {
-    assert(line.includes("\x1b[38;2;"), "Sprite cells carry truecolor foreground.");
-    assert(stripAnsi(line).replaceAll("▀", "").trim() === "", "Sprite cells are half-blocks only.");
-    assert(stripAnsi(line).length === 24, "Three tiles wide render as twenty-four half-block cells.");
-  }
-  assert(supportsSprites({ COLORTERM: "truecolor" }), "Truecolor signals sprite support.");
-  assert(!supportsSprites({}), "No signal means glyph fallback.");
-  assert(!supportsSprites({ COLORTERM: "truecolor", SOKOBAN_TUI_SPRITES: "0" }), "Env override disables sprites.");
-  assert(supportsSprites({ SOKOBAN_TUI_SPRITES: "1" }), "Env override forces sprites.");
-  assert(interactiveViews({ COLORTERM: "truecolor" })[0] === spriteBoardView, "Truecolor hosts get the sprite board view first.");
-  assert(interactiveViews({})[0] === boardView, "Other hosts get the glyph board view first.");
-  assert(interactiveViews({}).length === 3, "Standard stack is board, status, and event views.");
 });
 
 Deno.test("TUI command line parses the same commands the browser issues", () => {
