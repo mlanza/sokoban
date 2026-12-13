@@ -110,10 +110,11 @@ function syncStatus(state) {
   const isSolved = gameBoard != null && s.solved(gameBoard);
   dom.toggleClass(document.body, "solved", isSolved);
   dom.toggleClass(document.body, "final-level", isSolved && next == null);
-  // A level's Skin attribute (from the .sok file's top-level :: Skin:,
-  // propagated by structureSok) overrides the ?skin= query choice.
+  // Effective skin: an explicit ?skin= in the URL overrides the level's
+  // Skin attribute (from the .sok file's top-level :: Skin:, propagated
+  // by structureSok); hazmat is the final default.
   const knownSkin = (s) => s === "cave" || s === "auto52" || s === "hazmat" ? s : null;
-  const skin = knownSkin(gameBoard?.skin) ?? requestedSkin ?? "hazmat";
+  const skin = requestedSkin ?? knownSkin(gameBoard?.skin) ?? "hazmat";
   dom.toggleClass(document.body, "skin-cave", skin === "cave");
   dom.toggleClass(document.body, "skin-auto52", skin === "auto52");
   setSolvedLabel(isSolved && next == null ? "You win!" : "Solved!");
