@@ -18,7 +18,7 @@ Config has `backend`, `embedded: { file, level, from, to }`, and `daemon: { endp
 
 ## URL selection
 
-`configFromSearch` keeps embedded as the default. `?backend=embedded` explicitly selects it. Existing 1-based `level` and range query parameters preserve their prior behavior. `?skin=cave` selects the cave artwork (`images/cave/tileset.png` / `images/cave/dudeset.png`, same cell positions as the hazmat sheets) via a `skin-cave` body class; the default skin is hazmat (`images/hazmat/`), and any other skin value keeps it.
+`configFromSearch` keeps embedded as the default. `?backend=embedded` explicitly selects it. Existing 1-based `level` and range query parameters preserve their prior behavior. `config.skin` is `cave` or `hazmat` when `?skin=` names one, otherwise unset. The effective skin is the level's `skin` field (from the `.sok` file's top-level `:: Skin:`, propagated by the core) when present, else `?skin=`, else hazmat (`images/hazmat/`); `main.js` applies it through a `skin-cave` body class selecting `images/cave/tileset.png` / `images/cave/dudeset.png` (same cell positions as the hazmat sheets).
 
 `?backend=daemon&sessionId=<id>&apiKey=<key>` selects daemon, as do session/credential parameters without an explicit backend. `daemon=<url>` chooses its endpoint, defaulting to loopback port 4317. Partial or conflicting config is rejected. Only explicit module paths are imported; user input cannot select arbitrary code.
 

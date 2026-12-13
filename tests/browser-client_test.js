@@ -19,10 +19,10 @@ Deno.test("browser config defaults preserve embedded level/file/range settings a
   equal(configFromSearch("?level-data=box2").embedded.file, "./level-data/box2.sok", "Boxxle shorthand selects the alternate source.");
   equal(configFromSearch("?level-data=levels").embedded.file, "./level-data/levels.sok", "Bare level-data names resolve to the matching sok source.");
   assert(configFromSearch("?level=bad").embedded.level === 0, "Malformed level keeps the historical default.");
-  assert(configFromSearch().skin === "hazmat", "Default skin is hazmat.");
+  assert(configFromSearch().skin === null, "Unset skin leaves the choice to the .sok file, then hazmat.");
   assert(configFromSearch("?skin=hazmat").skin === "hazmat", "skin=hazmat selects the hazmat tileset/dudeset images.");
   assert(configFromSearch("?skin=cave").skin === "cave", "skin=cave selects the cave tileset/dudeset images.");
-  assert(configFromSearch("?skin=bogus").skin === "hazmat", "Unknown skin keeps the hazmat default.");
+  assert(configFromSearch("?skin=bogus").skin === null, "Unknown skin is ignored.");
   const remote = configFromSearch("?sessionId=s1&apiKey=k1");
   assert(remote.backend === "daemon" && remote.daemon.endpoint === "http://127.0.0.1:4317", "Connection params select daemon backend.");
   for (const search of ["?backend=arbitrary-module", "?sessionId=s1", "?apiKey=k1", "?backend=embedded&sessionId=s1&apiKey=k1"]) {

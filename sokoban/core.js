@@ -224,10 +224,11 @@ function structureLevelData(data) {
 
 function stripLevel(level) {
   const { attributes = {}, ...rest } = level;
-  const { source, ...attrs } = attributes;
+  const { source, skin, ...attrs } = attributes;
   return {
     ...rest,
     ...(source == null ? {} : { source }),
+    ...(skin == null ? {} : { skin }),
     attributes: attrs,
   };
 }
@@ -244,12 +245,14 @@ export const structureLevel = _.comp(withStructuredData, stripLevel);
 
 export function structureSok(model) {
   const fallback = model.attributes?.source;
+  const skinFallback = model.attributes?.skin;
   return {
     ...model,
     levels: _.toArray(model.levels).map(level => structureLevel({
       ...level,
       attributes: {
         ...(fallback === undefined ? {} : { source: fallback }),
+        ...(skinFallback === undefined ? {} : { skin: skinFallback }),
         ...(level.attributes ?? {}),
       },
     })),

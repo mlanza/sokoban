@@ -16,8 +16,10 @@ const src = dom.sel1("#source", el);
 const moveCount = dom.sel1("#move-count", el);
 
 let $s;
+let requestedSkin = null;
 try {
   const config = configFromSearch(location.search);
+  requestedSkin = config.skin;
   if (config.skin === "cave") dom.addClass(document.body, "skin-cave");
   $s = await connect(config);
 } catch (error) {
@@ -107,6 +109,10 @@ function syncStatus(state) {
   const isSolved = gameBoard != null && s.solved(gameBoard);
   dom.toggleClass(document.body, "solved", isSolved);
   dom.toggleClass(document.body, "final-level", isSolved && next == null);
+  // A level's Skin attribute (from the .sok file's top-level :: Skin:,
+  // propagated by structureSok) overrides the ?skin= query choice.
+  const fileSkin = gameBoard?.skin === "cave" || gameBoard?.skin === "hazmat" ? gameBoard.skin : null;
+  dom.toggleClass(document.body, "skin-cave", (fileSkin ?? requestedSkin) === "cave");
   setSolvedLabel(isSolved && next == null ? "You win!" : "Solved!");
 
   if (isSolved && next != null && historyOperation == null && $s.capabilities.includes("next")) {

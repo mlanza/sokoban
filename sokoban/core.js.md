@@ -26,7 +26,7 @@ Snapshots, HTTP envelopes, concurrency tokens, and client identity are transport
 
 ### Structuring levels
 
-`structureLevel` and `structureSok` transform already-parsed input into game data. Tile and layout helpers make fixtures, worker/crate coordinates, destinations, and board structure explicit.
+`structureLevel` and `structureSok` transform already-parsed input into game data. Tile and layout helpers make fixtures, worker/crate coordinates, destinations, and board structure explicit. The collection-level `source` and `skin` attributes (top-level `:: Source:` / `:: Skin:` lines) propagate to levels that do not declare their own, and are lifted onto the structured level as `source` / `skin` fields.
 `levelAt` obtains a structured, validated starting board. `selection` computes the selected board and previous/next facts within the configured range, returning `null` when no selection is available.
 `levelsOf` uses top-level levels when present; a compacted world can recover them from its intact `loaded` record without source-file access.
 
