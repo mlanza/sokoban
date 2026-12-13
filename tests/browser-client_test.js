@@ -98,5 +98,63 @@ Deno.test("both dynamically selected browser adapters share a contract; daemon f
   await embedded.close();
   let unavailable;
   try { await connect(config); } catch (error) { unavailable = error; }
-  assert(unavailable?.message.includes("not implemented yet"), "Real daemon attachment must not silently fall back.");
+  assert(unavailable != null, "Real daemon attachment without a reachable daemon must fail visibly, never silently fall back.");
+});
+
+Deno.test("daemon adapter mints a browser identity and mirrors snapshot, event, dedupe, and replacement frames", async () => {
+  const embedded = await connect(configFromSearch());
+  const world = _.deref(embedded);
+  await embedded.close();
+  const encoder = new TextEncoder();
+  const calls = [];
+  let streamController = null;
+  let streamCancelled = false;
+  const fetcher = async function (url, init = {}) {
+    calls.push({ url: String(url), init });
+    if (String(url).endsWith("/join")) {
+      assert(init.headers.authorization === "Bearer k1", "Supplied URL key authorizes minting.");
+      const body = JSON.parse(init.body);
+      assert(body.kind === "browser" && body.mode === "interactive", "Join declares the distinct browser identity.");
+      return { ok: true, status: 200, json: async function () { return { error: null, data: { endpoint: "http://127.0.0.1:4317", daemonId: "d1", sessionId: "s1", clientId: "cb1", apiKey: "ak_browser", kind: "browser", mode: "interactive", state: world, concurrency: "tok0" } }; } };
+    }
+    if (String(url).endsWith("/stream")) {
+      assert(init.headers.authorization === "Bearer ak_browser", "Stream uses the minted browser key.");
+      const body = new ReadableStream({
+        start(controller) {
+          streamController = controller;
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ kind: "snapshot", sessionId: "s1", state: world, concurrency: "tok0" })}\n\n`));
+        },
+        cancel() { streamCancelled = true; },
+      });
+      return { ok: true, status: 200, body };
+    }
+    throw new Error(`Unexpected fetch ${url}`);
+  };
+  const client = await connect(configFromSearch("?sessionId=s1&apiKey=k1"), { fetcher });
+  assert(calls.length === 2, "Adapter mints then streams.");
+  equalWorlds(_.deref(client), world, "Adapter attaches at the session snapshot without loading a local game.");
+  assert(client.capabilities.length === 0, "Read-only adapter advertises no writes yet.");
+  const command = moves(world.board).find(command => command.type === "move");
+  const event = { eventId: "ev001", type: "moved", details: { direction: command.details.direction } };
+  streamController.enqueue(encoder.encode(`data: ${JSON.stringify({ kind: "event", sessionId: "s1", event })}\n\n`));
+  for (let i = 0; i < 100 && _.deref(client).events.at(-1)?.eventId !== "ev001"; i++) {
+    await new Promise(resolve => setTimeout(resolve, 5));
+  }
+  assert(_.deref(client).events.at(-1)?.eventId === "ev001", "Live event frame applies to the mirror through world actuation.");
+  const afterEvent = _.deref(client);
+  streamController.enqueue(encoder.encode(`data: ${JSON.stringify({ kind: "event", sessionId: "s1", event })}\n\n`));
+  await new Promise(resolve => setTimeout(resolve, 25));
+  assert(_.deref(client) === afterEvent, "Echoed duplicate eventId is deduplicated without changing the mirror.");
+  const replacement = { ...world, moves: 99 };
+  streamController.enqueue(encoder.encode(`data: ${JSON.stringify({ kind: "snapshot", sessionId: "s1", state: replacement, concurrency: "tok9" })}\n\n`));
+  for (let i = 0; i < 100 && _.deref(client).moves !== 99; i++) {
+    await new Promise(resolve => setTimeout(resolve, 5));
+  }
+  assert(_.deref(client).moves === 99, "Snapshot frame replaces the mirror.");
+  await client.close();
+  await client.close();
+  assert(streamCancelled, "Close cancels the stream exactly through transport cleanup.");
+  let closedError;
+  try { await _.act(client, command); } catch (error) { closedError = error; }
+  assert(closedError != null, "Closed daemon adapter rejects commands.");
 });

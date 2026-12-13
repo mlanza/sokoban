@@ -22,11 +22,11 @@ Config has `backend`, `embedded: { file, level, from, to }`, and `daemon: { endp
 
 `?backend=daemon&sessionId=<id>&apiKey=<key>` selects daemon, as do session/credential parameters without an explicit backend. `daemon=<url>` chooses its endpoint, defaulting to loopback port 4317. Partial or conflicting config is rejected. Only explicit module paths are imported; user input cannot select arbitrary code.
 
-**Tracer 1 limitation:** the daemon implementation requires an injected read-only transport fixture. The normal browser displays a visible not-yet-implemented error for otherwise valid daemon config. There is no silent embedded fallback, network attachment, or SSE yet. Fixture validation proves the drop-in shape, not a full daemon browser client.
+**Current daemon support:** the default daemon adapter performs real attachment — it mints a distinct browser/interactive identity authorized by the supplied key, attaches at the stream's initial snapshot, and mirrors live SSE events read-only. Remote writes are not yet enabled, so the daemon adapter advertises no capabilities and unsupported commands reject visibly. There is still no silent embedded fallback on connection failure.
 
 ## Validation
 
-[Browser client tests](./tests/browser-client_test.js) prove config selection, factory/protocol parity, embedded shell behavior, and explicit daemon limitations. A headless Chrome check exercised actual embedded rendering/keys, undo/redo, reset, navigation, all level-1 moves, solved progression, default level/range settings, and visible daemon selection failure. Local script/screenshot receipts are ignored `.work/` artifacts.
+[Browser client tests](./tests/browser-client_test.js) prove config selection, factory/protocol parity, embedded shell behavior, fixture-based daemon parity, and fake-fetch daemon mirroring (minting, event application/deduplication, snapshot replacement, cleanup). A headless Chrome check exercised actual embedded rendering/keys, undo/redo, reset, navigation, all level-1 moves, solved progression, and default level/range settings. Local script/screenshot receipts are ignored `.work/` artifacts.
 
 ## TODOs
 

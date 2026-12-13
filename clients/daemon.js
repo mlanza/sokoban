@@ -1,24 +1,149 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
+import { actuateWorld } from "../sokoban/core.js";
 import { browserClient } from "./client.js";
+
+function parseEnvelope(response, fallback) {
+  return response.json().catch(() => { throw new Error(fallback); });
+}
+
+async function realConnect(daemon, handlers, fetcher) {
+  const endpoint = daemon.endpoint.replace(/\/$/, "");
+  const sessionPath = `/sessions/${encodeURIComponent(daemon.sessionId)}`;
+  // The supplied key authorizes minting a distinct browser identity for this attachment.
+  const joinResponse = await fetcher(`${endpoint}${sessionPath}/join`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${daemon.apiKey}` },
+    body: JSON.stringify({ kind: "browser", mode: "interactive" }),
+  });
+  const joinEnvelope = await parseEnvelope(joinResponse, "Daemon join returned invalid JSON.");
+  if (!joinResponse.ok || joinEnvelope.error != null || joinEnvelope.data?.apiKey == null) {
+    throw new Error(joinEnvelope.error?.message ?? `Daemon join failed with ${joinResponse.status}.`);
+  }
+  const identity = joinEnvelope.data;
+  const controller = new AbortController();
+  const streamResponse = await fetcher(`${endpoint}${sessionPath}/stream`, {
+    headers: { authorization: `Bearer ${identity.apiKey}` },
+    signal: controller.signal,
+  });
+  if (!streamResponse.ok || streamResponse.body == null) {
+    throw new Error(`Daemon stream failed with ${streamResponse.status}.`);
+  }
+
+  const reader = streamResponse.body.getReader();
+  const decoder = new TextDecoder();
+  let initial = null;
+  let settled = false;
+  let resolveReady;
+  let rejectReady;
+  const ready = new Promise((resolve, reject) => {
+    resolveReady = resolve;
+    rejectReady = reject;
+  });
+  async function pump() {
+    let buffered = "";
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffered += decoder.decode(value, { stream: true });
+        let split = buffered.indexOf("\n\n");
+        while (split >= 0) {
+          const text = buffered.slice(0, split);
+          buffered = buffered.slice(split + 2);
+          const data = text.split("\n").filter(line => line.startsWith("data:")).map(line => line.slice(5).trim()).join("\n");
+          if (data !== "") {
+            const frame = JSON.parse(data);
+            if (!settled && frame.kind === "snapshot") {
+              settled = true;
+              initial = frame;
+              resolveReady(frame);
+            } else if (frame.kind === "snapshot") {
+              handlers.onSnapshot?.(frame);
+            } else if (frame.kind === "event") {
+              handlers.onEvent?.(frame.event);
+            }
+          }
+          split = buffered.indexOf("\n\n");
+        }
+      }
+      if (!settled) {
+        settled = true;
+        rejectReady(new Error("Daemon stream ended before the initial snapshot."));
+      }
+    } catch (error) {
+      if (!settled) {
+        settled = true;
+        rejectReady(error);
+      } else if (!controller.signal.aborted) {
+        handlers.onError?.(error);
+      }
+    }
+  }
+  void pump();
+  await ready;
+  return {
+    state: initial.state,
+    concurrency: initial.concurrency,
+    async snapshot() {
+      const response = await fetcher(`${endpoint}${sessionPath}`, {
+        headers: { authorization: `Bearer ${identity.apiKey}` },
+      });
+      const envelope = await parseEnvelope(response, "Daemon snapshot returned invalid JSON.");
+      if (!response.ok || envelope.error != null) {
+        throw new Error(envelope.error?.message ?? `Daemon snapshot failed with ${response.status}.`);
+      }
+      return envelope.data;
+    },
+    close() {
+      controller.abort();
+      void reader.cancel().catch(() => {});
+    },
+  };
+}
 
 export async function connect(config = {}, dependencies = {}) {
   const { endpoint, sessionId, apiKey } = config.daemon ?? {};
   if (!endpoint || !sessionId || !apiKey) {
     throw new Error("Daemon browser client requires endpoint, sessionId, and apiKey.");
   }
-  // Tracer 1 tests this seam with an explicit read-only fixture. No fake game
-  // shell or silent fallback: real attachment and SSE are subsequent tracers.
-  if (dependencies.transport == null) {
-    throw new Error("Daemon browser attachment is not implemented yet; embedded play remains available without daemon parameters.");
+  const state = $.atom(null);
+  const history = $.hist(state);
+  let connection = null;
+  let seen = new Set();
+  let concurrency = null;
+  function applySnapshot(frame) {
+    concurrency = frame.concurrency ?? concurrency;
+    seen = new Set((frame.state?.events ?? []).map(event => event.eventId).filter(id => id != null));
+    $.swap(state, () => frame.state);
   }
-  const connection = await dependencies.transport.connect(config.daemon);
+  async function resync() {
+    if (connection?.snapshot == null) return;
+    applySnapshot(await connection.snapshot());
+  }
+  function applyEvent(event) {
+    if (event?.eventId != null && seen.has(event.eventId)) return;
+    try {
+      $.swap(state, current => actuateWorld(current, event));
+      if (event?.eventId != null) seen.add(event.eventId);
+    } catch {
+      void resync();
+    }
+  }
+  const transport = dependencies.transport ?? {
+    connect: (daemon, handlers) => realConnect(daemon, handlers, dependencies.fetcher ?? fetch),
+  };
+  connection = await transport.connect(config.daemon, { onSnapshot: applySnapshot, onEvent: applyEvent });
   if (connection.state == null) {
     await connection.close?.();
     throw new Error("Daemon transport did not provide an initial world.");
   }
-  const state = $.atom(connection.state);
-  const history = $.hist(state);
+  concurrency = connection.concurrency ?? concurrency;
+  if (state.deref?.() == null && _.deref(state) == null) {
+    applySnapshot({ state: connection.state, concurrency: connection.concurrency });
+  }
+  seen = new Set((connection.state.events ?? []).map(event => event.eventId).filter(id => id != null));
+  // The daemon shell is authoritative; this mirror only ever replays its records or adopts its snapshots.
   return browserClient({
     backend: "daemon",
     capabilities: [],

@@ -6,7 +6,7 @@ Interchangeable browser-facing clients selected by [browser-client.js](../browse
 
 - `client.js` — common Atomic protocol facade, capabilities, and subscription cleanup
 - `embedded.js` — browser-owned shell, loaded before connect resolves
-- `daemon.js` — daemon-owned state seam; currently an injected read-only fixture, not real browser networking
+- `daemon.js` — read-only mirror of daemon-owned state over HTTP snapshot plus SSE; fixture injection retained for tests
 - [Client adapters](./client.js.md) — implementation contracts, validation, and remaining work
 
 ## Try embedded play
