@@ -4,6 +4,10 @@
 
 Browser entry point: DOM rendering, controls, animation, solved labels, and delayed level progression. Selects a browser client at the edge through [libs/sokoban/main/client-selection.js](./libs/sokoban/main/client-selection.js.md); no longer constructs or loads a shell directly. Pure game rules remain in core.js and operational state stays behind the client interface.
 
+## Board scaling
+
+On each full board render, `main.js` marks `#board` with a size-tier class from its larger dimension — `small` (≤10 rows or columns), `medium` (11–19), `large` (≥20) — and `main.css` scales the board (`zoom`) by that tier crossed with a viewport tier: full width, half width (split screen), and quarter width (a four-quadrant window). Smaller windows and larger boards scale the board down so it fits its window; small boards scale up in full windows. The tiers are width breakpoints (1100px / 560px), not a continuum, with height-guard queries stepping zoom down further in short windows. Because stepped tiers can still lop parts of the board off at intermediate drag sizes, `main.js` also runs an overflow guard on load and on window resize: it measures the board against the viewport and transition-scales it down (never up past its CSS tier) until it fits both dimensions.
+
 ## Move counter
 
 The upper-left counter displays `world.moves` directly, never counts event records. It shares the Level marker's font and has a fixed three-character numeric slot with right-aligned digits, keeping the word `moves` stationary. The world counter changes only on registered board movement and is restored by history operations/checkpoint reset.

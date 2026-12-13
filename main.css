@@ -17,13 +17,57 @@ h1 {
   margin: 0 auto;
   padding-bottom: 1em;
   opacity: 1;
-  transition: opacity .15s ease;
+  transform-origin: top center;
+  transition: opacity .15s ease, transform .25s ease, zoom .25s ease;
 }
 #board.reset-hidden {
   opacity: 0;
 }
 #board.resetting {
   animation: none;
+}
+/* Board scaling by viewport tier × board-size tier (main.js marks the
+   board small/medium/large from its larger dimension on load: <=10 rows
+   or columns, 11-19, >=20). Viewport tiers: full (window is the whole
+   screen), medium (half the screen, e.g. a split-screen window), small
+   (a quarter screen — four quadrant windows on a typical laptop).
+   Board zoom multiplies the base #sokoban zoom and reflows layout, so
+   the scaled board always fits its window instead of overflowing it. */
+#board {
+  zoom: 1;
+}
+@media (min-width: 1100px) {
+  #board.small { zoom: 1.5; }
+  #board.medium { zoom: 1; }
+  #board.large { zoom: 0.75; }
+}
+@media (max-width: 1099px) and (min-width: 560px) {
+  #board.small { zoom: 1; }
+  #board.medium { zoom: 0.7; }
+  #board.large { zoom: 0.5; }
+}
+@media (max-width: 559px) {
+  #board.small { zoom: 0.6; }
+  #board.medium { zoom: 0.45; }
+  #board.large { zoom: 0.35; }
+}
+/* Height guards: a short window (half-height split, quadrant) must not
+   chop the board's bottom rows, whatever its width tier says. These
+   later, height-only queries override the width tiers above. */
+@media (max-height: 560px) {
+  #board.small { zoom: 0.55; }
+  #board.medium { zoom: 0.4; }
+  #board.large { zoom: 0.32; }
+}
+@media (max-height: 360px) {
+  #board.small { zoom: 0.4; }
+  #board.medium { zoom: 0.3; }
+  #board.large { zoom: 0.24; }
+}
+@media (max-width: 380px) {
+  #board.small { zoom: 0.5; }
+  #board.medium { zoom: 0.38; }
+  #board.large { zoom: 0.3; }
 }
 .solved #board {
   animation: bump .25s ease-in;

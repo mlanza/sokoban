@@ -40,6 +40,34 @@ window.addEventListener("pagehide", event => {
   if (!event.persisted) void $s.close();
 });
 
+// Overflow guard: CSS tiers (main.css) set the board's base zoom, but a
+// viewport resized between tiers can still lop parts of the board off.
+// Measure the board against the viewport and transition-scale it down
+// (transform only, never up past the CSS tier) until it fits.
+let boardScale = 1;
+function fitBoard() {
+  const rect = board.getBoundingClientRect();
+  if (rect.width === 0 || boardScale === 0) return;
+  const naturalWidth = rect.width / boardScale;
+  const naturalHeight = rect.height / boardScale;
+  const target = Math.max(0.1, Math.min(1,
+    (window.innerWidth - 16) / naturalWidth,
+    (window.innerHeight - rect.y - 8) / naturalHeight));
+  if (Math.abs(target - boardScale) > 0.001) {
+    boardScale = target;
+    board.style.transform = target < 1 ? `scale(${target})` : "";
+  }
+}
+// A resize can land mid-transition (zoom/transform animating), making
+// the first measurement stale; re-check once transitions settle.
+let fitTimer = null;
+window.addEventListener("resize", () => {
+  fitBoard();
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(() => requestAnimationFrame(fitBoard), 300);
+}, { passive: true });
+board.addEventListener("transitionend", fitBoard);
+
 let solvedTimer = null;
 let historyOperation = null;
 let walkingTimer = null;
@@ -156,6 +184,9 @@ $.sub($s, function([curr, prior]){
   if (gameBoard == null) {
     board.style["display"] = "none";
     dom.html(board, "");
+    dom.removeClass(board, "small", "medium", "large");
+    boardScale = 1;
+    board.style.transform = "";
     return;
   }
   board.style["display"] = "block";
@@ -231,6 +262,11 @@ $.sub($s, function([curr, prior]){
 
   dom.attr(board, "data-rows", rows);
   dom.attr(board, "data-cols", cols);
+  // Board-size tier for CSS scaling (see main.css): the larger dimension
+  // decides — small up to 10, medium 11-19, large 20 or more.
+  const longest = Math.max(rows, cols);
+  dom.removeClass(board, "small", "medium", "large");
+  dom.addClass(board, longest <= 10 ? "small" : longest < 20 ? "medium" : "large");
 
   dom.html(board,
     _.chain(lay,
@@ -243,6 +279,9 @@ $.sub($s, function([curr, prior]){
   dom.attr(dom.sel1("[data-what='worker']", board), "id", "worker");
 
   board.style["display"] = "block";
+  boardScale = 1;
+  board.style.transform = "";
+  fitBoard();
 });
 
 //wire up controls
