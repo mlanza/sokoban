@@ -65,7 +65,7 @@ h1 {
   right: 0;
   z-index: 10;
   padding: 0.5em 0;
-  background-color: #36454f;
+  background-color: transparent;
   font-size: 3pt;
   text-align: center;
 }
