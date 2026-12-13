@@ -15,7 +15,7 @@ h1 {
 #board {
   position: relative;
   margin: 0 auto;
-  padding-bottom: 2em;
+  padding-bottom: 1em;
   opacity: 1;
   transition: opacity .15s ease;
 }
