@@ -1,7 +1,8 @@
 // Pure TUI views: world state in, terminal lines out. No I/O, no terminal
 // control sequences beyond per-cell color, no animation — the shell redraws
 // these whole views whenever the state changes.
-import { solved } from "./core.js";
+import { solved, tile } from "./core.js";
+import { SPRITES } from "./tui-sprites.js";
 
 const reset = "\x1b[0m";
 const colors = {
@@ -86,3 +87,86 @@ export function eventView(state) {
 }
 
 export const defaultViews = Object.freeze([boardView, statusView, eventView]);
+
+// --- Sprite board (hazmat half-blocks; see tui.js.md for the POC decision) ---
+
+const spritePixels = Object.fromEntries(Object.entries(SPRITES).map(([name, sprite]) => [name,
+  sprite.rows.map(row => Array.from({ length: sprite.w }, (_unused, x) =>
+    [0, 2, 4, 6].map(shift => parseInt(row.slice(x * 8 + shift, x * 8 + shift + 2), 16)))),
+]));
+
+const terrainSprites = {
+  "back-building": "backBuilding",
+  "building": "building",
+  "ground": "ground",
+  "dest": "dest",
+  "ground-water": "groundWater",
+  "water": "water",
+};
+
+const spriteBackground = [24, 32, 24];
+
+function overPixel(dst, src) {
+  const sa = src[3] / 255;
+  const da = dst[3] / 255;
+  const alpha = sa + da * (1 - sa);
+  if (alpha === 0) return [0, 0, 0, 0];
+  return [0, 1, 2].map(channel => Math.round((src[channel] * sa + dst[channel] * da * (1 - sa)) / alpha)).concat(Math.round(alpha * 255));
+}
+
+function flattenOverBackground(px) {
+  const over = overPixel([spriteBackground[0], spriteBackground[1], spriteBackground[2], 255], px);
+  return over.slice(0, 3);
+}
+
+function truecolorFg(rgb) {
+  return `\x1b[38;2;${rgb[0]};${rgb[1]};${rgb[2]}m`;
+}
+function truecolorBg(rgb) {
+  return `\x1b[48;2;${rgb[0]};${rgb[1]};${rgb[2]}m`;
+}
+
+export function spriteBoardView(state) {
+  if (state?.board == null) return ["(no board loaded)"];
+  const { board } = state;
+  const rows = board.fixtures?.length ?? 0;
+  const cols = board.fixtures?.[0]?.length ?? 0;
+  const grid = Array.from({ length: rows * 2 }, () => Array.from({ length: cols * 2 }, () => [0, 0, 0, 0]));
+  function blit(name, originX, originY) {
+    const sprite = spritePixels[name];
+    if (sprite == null) return;
+    sprite.forEach((row, dy) => row.forEach((px, dx) => {
+      const x = originX + dx;
+      const y = originY + dy;
+      if (grid[y]?.[x] != null) grid[y][x] = overPixel(grid[y][x], px);
+    }));
+  }
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const what = board.fixtures[y][x];
+      if (what != null) blit(terrainSprites[tile(what, board.fixtures, [x, y])], x * 2, y * 2);
+    }
+  }
+  for (const [crateX, crateY] of board.crates ?? []) {
+    blit("crate", crateX * 2, crateY * 2);
+  }
+  if (board.worker != null) {
+    blit("worker", board.worker[0] * 2 - 1, board.worker[1] * 2 - 2);
+  }
+  const lines = [];
+  for (let y = 0; y < rows * 2; y += 2) {
+    let line = "";
+    for (let x = 0; x < cols * 2; x++) {
+      line += `${truecolorFg(flattenOverBackground(grid[y][x]))}${truecolorBg(flattenOverBackground(grid[y + 1][x]))}▀${reset}`;
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+export function supportsSprites(env = {}) {
+  if (env.SOKOBAN_TUI_SPRITES === "0") return false;
+  if (env.SOKOBAN_TUI_SPRITES === "1") return true;
+  return env.COLORTERM === "truecolor" || env.COLORTERM === "24bit"
+    || (env.TERM ?? "").includes("kitty") || (env.TERM ?? "").includes("wezterm");
+}
