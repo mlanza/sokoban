@@ -358,8 +358,9 @@ function streamSession(registry, sessionId, request, now = () => Date.now()) {
         const appended = after.length > before.length
           && before.every((event, index) => after[index] === event || (event.eventId != null && after[index].eventId === event.eventId));
         if (appended) {
+          const token = snapshotOf(session.game).concurrency;
           for (const event of after.slice(before.length)) {
-            send(controller, { kind: "event", sessionId, event });
+            send(controller, { kind: "event", sessionId, event, concurrency: token });
           }
         } else {
           send(controller, { kind: "snapshot", sessionId, ...snapshotOf(session.game) });

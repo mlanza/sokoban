@@ -22,7 +22,7 @@ Config has `backend`, `embedded: { file, level, from, to }`, and `daemon: { endp
 
 `?backend=daemon&sessionId=<id>&apiKey=<key>` selects daemon, as do session/credential parameters without an explicit backend. `daemon=<url>` chooses its endpoint, defaulting to loopback port 4317. Partial or conflicting config is rejected. Only explicit module paths are imported; user input cannot select arbitrary code. `stripApiKey(search)` returns the search without `apiKey` (or null when absent) for the composition edge to apply with `history.replaceState`; the key is never logged by the selection layer.
 
-**Current daemon support:** the default daemon adapter performs real attachment — it mints a distinct browser/interactive identity authorized by the supplied key, attaches at the stream's initial snapshot, and mirrors live SSE events read-only. Remote writes are not yet enabled, so the daemon adapter advertises no capabilities and unsupported commands reject visibly. There is still no silent embedded fallback on connection failure.
+**Current daemon support:** the default daemon adapter performs real attachment — it mints a distinct browser/interactive identity authorized by the supplied key, attaches at the stream's initial snapshot, mirrors live SSE events, and writes through authenticated HTTP with tracked concurrency (stale writes adopt the compensating snapshot and reject; they never retry). Unsupported operations reject visibly. There is still no silent embedded fallback on connection failure.
 
 ## Validation
 

@@ -61,7 +61,7 @@ async function realConnect(daemon, handlers, fetcher) {
             } else if (frame.kind === "snapshot") {
               handlers.onSnapshot?.(frame);
             } else if (frame.kind === "event") {
-              handlers.onEvent?.(frame.event);
+              handlers.onEvent?.(frame.event, frame);
             }
           }
           split = buffered.indexOf("\n\n");
@@ -85,6 +85,21 @@ async function realConnect(daemon, handlers, fetcher) {
   return {
     state: initial.state,
     concurrency: initial.concurrency,
+    async sendCommand(command, token) {
+      const response = await fetcher(`${endpoint}${sessionPath}/commands`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${identity.apiKey}` },
+        body: JSON.stringify({ concurrency: token, command }),
+      });
+      return await parseEnvelope(response, "Daemon command returned invalid JSON.");
+    },
+    async ping() {
+      await fetcher(`${endpoint}${sessionPath}/ping`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${identity.apiKey}` },
+        body: "{}",
+      });
+    },
     async snapshot() {
       const response = await fetcher(`${endpoint}${sessionPath}`, {
         headers: { authorization: `Bearer ${identity.apiKey}` },
@@ -121,7 +136,27 @@ export async function connect(config = {}, dependencies = {}) {
     if (connection?.snapshot == null) return;
     applySnapshot(await connection.snapshot());
   }
-  function applyEvent(event) {
+  async function perform(command) {
+    if (connection?.sendCommand == null) {
+      throw new Error(`Unsupported daemon client operation: ${command.type}`);
+    }
+    const envelope = await connection.sendCommand(command, concurrency);
+    if (envelope.error?.code === "no-change") return;
+    if (envelope.error != null) {
+      if (envelope.data?.state != null) {
+        applySnapshot({ state: envelope.data.state, concurrency: envelope.data.concurrency });
+      }
+      throw new Error(envelope.error.message);
+    }
+    if (envelope.data?.state != null) {
+      applySnapshot({ state: envelope.data.state, concurrency: envelope.data.concurrency });
+    } else if (Array.isArray(envelope.data?.events)) {
+      for (const event of envelope.data.events) applyEvent(event);
+      concurrency = envelope.data.concurrency ?? concurrency;
+    }
+  }
+  function applyEvent(event, frame = null) {
+    if (frame?.concurrency != null) concurrency = frame.concurrency;
     if (event?.eventId != null && seen.has(event.eventId)) return;
     try {
       $.swap(state, current => actuateWorld(current, event));
@@ -143,12 +178,18 @@ export async function connect(config = {}, dependencies = {}) {
     applySnapshot({ state: connection.state, concurrency: connection.concurrency });
   }
   seen = new Set((connection.state.events ?? []).map(event => event.eventId).filter(id => id != null));
+  const pingTimer = connection.ping == null ? null : setInterval(() => { void connection.ping().catch(() => {}); }, 30000);
+  pingTimer?.unref?.();
   // The daemon shell is authoritative; this mirror only ever replays its records or adopts its snapshots.
   return browserClient({
     backend: "daemon",
-    capabilities: [],
+    capabilities: connection.sendCommand == null ? [] : ["move", "next", "prev", "reset", "undo", "redo"],
     read: () => _.deref(state),
     subscribe: observer => $.sub(history, observer),
-    close: () => connection.close?.(),
+    act: perform,
+    close: async () => {
+      if (pingTimer != null) clearInterval(pingTimer);
+      await connection.close?.();
+    },
   });
 }

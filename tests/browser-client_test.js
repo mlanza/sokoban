@@ -136,7 +136,7 @@ Deno.test("daemon adapter mints a browser identity and mirrors snapshot, event, 
   const client = await connect(configFromSearch("?sessionId=s1&apiKey=k1"), { fetcher });
   assert(calls.length === 2, "Adapter mints then streams.");
   equalWorlds(_.deref(client), world, "Adapter attaches at the session snapshot without loading a local game.");
-  assert(client.capabilities.length === 0, "Read-only adapter advertises no writes yet.");
+  assert(client.capabilities.includes("move"), "Real transport advertises remote writes.");
   const command = moves(world.board).find(command => command.type === "move");
   const event = { eventId: "ev001", type: "moved", details: { direction: command.details.direction } };
   streamController.enqueue(encoder.encode(`data: ${JSON.stringify({ kind: "event", sessionId: "s1", event })}\n\n`));
@@ -160,4 +160,66 @@ Deno.test("daemon adapter mints a browser identity and mirrors snapshot, event, 
   let closedError;
   try { await _.act(client, command); } catch (error) { closedError = error; }
   assert(closedError != null, "Closed daemon adapter rejects commands.");
+});
+
+Deno.test("daemon adapter writes through HTTP with tracked concurrency and adopts compensating snapshots without retry", async () => {
+  const embedded = await connect(configFromSearch());
+  const world = _.deref(embedded);
+  await embedded.close();
+  const encoder = new TextEncoder();
+  const commands = [];
+  let mode = "ok";
+  let streamController = null;
+  const move = moves(world.board).find(command => command.type === "move");
+  const writeEvent = { eventId: "evw01", type: "moved", details: { direction: move.details.direction } };
+  function frame(object) { return encoder.encode(`data: ${JSON.stringify(object)}\n\n`); }
+  const fetcher = async function (url, init = {}) {
+    const path = String(url);
+    if (path.endsWith("/join")) {
+      return { ok: true, status: 200, json: async function () { return { error: null, data: { sessionId: "s1", clientId: "cb1", apiKey: "ak_browser", kind: "browser", mode: "interactive", state: world, concurrency: "tok0" } }; } };
+    }
+    if (path.endsWith("/stream")) {
+      const body = new ReadableStream({
+        start(controller) {
+          streamController = controller;
+          controller.enqueue(frame({ kind: "snapshot", sessionId: "s1", state: world, concurrency: "tok0" }));
+        },
+      });
+      return { ok: true, status: 200, body };
+    }
+    if (path.endsWith("/commands")) {
+      commands.push(JSON.parse(init.body));
+      if (mode === "ok") return { ok: true, status: 200, json: async function () { return { error: null, data: { events: [writeEvent], concurrency: "tok1" } }; } };
+      if (mode === "meta") return { ok: true, status: 200, json: async function () { return { error: null, data: { state: { ...world, moves: 42 }, concurrency: "tok2" } }; } };
+      if (mode === "noop") return { ok: true, status: 200, json: async function () { return { error: { status: 200, code: "no-change", message: "The operation made no change." }, data: null }; } };
+      return { ok: false, status: 409, json: async function () { return { error: { status: 409, code: "concurrency-mismatch", message: "The board has changed." }, data: { events: null, state: { ...world, moves: 43 }, concurrency: "tok3" } }; } };
+    }
+    if (path.endsWith("/ping")) return { ok: true, status: 204, json: async function () { return {}; } };
+    throw new Error(`Unexpected fetch ${url}`);
+  };
+  const client = await connect(configFromSearch("?sessionId=s1&apiKey=k1"), { fetcher });
+  assert(client.capabilities.includes("move") && client.capabilities.includes("undo"), "Writes advertise daemon-supported operations.");
+  await _.act(client, move);
+  assert(commands[0].concurrency === "tok0" && commands[0].command.type === "move", "First write sends the tracked concurrency token.");
+  assert(_.deref(client).events.at(-1).eventId === "evw01", "Write response events apply to the mirror.");
+  const echoed = _.deref(client);
+  streamController.enqueue(frame({ kind: "event", sessionId: "s1", event: writeEvent, concurrency: "tok1" }));
+  await new Promise(resolve => setTimeout(resolve, 25));
+  assert(_.deref(client) === echoed, "SSE echo of the client's own event is deduplicated.");
+  mode = "meta";
+  await _.act(client, { type: "undo" });
+  assert(commands[1].concurrency === "tok1", "Meta write carries the post-event token.");
+  assert(_.deref(client).moves === 42, "Meta response snapshot replaces the mirror.");
+  mode = "noop";
+  const beforeNoop = _.deref(client);
+  await _.act(client, { type: "redo" });
+  assert(commands[2].concurrency === "tok2", "No-change write carries the snapshot token.");
+  assert(_.deref(client) === beforeNoop, "Informational no-change leaves the mirror untouched.");
+  mode = "stale";
+  let staleError;
+  try { await _.act(client, move); } catch (error) { staleError = error; }
+  assert(staleError?.message === "The board has changed.", "Stale write rejects visibly.");
+  assert(_.deref(client).moves === 43, "Stale write adopts the compensating snapshot.");
+  assert(commands.length === 4, "Stale write is never automatically retried.");
+  await client.close();
 });
