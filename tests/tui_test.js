@@ -1,6 +1,6 @@
 import { connect } from "../clients/daemon-client.js";
 import { parseCommandLine, runTui } from "../sokoban/tui.js";
-import { boardView, eventView, spriteBoardView, statusView, supportsSprites } from "../sokoban/tui-views.js";
+import { boardView, eventView, interactiveViews, spriteBoardView, statusView, supportsSprites } from "../sokoban/tui-views.js";
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -48,6 +48,9 @@ Deno.test("sprite board view renders hazmat half-blocks at two cells per tile", 
   assert(!supportsSprites({}), "No signal means glyph fallback.");
   assert(!supportsSprites({ COLORTERM: "truecolor", SOKOBAN_TUI_SPRITES: "0" }), "Env override disables sprites.");
   assert(supportsSprites({ SOKOBAN_TUI_SPRITES: "1" }), "Env override forces sprites.");
+  assert(interactiveViews({ COLORTERM: "truecolor" })[0] === spriteBoardView, "Truecolor hosts get the sprite board view first.");
+  assert(interactiveViews({})[0] === boardView, "Other hosts get the glyph board view first.");
+  assert(interactiveViews({}).length === 3, "Standard stack is board, status, and event views.");
 });
 
 Deno.test("TUI command line parses the same commands the browser issues", () => {

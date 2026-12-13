@@ -1,4 +1,4 @@
-#!/usr/bin/env -S deno run --allow-net --allow-run
+#!/usr/bin/env -S deno run --allow-net --allow-run --allow-env
 
 import { Command } from "jsr:@cliffy/command";
 import { fileURLToPath } from "node:url";
@@ -6,6 +6,7 @@ import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import { connect as connectInteractive } from "../clients/daemon-client.js";
 import { runTui } from "./tui.js";
+import { interactiveViews } from "./tui-views.js";
 
 const defaultHost = "127.0.0.1";
 const defaultPort = 4317;
@@ -297,7 +298,7 @@ Local startup may retry readiness for up to five seconds.`)
             daemon: { endpoint: daemonUrl, sessionId, apiKey, kind: "cli", mode: "interactive" },
           });
           try {
-            await runTui({ kbd: options.kbd === true, client: {
+            await runTui({ kbd: options.kbd === true, views: interactiveViews(Deno.env.toObject()), client: {
               getState: () => _.deref(client),
               onChange: callback => $.sub(client, callback),
               act: command => _.act(client, command),

@@ -164,6 +164,13 @@ export function spriteBoardView(state) {
   return lines;
 }
 
+// The standard view stack for an interactive host. Plug in another view by
+// inserting its function into this array — order is top-to-bottom on screen,
+// and the shell redraws the whole stack on every state change.
+export function interactiveViews(env = {}) {
+  return [supportsSprites(env) ? spriteBoardView : boardView, statusView, eventView];
+}
+
 export function supportsSprites(env = {}) {
   if (env.SOKOBAN_TUI_SPRITES === "0") return false;
   if (env.SOKOBAN_TUI_SPRITES === "1") return true;
