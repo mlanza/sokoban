@@ -63,6 +63,10 @@ async function* stdinKeys() {
   }
 }
 
+function visibleLength(line) {
+  return [...line.replaceAll(/\x1b\[[0-9;]*[A-Za-z]/g, "")].length;
+}
+
 function defaultSize() {
   try {
     return Deno.consoleSize();
@@ -84,13 +88,22 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
 
   function render() {
     const state = client.getState();
-    const lines = views.flatMap(view => view(state));
+    const viewport = size() ?? null;
+    const callView = view => view(state, viewport);
+    const leftLines = views.filter(view => view.placement !== "right").flatMap(callView);
+    const rightLines = views.filter(view => view.placement === "right").flatMap(callView);
+    const leftWidth = Math.max(0, ...leftLines.map(visibleLength));
+    const lines = Array.from({ length: Math.max(leftLines.length, rightLines.length) }, (_unused, index) => {
+      const left = leftLines[index] ?? "";
+      if (rightLines[index] == null) return left;
+      return `${left}${" ".repeat(leftWidth - visibleLength(left))}  ${rightLines[index]}`;
+    });
     if (notice !== "") lines.push(notice);
     const atCursor = buffer[cursor] ?? " ";
     const shownCursor = cursorVisible ? `\x1b[7m${atCursor}\x1b[0m` : atCursor;
     const input = `> ${buffer.slice(0, cursor)}${shownCursor}${buffer.slice(cursor + 1)}`;
     const body = [...lines, input];
-    const rows = size()?.rows;
+    const rows = viewport?.rows;
     if (rows != null && rows > body.length) {
       body.splice(lines.length, 0, ...Array(rows - body.length).fill(""));
     }

@@ -1,6 +1,6 @@
 import { connect } from "../clients/daemon-client.js";
 import { parseCommandLine, runTui } from "../sokoban/tui.js";
-import { boardView, eventView, interactiveViews, statusView } from "../sokoban/tui-views.js";
+import { boardView, eventListView, eventView, interactiveViews, statusView } from "../sokoban/tui-views.js";
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -35,6 +35,19 @@ Deno.test("TUI views render the .sok ASCII legend, status facts, and the last ev
   assert(status.includes("Level 1") && status.includes("moves 2") && status.includes("worker (1,2)"), "Status view reports level, moves, and worker.");
   assert(status.includes("crates 1/2 on destinations"), "Status view counts crates on destinations.");
   equal(eventView(fixtureState), ["last event: moved up"], "Event view describes the latest recorded event.");
+});
+
+Deno.test("event list view shows the most recent events that fit with a displayed/total count", () => {
+  equal(eventListView.placement, "right", "Event list docks in the right column.");
+  equal(eventListView(fixtureState), ["events 2/2", "1. loaded", "2. moved up"], "Short history lists every event with its global number.");
+  const many = { ...fixtureState, events: Array.from({ length: 30 }, (_u, i) => ({ eventId: `e${i}`, type: "moved", details: { direction: "up" } })) };
+  const capped = eventListView(many);
+  assert(capped[0] === "events 25/30" && capped.length === 26, "List caps at 25 entries.");
+  assert(capped[1].startsWith("6."), "Capped list starts at the oldest shown event number.");
+  const fitted = eventListView(many, { rows: 10 });
+  assert(fitted[0] === "events 3/30", "Viewport height shrinks the list to what fits around the board.");
+  equal(eventListView({ events: [] }), ["events 0/0"], "Empty history still shows the count.");
+  assert(interactiveViews()[2] === eventListView, "Standard stack docks the event list instead of a last-event line.");
 });
 
 Deno.test("TUI command line parses the same commands the browser issues", () => {
@@ -91,6 +104,9 @@ Deno.test("TUI shell redraws on arrow moves and typed commands, pins input at th
   assert(frames.every(frame => !frame.includes("\x1b[?25l")), "Shell never hides the terminal cursor.");
   assert(frames.some(frame => stripAnsi(frame).includes("> undo")), "Typed input renders on the entry line.");
   assert(frames.some(frame => stripAnsi(frame).includes("moves 3")), "State change from a command rerenders views.");
+  const strippedFrames = frames.map(stripAnsi);
+  assert(strippedFrames.some(frame => frame.split("\r\n").some(line => /^###\s+events \d+\/\d+$/.test(line))), "Event list header docks on the right of the board rows.");
+  assert(strippedFrames.some(frame => frame.includes("3. moved")), "Right column lists events beside the board.");
   assert(frames.every(frame => !frame.includes("\x1b[2K")), "Frames must never erase whole lines after writing them (that blanks the screen).");
   assert(frames.some(frame => /moves 3[^\x1b]*\x1b\[0K/.test(frame)), "Lines end with erase-to-end-of-line after their text.");
   const rendered = stripAnsi(frames.find(frame => frame.includes("moves 3")));

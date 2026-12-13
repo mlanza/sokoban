@@ -88,11 +88,38 @@ export function eventView(state) {
   return [`last event: ${describeEvent(state?.events?.at(-1), state)}`];
 }
 
-export const defaultViews = Object.freeze([boardView, statusView, eventView]);
+function describeListEvent(event) {
+  switch (event.type) {
+    case "loaded": return "loaded";
+    case "moved": return `moved ${event.details?.direction ?? ""}`.trim();
+    case "selected": return `selected level ${event.details.level + 1}`;
+    case "compacted": return "compacted";
+    default: return event.type;
+  }
+}
+
+// Right-docked event list: the most recent events that fit, with a
+// displayed/total count. The viewport (when supplied) budgets lines
+// around the board, status, notice, and entry line; the cap is 25.
+export function eventListView(state, viewport = null) {
+  const events = state?.events ?? [];
+  const boardLines = state?.board?.fixtures?.length ?? 0;
+  const budget = viewport?.rows == null ? 25 : Math.max(0, Math.min(25, viewport.rows - (boardLines + 4)));
+  const shown = Math.min(events.length, budget);
+  const lines = [`events ${shown}/${events.length}`];
+  events.slice(events.length - shown).forEach((event, index) => {
+    lines.push(`${events.length - shown + index + 1}. ${describeListEvent(event)}`);
+  });
+  return lines;
+}
+eventListView.placement = "right";
+
+export const defaultViews = Object.freeze([boardView, statusView, eventListView]);
 
 // The standard view stack for an interactive host. Plug in another view by
-// inserting its function into this array — order is top-to-bottom on screen,
-// and the shell redraws the whole stack on every state change.
+// inserting its function into this array — order is top-to-bottom on screen
+// (views with placement "right" dock in the right column instead), and the
+// shell redraws the whole stack on every state change.
 export function interactiveViews() {
-  return [boardView, statusView, eventView];
+  return [boardView, statusView, eventListView];
 }
