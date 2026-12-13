@@ -38,6 +38,8 @@ Deno.test("TUI views render board glyphs, status facts, and the last event witho
 
 Deno.test("TUI command line parses the same commands the browser issues", () => {
   equal(parseCommandLine("move right"), { type: "move", details: { direction: "right" } }, "Expected typed move command.");
+  equal(parseCommandLine("--move up"), { type: "move", details: { direction: "up" } }, "Expected intermittent flag spelling to parse the same.");
+  equal(parseCommandLine("--undo"), { type: "undo" }, "Expected intermittent meta flag spelling to parse the same.");
   equal(parseCommandLine("left"), { type: "move", details: { direction: "left" } }, "Expected bare direction move.");
   equal(parseCommandLine("undo"), { type: "undo" }, "Expected meta command.");
   equal(parseCommandLine("quit"), { type: "quit" }, "Expected local quit.");
@@ -78,7 +80,7 @@ Deno.test("TUI shell redraws on arrow moves and typed commands, pins input at th
     yield { key: "enter" };
   }
   const frames = [];
-  await runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 24, rows: 8 }) });
+  await runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 24, rows: 8 }), kbd: true });
   equal(acted, [
     { type: "move", details: { direction: "up" } },
     { type: "undo" },
@@ -92,6 +94,60 @@ Deno.test("TUI shell redraws on arrow moves and typed commands, pins input at th
   const renderedLines = rendered.split("\x1b[H").at(-1).split("\r\n");
   assert(renderedLines.at(-1).startsWith(">"), "Input line is pinned to the bottom row.");
   assert(frames.at(-1).includes("\x1b[?1049l"), "Shell leaves the alternate screen on quit.");
+});
+
+Deno.test("TUI shell is command-driven by default and ignores arrow keys until --kbd", async () => {
+  const acted = [];
+  const client = {
+    getState: () => fixtureState,
+    onChange: () => () => {},
+    async act(command) { acted.push(command); },
+  };
+  async function* keys() {
+    yield { key: "up" };
+    for (const ch of "move up") yield { key: ch };
+    yield { key: "enter" };
+    for (const ch of "quit") yield { key: ch };
+    yield { key: "enter" };
+  }
+  await runTui({ client, keys: keys(), write: () => {}, size: () => ({ columns: 24, rows: 8 }) });
+  equal(acted, [{ type: "move", details: { direction: "up" } }], "Only the typed command acts; the arrow key is ignored without kbd.");
+});
+
+Deno.test("TUI renders external updates while a command is in flight and keeps the typed buffer", async () => {
+  let state = fixtureState;
+  const listeners = new Set();
+  let resolveAct = null;
+  const client = {
+    getState: () => state,
+    onChange(callback) {
+      listeners.add(callback);
+      return () => listeners.delete(callback);
+    },
+    act(command) {
+      return new Promise((resolve) => { resolveAct = () => { state = { ...state, moves: state.moves + 1 }; resolve(); }; });
+    },
+  };
+  let openGate;
+  const gate = new Promise(resolve => { openGate = resolve; });
+  async function* keys() {
+    for (const ch of "move up") yield { key: ch };
+    yield { key: "enter" };
+    await gate;
+    for (const ch of "quit") yield { key: ch };
+    yield { key: "enter" };
+  }
+  const frames = [];
+  const done = runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 24, rows: 8 }) });
+  for (let i = 0; i < 100 && resolveAct == null; i++) await new Promise(resolve => setTimeout(resolve, 1));
+  assert(resolveAct != null, "Typed command should be in flight.");
+  state = { ...fixtureState, moves: 99 };
+  for (const callback of listeners) callback();
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert(frames.some(frame => stripAnsi(frame).includes("moves 99")), "External update renders while the command is still in flight.");
+  resolveAct();
+  openGate();
+  await done;
 });
 
 Deno.test("shared daemon client mints a cli/interactive identity when asked", async () => {

@@ -3,7 +3,7 @@
 // client supplies getState/onChange/act, and the injected views turn state
 // into lines. Rendering is whole-frame redraws only; there is no animation.
 import { ansi } from "jsr:@cliffy/ansi";
-import { keypress } from "jsr:@cliffy/keypress";
+import { parse as parseKeyCode } from "jsr:@cliffy/keycode";
 import { defaultViews } from "./tui-views.js";
 
 // Cliffy core ansi has no alternate-screen or home sequences; these two
@@ -12,7 +12,7 @@ const ALT_ON = "\x1b[?1049h";
 const ALT_OFF = "\x1b[?1049l";
 const HOME = "\x1b[H";
 const ERASE_TO_EOL = ansi.eraseLineEnd().toString();
-const HINT = "commands: move <up|down|left|right>, next, prev, reset, undo, redo, quit · arrow keys move · Ctrl-C quits";
+const COMMAND_HINT = "commands: move <up|down|left|right>, next, prev, reset, undo, redo, quit";
 
 const directions = { up: "up", down: "down", left: "left", right: "right" };
 
@@ -20,7 +20,8 @@ export function parseCommandLine(text) {
   const trimmed = text.trim();
   if (trimmed === "") return null;
   const [head, ...rest] = trimmed.split(/\s+/);
-  const word = head.toLowerCase();
+  // Accept the intermittent CLI's flag spellings too (--move up, --next, ...).
+  const word = head.replace(/^--/, "").toLowerCase();
   if (word === "quit" || word === "exit") return { type: "quit" };
   if (word === "help") return { type: "help" };
   if (word === "move") {
@@ -39,6 +40,27 @@ export function parseCommandLine(text) {
   throw new Error(`Unknown command "${head}". Try: move <direction>, next, prev, reset, undo, redo, quit`);
 }
 
+// Default key source: raw stdin chunks parsed by Cliffy keycode. Reading
+// chunks ourselves (rather than a key-event iterator) keeps every key in a
+// burst — fast typing and pasted commands arrive intact.
+async function* stdinKeys() {
+  try { Deno.stdin.setRaw(true); } catch {}
+  const reader = Deno.stdin.readable.getReader();
+  const decoder = new TextDecoder();
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      for (const parsed of parseKeyCode(decoder.decode(value, { stream: true }))) {
+        yield { key: parsed.name, char: parsed.char, ctrlKey: parsed.ctrl, metaKey: parsed.meta };
+      }
+    }
+  } finally {
+    try { Deno.stdin.setRaw(false); } catch {}
+    reader.releaseLock();
+  }
+}
+
 function defaultSize() {
   try {
     return Deno.consoleSize();
@@ -47,13 +69,13 @@ function defaultSize() {
   }
 }
 
-export async function runTui({ client, keys, write, size = defaultSize, views = defaultViews }) {
+export async function runTui({ client, keys, write, size = defaultSize, views = defaultViews, kbd = false }) {
   const encoder = new TextEncoder();
   const out = write ?? (text => Deno.stdout.writeSync(encoder.encode(text)));
-  const keyStream = keys ?? keypress();
+  const keyStream = keys ?? stdinKeys();
   let buffer = "";
   let cursor = 0;
-  let notice = HINT;
+  let notice = `${COMMAND_HINT}${kbd ? " · arrow keys move" : ""} · Ctrl-C quits`;
   let scheduled = false;
 
   function render() {
@@ -84,9 +106,11 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
   render();
   try {
     for await (const event of keyStream) {
-      const key = event.key;
-      if (event.ctrlKey && (key === "c" || (key === "d" && buffer === ""))) break;
-      if (key in directions && !event.ctrlKey && !event.metaKey) {
+      const ctrl = event.ctrlKey ?? event.ctrl ?? false;
+      const meta = event.metaKey ?? event.meta ?? false;
+      const key = event.key === "return" ? "enter" : event.key === "space" ? " " : event.key ?? event.char ?? "";
+      if (ctrl && (key === "c" || (key === "d" && buffer === ""))) break;
+      if (kbd && key in directions && !ctrl && !meta) {
         notice = "";
         try {
           await client.act({ type: "move", details: { direction: key } });
@@ -114,7 +138,7 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
         }
         if (command.type === "quit") break;
         if (command.type === "help") {
-          notice = HINT;
+          notice = `${COMMAND_HINT}${kbd ? " · arrow keys move" : ""} · Ctrl-C quits`;
           render();
           continue;
         }
@@ -145,8 +169,9 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
         render();
         continue;
       }
-      if (key.length === 1 && !event.ctrlKey && !event.metaKey) {
-        buffer = buffer.slice(0, cursor) + key + buffer.slice(cursor);
+      const printable = event.char ?? key;
+      if (printable.length === 1 && !ctrl && !meta) {
+        buffer = buffer.slice(0, cursor) + printable + buffer.slice(cursor);
         cursor++;
         render();
       }

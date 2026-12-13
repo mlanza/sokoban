@@ -169,6 +169,10 @@ Deno.test("client CLI sends status queries to the queries route without concurre
 Deno.test("client CLI interactive intent reuses launch intent and rejects intermittent operations", function () {
   assert(JSON.stringify(interactiveIntentOf({ session: "s1", apiKey: "k" })) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected interactive join intent.");
   assert(JSON.stringify(interactiveIntentOf({ new: true, from: 2 })) === JSON.stringify({ mode: "new", source: { from: 2 } }), "Expected interactive new-session intent with source choices.");
+  let kbdError = null;
+  try { interactiveIntentOf({ session: "s1", apiKey: "k", kbd: true }); } catch (caught) { kbdError = caught; }
+  assert(kbdError != null && kbdError.message.includes("--kbd requires -i"), "Expected --kbd without -i to be rejected.");
+  assert(JSON.stringify(interactiveIntentOf({ session: "s1", apiKey: "k", interactive: true, kbd: true })) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected --kbd accepted with -i.");
   for (const options of [{ session: "s1", apiKey: "k", move: "up" }, { session: "s1", apiKey: "k", snapshot: true }]) {
     let error = null;
     try { interactiveIntentOf(options); } catch (caught) { error = caught; }

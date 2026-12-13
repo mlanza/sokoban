@@ -37,6 +37,9 @@ export function healthUrl(url = defaultDaemonUrl) {
 }
 
 export function launchIntentOf(options = {}) {
+  if (options.kbd && !options.interactive) {
+    throw new CliError("--kbd requires -i interactive mode.");
+  }
   const hasSession = options.session != null && options.session !== "";
   const hasNew = options.new === true;
 
@@ -227,7 +230,7 @@ or --disconnect / --close <soft|hard> (silent on success).
 Moves/navigation return events and a token; snapshots, undo/redo, and reset return state and a token.
 The CLI is intermittent and uses no SSE unless -i is given: -i runs the interactive TUI
 (attach with --new or --session plus --api-key, needs a terminal) over the same daemon
-session model as the browser client, with arrow-key moves and typed commands.
+session model as the browser client, driven by typed commands (add --kbd for arrow-key moves).
 
 Without --daemon, reuse the local host/port or start a daemon there if absent.
 An explicitly supplied --daemon currently requires an already running daemon.
@@ -246,6 +249,7 @@ Local startup may retry readiness for up to five seconds.`)
     .option("--host <host:string>", "Local daemon host.", { default: defaultHost })
     .option("--port <port:number>", "Local daemon port.", { default: defaultPort })
     .option("-i, --interactive", "Run the interactive TUI against a session instead of one intermittent operation.")
+    .option("--kbd", "With -i, also move with arrow keys as they are pressed (default: type commands).")
     .option("--new", "Declare new-session intent.")
     .option("--session <id:string>", "Declare join intent; mutually exclusive with --new.")
     .option("--api-key <key:string>", "Retained client identity token for a joined session.")
@@ -293,7 +297,7 @@ Local startup may retry readiness for up to five seconds.`)
             daemon: { endpoint: daemonUrl, sessionId, apiKey, kind: "cli", mode: "interactive" },
           });
           try {
-            await runTui({ client: {
+            await runTui({ kbd: options.kbd === true, client: {
               getState: () => _.deref(client),
               onChange: callback => $.sub(client, callback),
               act: command => _.act(client, command),
