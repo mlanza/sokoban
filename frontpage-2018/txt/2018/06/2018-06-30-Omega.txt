@@ -1,0 +1,33 @@
+
+Level: It Is All Greek - Omega
+Author: DrFogh
+Email: bjertrup58@gmail.com
+URL: www.sokoban.dk
+Date: 2018-06-30
+
+Download and play as you wish. 
+Don't publish anywhere.
+Don't change and publish the level without my permission. 
+Will eventually be part of a collection to be freely published at your site.
+Regards 
+DrFogh
+
+-----########----
+---###--#---###--
+---#--*---*---##-
+--##-*---#-*---##
+-##--*-#*#-*##--#
+##---*-#+#-*--#-#
+#--##*#-*-#*--#-#
+#-#---**-**---#-#
+#-#---#-$-##--#-#
+#--####-#----#--#
+##----#---###--##
+-####--###----##-
+----##-----####--
+-----#######-----
+
+Title: Omega
+Author: DrFogh
+Published: Sokoban.dk 2018-06-30
+Date: 2018-02-12

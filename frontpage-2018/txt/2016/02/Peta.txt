@@ -1,0 +1,27 @@
+Level: Peta
+Author: DrFogh
+Email: bjertrup58@gmail.com
+URL: www.sokoban.dk
+Date: 2018-10-20
+
+Download and play as you wish. 
+Don't publish anywhere.
+Don't publish uninteresting variations. You are the judge.
+Give proper credit.
+Will eventually be part of a collection to be freely published at your site.
+
+#########
+#-------#
+#-****--#
+#-*---*-##
+#-*#--*--#
+#-*.**#--#
+#-*-#@$--#
+#-*-#$-###
+#-*-#--#
+#-.-####
+#####
+Title: Peta
+Author: DrFogh
+Comment: It turned out my first versions of Beta was solvable without moving a big part of the level at all. Took the usable part of the level and rebuild it a little.
+Date: 2018-10-20

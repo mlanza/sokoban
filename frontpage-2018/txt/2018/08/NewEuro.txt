@@ -1,0 +1,36 @@
+Level: New Euro
+Author: DrFogh
+Email: bjertrup58@gmail.com
+URL: www.sokoban.dk
+Date: 2018-08-19
+
+Download and play as you wish. 
+Don't publish anywhere.
+Don't publish uninteresting remakes. Be self critical.
+Give proper credit.
+Will eventually be part of a collection to be freely published at your site.
+
+Regards 
+DrFogh
+
+---#####------
+---#---#####--
+--##---#---#--
+-##-****---#--
+##-*---#*-##--
+#-*----#--####
+#.****##$#---#
+#@*----------#
+#.****##$#---#
+#-*----#--####
+##-*---#*-##--
+-##-****---#--
+--##---#---#--
+---#---#####--
+---#####--
+Title: New Euro
+Author: DrFogh
+Comment: Backhoes and Qqwref had some fun with my old Euro level at sokobanonline.com
+Never really liked the original much since a lot of boxes are dead.
+Decided to give it another try.
+Date: 2018-07-25    

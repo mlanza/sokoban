@@ -84,6 +84,13 @@ Know how this repo reads boards before choosing (`sok/README.md`,
   cells that remain after §5, all rows the same width, padded with
   spaces. Ragged silhouettes inside the rectangle are fine — that is
   what `levels.sok` looks like.
+- Every board must have an outer wall: no walkable cell may sit on
+  the emitted board's boundary, where the grid edge — not a wall —
+  is what blocks the worker and the board renders broken. If a
+  walkable cell lands on the boundary, just add an outer wall: a
+  one-cell `#` ring around the board. The edge was blocked void
+  before and is blocked wall now, so play is unchanged; do not drop
+  the level for this, and do not leave the edge to do a wall's job.
 - Do not crop to the bounding box of entities, do not left-justify,
   do not otherwise re-place a board. A narrow or short source board
   keeps its alignment relative to the source layout; if you must
@@ -155,6 +162,12 @@ Per collection, `transform.js` in the collection folder:
   title, `## Level N` in source order, one `:: Source:` line per
   level citing that level's source URL, fenced ` ``` text ` board.
   No solutions unless the source carries them.
+- Keep collections consistent: the converted `.sok` lives at the
+  repo root, named for the collection (e.g. `auto52.sok`,
+  `peterbox.sok`), so the Director can select it directly. The
+  collection folder holds only the source snapshot, `README.md`,
+  and `transform.js` — never the `.sok` itself (prototypes and
+  check outputs belong in ignored `.work/`).
 
 ## 8. Verification must be independent of the conversion
 

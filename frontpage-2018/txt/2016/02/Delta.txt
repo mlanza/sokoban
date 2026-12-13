@@ -1,0 +1,34 @@
+
+Level: It's All Greek - Delta
+Author: DrFogh
+Email: bjertrup58@gmail.com
+URL: www.sokoban.dk
+Date: 2018-11-04
+
+Download and play as you wish. 
+Don't publish anywhere.
+Don't publish uninteresting variations. You are the judge.
+Give proper credit.
+Will eventually be part of a collection to be freely published at your site.
+
+--#######
+-##-----#
+-#--##--##
+-#---***-##
+-###*---*-##
+--#-.-#-#--#
+###--***-#-#
+#---*---*#-##
+#-#*#--#-*--#
+#--*--##-*--#
+###*####-*--#
+-#--*---*-###
+-#---***--#
+-#----$---#
+-#######@-#
+-------####
+
+Title: Delta
+Comment: First version had 4 stationary boxes. This one has none (I think)
+Date: 2017-05-15
+Skin: KSokoban by Anders Widell

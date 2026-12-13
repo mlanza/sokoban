@@ -1,0 +1,53 @@
+Level: It's All Greek - Combo
+Author: DrFogh
+Email: bjertrup58@gmail.com
+URL: www.sokoban.dk
+Date: 2018-08-04
+
+Download and play as you wish. 
+Don't publish anywhere.
+Don't publish uninteresting variations. You are the judge.
+Give proper credit.
+Will eventually be part of a collection to be freely published at your site.
+
+Regards 
+DrFogh
+
+----####
+--###--####
+###-------#
+#---*-**--#
+#--***#-*-#
+##--*-#-*-#
+-##-*-#-*-#
+--#-*-#-*-#
+--#-*@#-*-#
+--#-$-#-*-#
+--#--##-.-#
+--#--##---#
+--#########
+Title: Eta
+Author: DrFogh
+Comment: You need to move everything.
+Date: 2017-11-29
+
+####----------
+#--######-----
+#--##---#####-
+#---#-------##
+##--****###--#
+-#-*#--@*--#-#
+##*-####-*---#
+#--*----#-####
+#---***.#$--#-
+##-*----#---#-
+##*-####-*--#-
+#--*----*--##-
+#--#****---#--
+#--#----#--#--
+####--######--
+---####-------
+Title: IAG - Epsilon Rev V2
+Author: DrFogh, Anian
+Comment: Anian added a wall at L12
+Date: 2018-08-03

@@ -56,11 +56,13 @@ h1 {
   color: beige;
 }
 #instruct {
-  position: absolute;
-  bottom: 1em;
-  width: 100%;
-  right: 1em;
-  margin-top: 1em;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding: 0.5em 0;
+  background-color: #36454f;
   font-size: 3pt;
   text-align: center;
 }

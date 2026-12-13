@@ -1,0 +1,35 @@
+Level: Betarev
+Author: DrFogh
+Email: bjertrup58@gmail.com
+URL: www.sokoban.dk
+Date: 2018-10-14
+
+Download and play as you wish. 
+Don't publish anywhere.
+Don't publish uninteresting variations. You are the judge.
+Give proper credit.
+Will eventually be part of a collection to be freely published at your site.
+
+Regards 
+DrFogh
+
+----#####
+----#---#
+#####---###
+#---$***--##
+#-#-*-#@*--#
+#-#-*--#*--#
+#-#-*#-*---#
+#-#-*--#*####
+#-#-*#---*--#
+#-#-*-#--*--#
+#-#-*-#--*--#
+#-#-*-***#--#
+#-#-*-#--#--#
+#-#-.---#####
+#-----###
+#######
+Title: It's All Greek - Beta Rev
+Author: DrFogh
+Comment: Happy Hunting for dead boxes and unnecessary floors. H7 and I6 don't count. They are just part of the scenery.
+Date: 2018-10-14
