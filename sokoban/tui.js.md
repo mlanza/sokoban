@@ -13,8 +13,7 @@ Journey: this layer was designed after the browser interactive client existed, b
 
 ## Validation
 
-[TUI tests](../tests/tui_test.js) cover view rendering, command parsing, the shell with a fake client/key stream (redraw, pinned input, restore), and cli/interactive minting through the shared transport. Browser and intermittent CLI suites guard the shared pieces, and a spawned-daemon smoke with injected keys proved arrow moves landing in the daemon through the real transport with the identity disconnecting on close.
+[TUI tests](../tests/tui_test.js) cover view rendering, command parsing, the shell with a fake client/key stream (redraw, pinned input, restore), and cli/interactive minting through the shared transport. Browser and intermittent CLI suites guard the shared pieces; a spawned-daemon smoke with injected keys proved arrow moves landing through the real transport, and a real-PTY canary in ignored `.work/` spawns the actual `client-cli -i` under a pseudo-terminal and proves on-screen rendering and restore — frame lines must end with erase-to-end-of-line (`ESC[0K`), never whole-line erase after writing, which blanked the screen.
 
 ## TODOs
 
-- TODO Exercise the real TTY path manually against a live daemon and record receipts in ignored `.work/`

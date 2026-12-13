@@ -6,8 +6,7 @@ Pure view rendering (board glyphs, status facts, last-event description, missing
 
 ## Validation
 
-`deno task test` runs these tests. Real-terminal behavior is exercised manually against a live daemon session; exploratory receipts live in ignored `.work/`.
+`deno task test` runs these tests. A real-PTY canary in ignored `.work/` spawns the actual `client-cli -i` under a pseudo-terminal against a spawned daemon and proves rendered board/status, an arrow move landing in the daemon, and clean terminal restore on Ctrl-C — the check that caught a whole-line-eraseafter-write bug invisible to fake-output assertions.
 
 ## TODOs
 
-- TODO Exercise the real terminal path (Cliffy keypress over a TTY) against a spawned daemon in manual checks

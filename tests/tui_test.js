@@ -86,6 +86,8 @@ Deno.test("TUI shell redraws on arrow moves and typed commands, pins input at th
   assert(frames[0].includes("\x1b[?1049h"), "Shell enters the alternate screen.");
   assert(frames.some(frame => stripAnsi(frame).includes("> undo")), "Typed input renders on the entry line.");
   assert(frames.some(frame => stripAnsi(frame).includes("moves 3")), "State change from a command rerenders views.");
+  assert(frames.every(frame => !frame.includes("\x1b[2K")), "Frames must never erase whole lines after writing them (that blanks the screen).");
+  assert(frames.some(frame => /moves 3[^\x1b]*\x1b\[0K/.test(frame)), "Lines end with erase-to-end-of-line after their text.");
   const rendered = stripAnsi(frames.find(frame => frame.includes("moves 3")));
   const renderedLines = rendered.split("\x1b[H").at(-1).split("\r\n");
   assert(renderedLines.at(-1).startsWith(">"), "Input line is pinned to the bottom row.");

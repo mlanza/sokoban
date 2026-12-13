@@ -11,7 +11,7 @@ import { defaultViews } from "./tui-views.js";
 const ALT_ON = "\x1b[?1049h";
 const ALT_OFF = "\x1b[?1049l";
 const HOME = "\x1b[H";
-const ERASE_LINE = ansi.eraseLine().toString();
+const ERASE_TO_EOL = ansi.eraseLineEnd().toString();
 const HINT = "commands: move <up|down|left|right>, next, prev, reset, undo, redo, quit · arrow keys move · Ctrl-C quits";
 
 const directions = { up: "up", down: "down", left: "left", right: "right" };
@@ -66,7 +66,7 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
     if (rows != null && rows > body.length) {
       body.splice(lines.length, 0, ...Array(rows - body.length).fill(""));
     }
-    const frame = HOME + body.map((line, index) => `${line}${ERASE_LINE}${index < body.length - 1 ? "\r\n" : ""}`).join("")
+    const frame = HOME + body.map((line, index) => `${line}${ERASE_TO_EOL}${index < body.length - 1 ? "\r\n" : ""}`).join("")
       + `\x1b[${3 + cursor}G`;
     out(frame);
   }
