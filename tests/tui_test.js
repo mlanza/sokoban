@@ -53,9 +53,9 @@ Deno.test("views declare their minimum size from state", () => {
   equal(boardView.minimum(fixtureState), { width: 3, height: 3 }, "Board minimum is its fixture dimensions.");
   const statusMin = statusView.minimum(fixtureState);
   assert(statusMin.height === 2 && statusMin.width === Math.max(...statusView(fixtureState).map(line => [...line].length)), "Status minimum covers both stat lines.");
-  equal(eventListView.minimum({ events: [] }), { width: 10, height: 1 }, "Empty event list minimum is its header.");
+  equal(eventListView.minimum({ events: [] }), { width: 30, height: 1 }, "Empty event list minimum is its fixed pane width.");
   const listMin = eventListView.minimum(fixtureState);
-  assert(listMin.height === 2 && listMin.width >= "events 1/2".length, "Event list minimum covers header plus an entry.");
+  assert(listMin.height === 2 && listMin.width === 30 && eventListView.fixedWidth === 30, "Event list pane is fixed at 30 chars, text left-aligned inside it.");
 });
 
 Deno.test("shell drops the right column when declared minimums exceed the terminal width", async () => {

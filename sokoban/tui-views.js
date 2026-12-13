@@ -126,12 +126,8 @@ export function eventListView(state, viewport = null) {
   return lines;
 }
 eventListView.placement = "right";
-eventListView.minimum = state => {
-  const events = state?.events ?? [];
-  const header = `events ${Math.min(1, events.length)}/${events.length}`;
-  const lastEntry = events.length === 0 ? "" : `${events.length}. ${describeListEvent(events.at(-1))}`;
-  return { width: Math.max(header.length, lastEntry.length), height: events.length === 0 ? 1 : 2 };
-};
+eventListView.fixedWidth = 30;
+eventListView.minimum = state => ({ width: eventListView.fixedWidth, height: (state?.events?.length ?? 0) === 0 ? 1 : 2 });
 
 export const defaultViews = Object.freeze([statusView, boardView, eventListView]);
 
