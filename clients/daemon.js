@@ -10,11 +10,12 @@ function parseEnvelope(response, fallback) {
 async function realConnect(daemon, handlers, fetcher) {
   const endpoint = daemon.endpoint.replace(/\/$/, "");
   const sessionPath = `/sessions/${encodeURIComponent(daemon.sessionId)}`;
-  // The supplied key authorizes minting a distinct browser identity for this attachment.
+  // The supplied key authorizes minting a distinct interactive identity for this attachment.
+  // Browser attachments say browser/interactive (the defaults); the interactive CLI says cli/interactive.
   const joinResponse = await fetcher(`${endpoint}${sessionPath}/join`, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${daemon.apiKey}` },
-    body: JSON.stringify({ kind: "browser", mode: "interactive" }),
+    body: JSON.stringify({ kind: daemon.kind ?? "browser", mode: daemon.mode ?? "interactive" }),
   });
   const joinEnvelope = await parseEnvelope(joinResponse, "Daemon join returned invalid JSON.");
   if (!joinResponse.ok || joinEnvelope.error != null || joinEnvelope.data?.apiKey == null) {
@@ -111,7 +112,7 @@ async function realConnect(daemon, handlers, fetcher) {
       return envelope.data;
     },
     async close() {
-      // Browser identities are minted per attachment, so closing ends that identity explicitly
+      // Interactive identities are minted per attachment, so closing ends that identity explicitly
       // (best effort, with keepalive for page unload) before the stream is aborted.
       try {
         await fetcher(`${endpoint}${sessionPath}/disconnect`, {

@@ -31,5 +31,6 @@ All CLIs support `--agent --help` without starting a server. Client identities a
 
 ## TODOs
 
+- TODO [#C] Wire `-i` interactive mode to the [TUI](./tui.js.md) shell as a separate composition path
 - TODO Normalize Cliffy parser errors and incompatible-service classifications
 - TODO Define self-start behavior for explicit local endpoints
