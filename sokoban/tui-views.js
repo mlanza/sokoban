@@ -126,12 +126,14 @@ function truecolorBg(rgb) {
   return `\x1b[48;2;${rgb[0]};${rgb[1]};${rgb[2]}m`;
 }
 
+// Every sprite fits within its tile block: terrain, crates, and worker are
+// all sampled to the same per-tile pixel grid (8x8) and blitted at tile origins.
 export function spriteBoardView(state) {
   if (state?.board == null) return ["(no board loaded)"];
   const { board } = state;
   const rows = board.fixtures?.length ?? 0;
   const cols = board.fixtures?.[0]?.length ?? 0;
-  const perTile = 4;
+  const perTile = 8;
   const grid = Array.from({ length: rows * perTile }, () => Array.from({ length: cols * perTile }, () => [0, 0, 0, 0]));
   function blit(name, originX, originY) {
     const sprite = spritePixels[name];
@@ -152,8 +154,8 @@ export function spriteBoardView(state) {
     blit("crate", crateX * perTile, crateY * perTile);
   }
   if (board.worker != null) {
-    // Worker sprite is 8x8 px over a 4px tile: centered horizontally, bottom-aligned (overflows upward).
-    blit("worker", board.worker[0] * perTile - 2, board.worker[1] * perTile - 4);
+    // Worker sprite is exactly one tile (8x8 px): it fits its block, in proportion with terrain.
+    blit("worker", board.worker[0] * perTile, board.worker[1] * perTile);
   }
   const lines = [];
   for (let y = 0; y < rows * perTile; y += 2) {

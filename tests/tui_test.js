@@ -36,13 +36,13 @@ Deno.test("TUI views render board glyphs, status facts, and the last event witho
   equal(eventView(fixtureState), ["last event: moved up"], "Event view describes the latest recorded event.");
 });
 
-Deno.test("sprite board view renders hazmat half-blocks at four pixels per tile", () => {
+Deno.test("sprite board view renders hazmat half-blocks at eight pixels per tile", () => {
   const lines = spriteBoardView(fixtureState);
-  assert(lines.length === 6, "Sprite board renders two terminal lines per tile row.");
+  assert(lines.length === 12, "Sprite board renders four terminal lines per tile row.");
   for (const line of lines) {
     assert(line.includes("\x1b[38;2;"), "Sprite cells carry truecolor foreground.");
     assert(stripAnsi(line).replaceAll("▀", "").trim() === "", "Sprite cells are half-blocks only.");
-    assert(stripAnsi(line).length === 12, "Three tiles wide render as twelve half-block cells.");
+    assert(stripAnsi(line).length === 24, "Three tiles wide render as twenty-four half-block cells.");
   }
   assert(supportsSprites({ COLORTERM: "truecolor" }), "Truecolor signals sprite support.");
   assert(!supportsSprites({}), "No signal means glyph fallback.");
