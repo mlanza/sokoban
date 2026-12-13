@@ -24,14 +24,15 @@ See [Architecture](./architecture.md) for the design rationale and [Daemon](./da
 All of §§1–4 is automated by the committed driver, [`tests/demo.js`](./tests/demo.js). From the repository root:
 
 ```sh
-deno run --allow-read --allow-write --allow-run --allow-net tests/demo.js
-# levels are optional; e.g. leave Level 6 unsolved instead of Level 4:
-deno run --allow-read --allow-write --allow-run --allow-net tests/demo.js --levels 1,2,3,6
+deno task demo-setup   # read-only pre-flight (§0 ritual below)
+deno task demo         # the live presentation, on the Director's go
 ```
 
-**Pre-flight ritual.** Before running anything, the agent says only "One moment.", prepares everything — daemon, sessions, plans, windows, tools — and gets its wits together. Then it says: "I'm ready. Just say go." and waits. Only when the Director says "go" does the agent start the driver, whose first spoken line is the "Hang on a second…" of §1. No demo line is spoken, and no board is touched, before that go.
+The board lineup is hardcoded in the `demo`/`demo-setup` tasks in [`deno.jsonc`](./deno.jsonc) — currently `1,2,3,6`, leaving Level 6 unsolved instead of Level 4 — so tweak it there. (Equivalently, run `tests/demo.js` directly with `--levels 1,2,3,4` to restore the default lineup.)
 
-One invocation then speaks the opening lines, freshens the daemon (default port `4327`), creates the four sessions, opens and focuses the four quadrant windows, verifies the browser attachments, drives the boards, closes each solved window (resizing the last one full-screen), stops the final board short, shows undo, and leaves the daemon and final window running. Session IDs, API keys, and tokens stay in `.work/demo/` (gitignored) and are never printed. The steps below spell out what the driver does, for running the demo by hand or debugging it.
+**Pre-flight ritual.** Before running anything, the agent says only "One moment.", then does the setup: reading — this playbook, the Summation beats it will speak, the levels — and read-only verification that the cached plans solve, the `browser`/`speak` tools exist, and the static server answers (`deno task demo-setup`). Setup launches nothing: no daemon is started, no sessions are created, and no browser windows are opened. Launching the four browser windows is part of the presentation — the audience should watch the agent handle the browsers, too. Then the agent gets its wits together and says: "I'm ready. Just say go." and waits. Only when the Director says "go" does the agent start the driver, whose first spoken line is the "Hang on a second…" of §1, after which it launches the daemon, sessions, and windows live, in view of the audience (§§1–3). No demo line is spoken, and no board is touched, before that go.
+
+One invocation then speaks the opening lines, freshens the daemon (default port `4327`), creates the four sessions, opens and focuses the four quadrant windows, verifies the browser attachments, drives the boards, closes each solved window (resizing the last one full-screen), stops the final board short, shows undo, and leaves the daemon and final window running. All of that launching happens live, as part of the presentation — `deno task demo-setup` beforehand only reads and verifies; it does not rehearse the launch by doing it early. Session IDs, API keys, and tokens stay in `.work/demo/` (gitignored) and are never printed. The steps below spell out what the driver does, for running the demo by hand or debugging it.
 
 Move plans come from the Atomic CLI's solve query — no separate solver program is needed:
 
@@ -73,7 +74,7 @@ Each session is an independent shell loaded with its own starting level. Confirm
 
 ## 3. Put all four browsers front and center — before touching anything
 
-Open one browser window per quadrant, each attached to its own session as a daemon-backed (interactive) browser client. The `apiKey` in the URL authorizes the browser's own identity for that session and is stripped from the address bar by the app.
+This launch is part of the presentation (see the pre-flight ritual in §0): do it live, after the go, where the audience can watch the agent place and focus the windows. Open one browser window per quadrant, each attached to its own session as a daemon-backed (interactive) browser client. The `apiKey` in the URL authorizes the browser's own identity for that session and is stripped from the address bar by the app.
 
 ```sh
 # browser tabs open --browser Vivaldi --agent --json with URL:
@@ -110,7 +111,7 @@ Working rules:
 - **Get the move plans from the CLI solve query, offline.** Pipe each level through `bin/sokoban init <n> --file ./level-data/boxxle.sok | bin/sokoban command load | bin/sokoban query solve` (§0) and take its `moves`. For levels 1–4 of `boxxle.sok` (the default source) that is 89 / 59 / 33 / 45 moves; harder levels may need a larger heap (`--v8-flags=--max-old-space-size=…`) and a little longer. A solve query carries no guarantee: the first three boards abort without a plan, while the final board needs none — it is stopped short by design. (`tests/watch-solve.js` automates the single-session version; [`tests/demo.js`](./tests/demo.js) is the round-robin driver for all four.)
 - **Abort, don't guess.** If a move returns no events or the CLI fails, stop and look — a no-change move means the plan and the board disagree.
 - **Solved means `--status`.** After a session's final planned move, confirm with `--status` (`"solved": true`) before claiming the level. Because each range holds exactly one level, a solved board is a final-level win: the browser shows “You win!”, the board fades away leaving the worker, who leaps and walks off — no auto-advance, nothing to chase. (Give the fade/leap/walk-off their seconds; the other boards keep moving meanwhile.) **Orchestrate the closes yourself, as part of the demo** — no automatic timer. Keep each solved board's window up for **at least 10 seconds** after its win (enough to see the fade, leap, and walk-off begin), then close it when the flow reaches that beat (`browser tabs close --browser Vivaldi --window-id <id> --url <sessionId>`). When the third solved board's window closes, **resize the one remaining window to full screen** right away (`browser open Vivaldi --agent --json --window-id <id> --x 0% --y 0% --width 100% --height 100%`) — the undo finish plays there.
-- **Do not solve the final level.** The last board is left a few moves short of solved (about three moves remaining). Inside its final five moves, slow the pace down deliberately; then stop, pause, and deliver the ending in The Summation as one passage. Undo several moves only — not back to the start.
+- **Do not solve the final level.** The last board is left a few moves short of solved (about three moves remaining). Inside its final five moves, slow the pace down deliberately; then stop, pause, and deliver the ending in The Summation as one passage. Undo several moves only — not back to the start — and make sure the undo visibly **reverses crate pushes**: undoing mere worker walking reads as nothing happening, because no crate moves. So the final level and stop point must be one whose undo window contains pushes. The driver guarantees this by undoing at least eight moves and continuing until the crates are back at different cells than where the board stopped. (That is why the lineup in `deno.jsonc` ends with Level 6, whose closing pushes fall inside the window, and not Level 4, whose next push after the stop point is already past solved — eight undos there reverse no push at all.)
 
 The alternation driver is committed as [`tests/demo.js`](./tests/demo.js) (§0): it spawns `bin/client-cli` once per move, updates each session's token from each response, and logs progress, so no new programming is needed per run — pass `--levels` to change which boards are used. The demo's credibility is that every visible move went through the real CLI.
 
@@ -140,9 +141,9 @@ Say this during the demo, as the boards fall. As each of the first three levels'
 
 > "I was just about to solve this board, but stopped. This is to show you a feature that the architecture gives us: undo. It was there for the taking. No extra effort required. Watch as I undo several moves."
 
-*(Stage direction, not spoken: by now the three solved boards' windows have closed (each left up at least 10s after its win) and this remaining window has been resized full-screen. Undo several moves (about eight) through the intermittent CLI, one `--undo` per call carrying each fresh token — not back to the start. Its browser window mirrors every step in reverse.)*
+*(Stage direction, not spoken: by now the three solved boards' windows have closed (each left up at least 10s after its win) and this remaining window has been resized full-screen. Undo several moves (about eight, and at least until a crate push visibly reverses — otherwise the audience sees only the worker retracing steps and undo looks like a no-op) through the intermittent CLI, one `--undo` per call carrying each fresh token — not back to the start. Its browser window mirrors every step in reverse, crates sliding back off their destinations.)*
 
-> "And that is the demonstration. The final board is still live, playable — it's yours to finish if you like."
+> "And that is the demonstration. The final board is still playable — it's yours to finish if you like."
 
 Then stop talking. Leave the remaining window up.
 

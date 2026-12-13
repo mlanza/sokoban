@@ -89,6 +89,7 @@ Folder READMEs are entry points: they explain the folder's purpose, map its cont
 - Executables (client CLI, daemon, daemon admin, atomic CLI) live beside their wrappers in [`bin/`](./bin/README.md), with [Core](./libs/sokoban/core.js.md), [Shell](./libs/sokoban/shell.js.md), and [Atomic CLI](./bin/sokoban.js.md) companions
 - [`fonts/`](./fonts/README.md): shared local font assets and license, bundled for offline use
 - [`tests/`](./tests/): automated tests and CLI contract checks
+- [`tasks/`](./tasks/README.md): support-work helpers that maintain repo data (not product code, not tests)
 - [`packaging/neutralino/`](./packaging/neutralino/README.md): desktop packaging workflow
 
 General design documents:
@@ -111,6 +112,22 @@ deno task check-cli-agent   # CLI contract checks only
 ```
 
 All checked-in tests and validation runners live in [`tests/`](./tests/). Agent-facing development and documentation conventions are in [`AGENTS.md`](./AGENTS.md).
+
+### Deno task catalog
+
+| Task | Kind | What it does |
+|---|---|---|
+| `check` | gate | Source checks, Deno tests, CLI contract checks, client-CLI checks, demo-plan and level-data guard rails — the full checked-in suite |
+| `test` | gate | Deno tests in `tests/*_test.js` |
+| `check-cli-agent` | gate | Atomic CLI contract checks (`tests/check-cli-agent.js`) |
+| `check-client-cli` | gate | Real client/daemon wrapper checks (`tests/check-client-cli.js`) |
+| `check-demo-plans` | gate | Replay every cached `:: Solution:` plan the demo needs through the core (`tests/check-demo-plans.js`) |
+| `check-level-data` | gate | Deterministic level-data guard rails from `level-data/conversion-rules.md` (`tests/check-level-data.js`) |
+| `check-tui-pty` | manual check | Real pseudo-terminal TUI canary; Unix + `python3`, kept out of the gate for timing reasons (`tests/check-tui-pty.py`) |
+| `watch-solve` | manual | Watch the Atomic CLI solve one level (`tests/watch-solve.js`) |
+| `fix-joints` | support task | Repair bridgeable diagonal wall joints in `level-data/`; dry run by default, `--write` rewrites (`tasks/fix-joints.js`) |
+| `demo` / `demo-setup` | live / read-only | The four-boards demo of [demo.md](./demo.md) (`tests/demo.js`): the full run speaks aloud and launches daemon, sessions, and browser windows live; `demo-setup` is the read-only pre-flight that only reads the script and verifies plans, tools, and server |
+| `serve` | dev server | Static file server on port 8080 (`serve.js`) |
 
 ## License
 MIT

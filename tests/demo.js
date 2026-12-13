@@ -7,9 +7,13 @@
 //     [--solutions <path>] [--heap-mb 12288] [--solve-timeout-ms 300000] \
 //     [--setup-only]
 //
-// --setup-only stops after the daemon, sessions, plans, and windows
-// are up and verified: no opening speeches, no moves. It is the
-// preparation half of the pre-flight ritual in demo.md section 0.
+// --setup-only is the read-only half of the pre-flight ritual in
+// demo.md section 0: the agent reads the script and verifies plans,
+// tools, and the static server, then stops. It starts no daemon,
+// creates no sessions, and opens no windows — launching the four
+// browser windows is part of the live presentation, after the go,
+// so the audience watches the agent handle the browsers. A full run
+// (no --setup-only) performs that launch in view of the audience.
 //
 // --levels lists the four board levels in slot order (default 1,2,3,4;
 // e.g. --levels 1,2,3,6). The first three boards are solved, each with
@@ -17,7 +21,8 @@
 // shown undo, and left live in its full-screen window. Exactly four
 // levels are required.
 //
-// The script does the whole setup itself: it speaks the opening line,
+// A full run does the whole setup itself, live: it speaks the
+// hang-on line,
 // closes leftover demo tabs for the chosen daemon port, stops any
 // daemon already on that port, starts a fresh daemon, creates the
 // four single-level sessions, obtains a move plan per level, opens
@@ -158,8 +163,57 @@ function exploratoryMoves(board) {
 
 // ---------- setup: fresh daemon, four sessions, plans, windows ----------
 
+// Spoken lines live only in demo.md (the §1 blockquotes, then the six
+// Summation quotes, in order). Read them from there so edits to the
+// playbook are what gets spoken — never a second hard-coded copy.
+const speeches = [...(await Deno.readTextFile("demo.md")).matchAll(/^> "(.+)"$/gm)].map(m => m[1]);
+if (speeches.length !== 8) throw new Error(`expected 8 spoken lines in demo.md (§1 x2 + Summation x6), found ${speeches.length}`);
+const [hangOn, opening, ...summation] = speeches;
+
+if (setupOnly) {
+  // Read-only pre-flight (demo.md §0): understand the script, verify
+  // the cached plans and tools, start nothing, open nothing, speak
+  // nothing. The daemon, sessions, and browser windows are launched
+  // later, live in front of the audience, by a full run.
+  const problems = [];
+  const probes = { deno: ["--version"], browser: ["--help"], speak: ["--help"] };
+  console.log(`pre-flight (read-only): levels=${levels.join(",")} daemon=${daemon} speeches=${speeches.length} (demo.md)`);
+  for (const [tool, probeArgs] of Object.entries(probes)) {
+    let found = true;
+    try { await run(tool, probeArgs); } catch { found = false; }
+    console.log(`tool ${tool}: ${found ? "found" : "NOT FOUND"}`);
+    if (!found) problems.push(`tool not runnable: ${tool}`);
+  }
+  try {
+    const res = await fetch("http://localhost:8080/", { signal: AbortSignal.timeout(2000) });
+    console.log(`static server http://localhost:8080/: HTTP ${res.status}`);
+    if (!res.ok) problems.push("static server not responding OK (run: deno task serve)");
+  } catch {
+    problems.push("static server unreachable at http://localhost:8080/ (run: deno task serve)");
+  }
+  let setupOverrides = {};
+  if (solutionsPath) setupOverrides = JSON.parse(await Deno.readTextFile(solutionsPath));
+  for (const level of levels) {
+    try {
+      const moves = await cliSolveMoves(level) ?? setupOverrides[level];
+      console.log(`L${level}: plan verified (${moves ? moves.length : 0} moves)`);
+      if (!moves) problems.push(`L${level}: no plan from query solve and no --solutions override`);
+    } catch (err) {
+      console.log(`L${level}: solve query failed (${err.message})`);
+      if (!setupOverrides[level]) problems.push(`L${level}: ${err.message}`);
+    }
+  }
+  if (problems.length) {
+    for (const p of problems) console.error("PRE-FLIGHT PROBLEM:", p);
+    Deno.exit(1);
+  }
+  console.log("SETUP ONLY done: script read, plans/tools/server verified");
+  console.log("nothing started, no sessions created, no windows opened, no speeches spoken");
+  Deno.exit(0);
+}
+
 await Deno.mkdir(DEMO_DIR, { recursive: true });
-if (!setupOnly) await speak("Hang on a second while I get things ready…", "hang-on");
+await speak(hangOn, "hang-on");
 
 let overridePlans = {};
 if (solutionsPath) {
@@ -241,22 +295,12 @@ if (!attached) throw new Error("browser windows did not attach to all four sessi
 console.log("all four sessions have a connected browser client");
 for (const s of sessions) console.log("focus>", await browserCmd(["focus", "Vivaldi", "--agent", "--window-id", s.windowId]));
 
-if (setupOnly) {
-  console.log(`SETUP ONLY done: levels=${levels.join(",")} daemon=${daemon} windows=${sessions.map(s => `L${s.level}:${s.windowId}`).join(" ")}`);
-  console.log("no speeches spoken, no moves made; daemon and windows left ready");
-  Deno.exit(0);
-}
-await speak("Four windows, four running games — same daemon, four separate sessions. I'll move them in turn, from out here.", "opening");
+await speak(opening, "opening");
 
 // ---------- drive the boards in turn ----------
 
-const beats = [
-`Underneath all four windows sits one small piece of logic that knows Sokoban — how crates push, what a wall is, when a board is done. It has no screen, no keyboard, and no network. It just takes a board and a move, and answers with the new board. That is the functional core. And notice: Sokoban is only the example — a small game, easy to show you. The idea to take home is not the game. It is this shape underneath it.`,
-`Because that core is headless, a surrounding shell can hold it as a live, running game — remembering the board, applying moves in order, and announcing what changed. The daemon is just a host for several of those live games at once, one per session. Nothing about the rules had to be rewritten to run four of them side by side. Scale that up and it becomes an enterprise-grade app — more rules, more users, many more sessions — but the shape is identical: a headless core, a live shell around it, and interfaces attached at the edges.`,
-`And because the running game announces its changes instead of owning a screen, any interface can attach to it. Your browser window is one: it watches the announcements and draws the tiles you recognize. Out here, I am another: I send one move at a time and read back plain structured answers. Same game, two very different seats. And that clean split is what makes agentic operations sane: the agent is not impersonating a person at the keyboard, and it is not reaching inside the human's program. It has its own proper surface, issuing the same commands, getting the same answers, leaving the same track. That clean separation of concerns is the real prize.`];
-const beat4 = `That is the whole idea — and Sokoban was small on purpose, just to make it easy to present. Build the logic once, as a headless core wrapped in a small shell, and then let everyone connect the way that suits them. You get the familiar picture, with arrows under your fingers. An agent gets the precise, machine-readable surface it prefers. The agent is not reaching into the human's game from outside — it is playing in the same running session, in plain sight.`;
-const ending = `I was just about to solve this board, but stopped. This is to show you a feature that the architecture gives us: undo. It was there for the taking. Free. No extra effort required. Watch as I undo several moves.`;
-const closing = `And that is the demonstration. The final board is still live, playable — it's yours to finish if you like.`;
+const [beat1, beat2, beat3, beat4, ending, closing] = summation;
+const beats = [beat1, beat2, beat3];
 
 let closedCount = 0;
 async function closeAfterMin10(s) {
@@ -302,12 +346,19 @@ const st4 = await clientCli(["--session", s4.sessionId, "--api-key", s4.apiKey, 
 console.log(`L${s4.level} stopped short:`, JSON.stringify(st4), s4.i, "of", s4.moves.length);
 if (st4.solved) throw new Error("final level solved — script violation");
 await speak(ending, "ending-undo");
+// Undo must visibly reverse crate pushes, not just rewind walking:
+// undoing only worker steps looks like nothing happened (demo.md §4).
+// So undo at least eight moves, and keep going until the crates are
+// back at different cells than where the board stopped.
+const cratesKey = crates => JSON.stringify([...crates].sort((a, b) => a[0] - b[0] || a[1] - b[1]));
+const stoppedCrates = cratesKey((await clientCli(["--session", s4.sessionId, "--api-key", s4.apiKey, "--snapshot"])).state.board.crates);
 let undos = 0;
 for (;;) {
   const r = await clientCli(["--session", s4.sessionId, "--api-key", s4.apiKey, "--undo", "--concurrency", s4.concurrency]);
-  if (!r?.state) { console.log("undo exhausted at", undos); break; }
+  if (!r?.state) { console.log("undo exhausted at", undos, "pushReversed=", undos > 0); break; }
   s4.concurrency = r.concurrency; undos++;
-  if (undos >= 8) { console.log(`undo several complete: ${undos}, moves=${r.state.moves}`); break; }
+  const pushReversed = cratesKey(r.state.board.crates) !== stoppedCrates;
+  if (undos >= 8 && pushReversed) { console.log(`undo several complete: ${undos}, moves=${r.state.moves}, pushReversed=${pushReversed}`); break; }
   if (undos > 300) throw new Error("undo exceeded");
   await sleep(150);
 }

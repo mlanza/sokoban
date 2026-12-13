@@ -231,8 +231,13 @@ Per collection, `transform.js` in the collection folder:
      regenerate as the last step.)
   6. `deno check <transformer>` passes; run the repo tests
      (`deno task test`).
-- Keep checkers and receipts in ignored `.work/` — evidence for the
-  Director, not part of the deliverable. Report what you actually
+- Keep per-conversion checkers (the ones that need source material)
+  and receipts in ignored `.work/` during the work — evidence for
+  the Director, not part of the deliverable. The standing
+  source-independent invariants above (structure, boundary
+  enclosure, bridgeable joints, renderer coverage) are committed
+  as `tests/check-level-data.js` and run in `deno task check`, so
+  committed data cannot silently lose them between conversions. Report what you actually
   ran and its results, plus anything you could not verify.
 - Show breathing: any checker, transformer, download, or other
   program that can run more than a few seconds must print visible
