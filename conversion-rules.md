@@ -8,11 +8,13 @@ and `auto52/` (reference implementation).
 
 ## 1. Capture the source before converting
 
-- Use only the site the Director assigned. Read it before writing any
-  conversion code.
-- Download the source material into a new folder named for the
-  collection (e.g. `auto52/`), unmodified: page, level files, and any
-  tile images the page references.
+- Use only the one site the Director assigned. Read it before writing
+  any conversion code.
+- Work in a folder: do the capture and conversion work for that one
+  site in a new folder named for the collection (e.g. `auto52/`).
+  Download the source material there, unmodified: page, level files,
+  and any tile images the page references. Keep checkers and receipts
+  in ignored `.work/` (§8), not in the collection folder.
 - The collection's `README.md` records provenance: source URL,
   download date, and byte size + sha256 of every download. Re-download
   once and compare byte-for-byte to prove the snapshot is faithful.
