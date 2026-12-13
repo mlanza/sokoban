@@ -3,21 +3,26 @@
 Rules for converting a Sokoban level collection from an external site
 into this repo's `.sok` format. Written so a future agent can pick up
 a new site and produce a conversion the Director can trust without
-re-deriving the lessons below. Worked examples: `peterbox/` (cautionary)
-and `auto52/` (reference implementation).
+re-deriving the lessons below. Worked examples: `level-data/peterbox.sok`
+(cautionary) and `level-data/auto52.sok` (reference implementation).
 
 ## 1. Capture the source before converting
 
 - Use only the one site the Director assigned. Read it before writing
   any conversion code.
 - Work in a folder: do the capture and conversion work for that one
-  site in a new folder named for the collection (e.g. `auto52/`).
-  Download the source material there, unmodified: page, level files,
-  and any tile images the page references. Keep checkers and receipts
-  in ignored `.work/` (§8), not in the collection folder.
-- The collection's `README.md` records provenance: source URL,
-  download date, and byte size + sha256 of every download. Re-download
-  once and compare byte-for-byte to prove the snapshot is faithful.
+  site in a new folder named for the collection. Download the source
+  material there, unmodified: page, level files, and any tile images
+  the page references. Keep checkers and receipts in ignored `.work/`
+  (§8), not in the collection folder. The folder is work cruft, not
+  deliverable: once the converted `.sok` is verified in `level-data/`
+  (§7), delete the collection folder entirely — snapshot, transformer,
+  and README go with it.
+- During the work, the collection folder's `README.md` records
+  provenance: source URL, download date, and byte size + sha256 of
+  every download. Re-download once and compare byte-for-byte to prove
+  the snapshot is faithful. (Provenance lives in the conversion report
+  and commit message once the folder is deleted.)
 - If the site has no usable level data (images with no text/grid
   anywhere, say), stop and say so with the evidence. Never invent
   boards.
@@ -166,10 +171,9 @@ Per collection, `transform.js` in the collection folder:
   together in `level-data/`, named for the collection (e.g.
   `level-data/auto52.sok`, `level-data/peterbox.sok`), and the app
   loads them from there (`browser-client.js` `resolveFile`). The
-  collection folder holds only the source snapshot, `README.md`,
-  and `transform.js` — never the `.sok` itself (prototypes and
-  check outputs belong in ignored `.work/`, and tonight's work-file
-  cruft does not accumulate there).
+  collection folder used during conversion is deleted once the
+  `.sok` is verified (§1) — neither it nor `.work/` cruft remains
+  in the repo.
 
 ## 8. Verification must be independent of the conversion
 
@@ -240,9 +244,12 @@ Per collection, `transform.js` in the collection folder:
   conversions, tests live in `tests/`, exploratory material in
   `.work/`.
 - Do not modify existing files or other collections' folders as part
-  of a conversion. The collection README is the durable record:
-  provenance, mapping evidence, void decision, trim/orthogonal
-  decisions, regeneration commands, verification performed.
+  of a conversion. During the work, the collection README is the
+  durable record: provenance, mapping evidence, void decision,
+  trim/orthogonal decisions, regeneration commands, verification
+  performed. Once the verified `.sok` is in `level-data/`, carry
+  that record into the conversion report/commit message and delete
+  the folder (§1) — the `.sok` is the deliverable, the folder was cruft.
 
 ## 10. What good looks like on screen
 
