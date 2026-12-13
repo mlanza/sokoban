@@ -29,8 +29,11 @@ h1 {
   animation-delay: .5s;
 }
 #info, #move-counter {
-  position: absolute;
+  position: fixed;
   top: 5px;
+  z-index: 10;
+  padding: 0.5em;
+  background-color: #36454f;
   color: white;
   font-family: monospace;
   font-size: 5pt;
