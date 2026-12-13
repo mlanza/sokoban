@@ -12,4 +12,3 @@ The embedded adapter is compared to a directly hosted shell through move, undo/r
 
 ## TODOs
 
-- TODO [#B] Prove a browser move and final admin atom inspection agree on the same board

@@ -176,6 +176,10 @@ try {
   const afterBrowserMove = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--snapshot"]);
   assert(afterBrowserMove.code === 0, `Snapshot after browser move failed: ${afterBrowserMove.stderr}`);
   assert(JSON.stringify(JSON.parse(afterBrowserMove.stdout).state.board) === JSON.stringify(_.deref(browser).board), "Browser write must land in the daemon shell.");
+  const atomView = await runAdmin("inspect", first.endpoint, ["--atom"]);
+  assert(atomView.code === 0, `Admin atom inspection after browser move failed: ${dec.decode(atomView.stderr)}`);
+  const atomSession = JSON.parse(dec.decode(atomView.stdout)).sessions.find(session => session.sessionId === first.sessionId);
+  assert(JSON.stringify(atomSession.atom.board) === JSON.stringify(_.deref(browser).board), "Admin atom must agree with the browser-moved board.");
   const untouchedAgain = await runClient(port, ["--session", other.sessionId, "--api-key", other.apiKey, "--snapshot"]);
   assert(untouchedAgain.code === 0 && JSON.stringify(JSON.parse(untouchedAgain.stdout).state) === JSON.stringify(other.state), "Browser activity must not disturb the other session.");
   await browser.close();
