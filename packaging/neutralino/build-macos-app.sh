@@ -41,7 +41,8 @@ cp "$icon_png" "$stage_resources/icons/appIcon.png"
 
 cp "$repo_root/main.js" "$stage_resources/web-main.js"
 cp "$script_dir/main.js" "$stage_resources/main.js"
-cp "$repo_root/levels.sok" "$stage_resources/levels.sok"
+mkdir -p "$stage_resources/level-data"
+cp "$repo_root/level-data/levels.sok" "$stage_resources/level-data/levels.sok"
 mkdir -p "$stage_resources/js"
 npm install --prefix "$stage_dir" --no-save @neutralinojs/lib@6.11.0 >/dev/null
 cp "$stage_dir/node_modules/@neutralinojs/lib/dist/neutralino.js" "$stage_resources/js/neutralino.js"

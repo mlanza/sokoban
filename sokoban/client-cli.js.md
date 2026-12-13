@@ -20,7 +20,7 @@ Game snapshots remove only top-level levels; recorded loaded-event payloads rema
 
 Without `--daemon`, probe local host/port, reuse a compatible daemon, or self-start when unreachable. Explicit endpoints currently require an existing daemon. Startup readiness retries for up to five seconds. A health probe is startup plumbing, not the user-visible game operation.
 
-The daemon survives client exit. The spawned child is unreferenced with null output streams; inherited pipes would otherwise hold collectors open. Script URLs use `fileURLToPath`. The daemon receives network and read permissions. Source loading uses `./levels.sok` relative to the daemon's cwd.
+The daemon survives client exit. The spawned child is unreferenced with null output streams; inherited pipes would otherwise hold collectors open. Script URLs use `fileURLToPath`. The daemon receives network and read permissions. Source loading uses `./level-data/levels.sok` relative to the daemon's cwd.
 
 All CLIs support `--agent --help` without starting a server. Client identities are intermittent CLI clients; interactive mode remains deferred.
 

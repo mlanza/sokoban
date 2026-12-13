@@ -28,7 +28,7 @@ deno run --allow-read --allow-net ./sok/cli.js --help
 Transform level data into JSON.
 
 ```sh
-cat ./levels.sok | sok
+cat ./level-data/levels.sok | sok
 ```
 
 ## Browser controls
@@ -47,13 +47,13 @@ Run the game via the command line to give agents a useful command surface.  This
 Load a level and make a few moves:
 
 ```sh
-sokoban init 1 --file ./levels.sok | sokoban c load | sokoban c move up right
+sokoban init 1 --file ./level-data/levels.sok | sokoban c load | sokoban c move up right
 ```
 
 Persist to capture interim world state:
 
 ```sh
-sokoban init 1 --file ./levels.sok | sokoban c load | sokoban c move up right > state.json
+sokoban init 1 --file ./level-data/levels.sok | sokoban c load | sokoban c move up right > state.json
 ```
 
 Recover and act on that world state later:
@@ -75,7 +75,7 @@ Only replace your saved state after the command succeeds. Do not read and redire
 Compact a loaded state when an agent wants a smaller payload to carry between turns:
 
 ```sh
-sokoban --agent init 1 --from 1 --to 1 --file ./levels.sok | sokoban --agent c load | sokoban --agent c compact
+sokoban --agent init 1 --from 1 --to 1 --file ./level-data/levels.sok | sokoban --agent c load | sokoban --agent c compact
 ```
 
 ## Documentation and folder map

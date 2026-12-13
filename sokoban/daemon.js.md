@@ -9,7 +9,7 @@ Long-running Deno/Cliffy process managing **one independent [Shell](./shell.js.m
 Launch through the [platform wrappers](../bin/sokoban-daemon.md) or client self-start. Defaults: host `127.0.0.1`, port `4317`. Starts with zero sessions. Requires network and read permissions.
 
 - `GET /health` and `/`: endpoint, daemonId, listening status
-- `POST /sessions`: create a shell with `core.init`, load `./levels.sok` through the existing adapter, register only after successful loading, and return connection data plus snapshot
+- `POST /sessions`: create a shell with `core.init`, load `./level-data/levels.sok` through the existing adapter, register only after successful loading, and return connection data plus snapshot
 - `POST /sessions/:id/join`: no key creates another client; `Authorization: Bearer <key>` reuses the existing permanently bound client. Invalid or wrong-session keys return 401 without creating a client
 - `GET /sessions/:id`: authenticated snapshot of that shell
 - `POST /sessions/:id/commands`: authenticated `{ concurrency, command: { type: "move", details: { direction } } }`; only up/down/left/right moves are exposed in this slice

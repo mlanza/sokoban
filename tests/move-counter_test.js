@@ -6,7 +6,7 @@ import load from "../sokoban/load.js";
 function assert(value, message) { if (!value) throw new Error(message); }
 
 Deno.test("world move counter increments successful movement and follows Journal state", async () => {
-  const seed = init({ file: "./levels.sok", from: 1, to: 2 });
+  const seed = init({ file: "./level-data/levels.sok", from: 1, to: 2 });
   assert(seed.moves === 0, "Initial world has a zero counter.");
   const game = sokoban(seed, load);
   await _.act(game, { type: "load" });
@@ -31,7 +31,7 @@ Deno.test("world move counter increments successful movement and follows Journal
 });
 
 Deno.test("counter is incremented from its stored value, never recomputed from history", async () => {
-  const game = sokoban(init({ file: "./levels.sok" }), load);
+  const game = sokoban(init({ file: "./level-data/levels.sok" }), load);
   await _.act(game, { type: "load" });
   const world = { ..._.deref(game), moves: 37, events: [] };
   const next = actuateWorld(world, { type: "moved", details: { direction: "up" } });

@@ -15,7 +15,9 @@ Copy-Item (Join-Path $PSScriptRoot 'index.html') (Join-Path $resources 'index.ht
 Copy-Item (Join-Path $PSScriptRoot 'main.js') (Join-Path $resources 'main.js')
 Copy-Item (Join-Path $repoRoot 'fonts') $resources -Recurse
 Copy-Item (Join-Path $repoRoot 'main.js') (Join-Path $resources 'web-main.js')
-foreach ($file in @('main.css', 'browser-controls.js', 'levels.sok')) {
+New-Item -ItemType Directory -Force (Join-Path $resources 'level-data') | Out-Null
+Copy-Item (Join-Path $repoRoot 'level-data/levels.sok') (Join-Path $resources 'level-data/levels.sok')
+foreach ($file in @('main.css', 'browser-controls.js')) {
   Copy-Item (Join-Path $repoRoot $file) $resources
 }
 foreach ($directory in @('images', 'libs', 'sok', 'sokoban')) {

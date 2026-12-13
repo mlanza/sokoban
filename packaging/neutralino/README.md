@@ -49,7 +49,7 @@ That downloads the Neutralino platform binaries into `bin/` for the current work
 
 The web app files are not stored here as a second source tree. The script stages them from the repo root into a temp directory at build time.
 
-The level text stays as `levels.sok` and is fetched at runtime. The packaged app carries that file as a resource, so it does not depend on a generated `levels.js` file.
+The level text stays as `level-data/levels.sok` and is fetched at runtime. The packaged app carries that file as a resource, so it does not depend on a generated `levels.js` file.
 
 ## Runbook
 

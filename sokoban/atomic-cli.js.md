@@ -20,7 +20,7 @@ Subsequent commands read state JSON from stdin, restore the component, apply the
 For example, from the repository root:
 
 ```sh
-deno run --allow-read --allow-net sokoban/atomic-cli.js init 1 --file ./levels.sok > seed.json
+deno run --allow-read --allow-net sokoban/atomic-cli.js init 1 --file ./level-data/levels.sok > seed.json
 deno run --allow-read --allow-net sokoban/atomic-cli.js command load < seed.json > world.json
 deno run --allow-read --allow-net sokoban/atomic-cli.js command move up < world.json
 ```

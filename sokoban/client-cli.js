@@ -170,7 +170,7 @@ if (import.meta.main) {
 TRACER BULLET: now opens or joins a session and prints the unwrapped JSON data.
 --new opens a fresh session; --session <id> joins an existing one. The daemonId,
 sessionId, clientId, apiKey, state, and concurrency travel in the success payload.
-Each session owns an independent shell loaded from ./levels.sok on the daemon.
+Each session owns an independent shell loaded from ./level-data/levels.sok on the daemon.
 Use --snapshot to inspect state, or --move with the previous --concurrency token.
 These operations require --session and --api-key. Moves return events and a token;
 snapshots return state and a token. The CLI is intermittent and uses no SSE.

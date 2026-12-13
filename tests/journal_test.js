@@ -21,7 +21,7 @@ function assertReplay(seed, state) {
 }
 
 Deno.test("undo/redo restore revisions within a fresh level-entry checkpoint", async () => {
-  const seed = init({ file: "./levels.sok", from: 1, to: 2 });
+  const seed = init({ file: "./level-data/levels.sok", from: 1, to: 2 });
   const game = sokoban(seed, load);
   await _.act(game, { type: "load" });
   const loaded = _.deref(game);
@@ -40,7 +40,7 @@ Deno.test("undo/redo restore revisions within a fresh level-entry checkpoint", a
 });
 
 Deno.test("reset reverts the entire checkpoint and flushes both undo and redo, even on a pristine board", async () => {
-  const seed = init({ file: "./levels.sok" });
+  const seed = init({ file: "./level-data/levels.sok" });
   const game = sokoban(seed, load);
   await _.act(game, { type: "load" });
   const checkpoint = _.deref(game);
@@ -60,7 +60,7 @@ Deno.test("reset reverts the entire checkpoint and flushes both undo and redo, e
 });
 
 Deno.test("rejections and no-op navigation preserve redo; a new move branches history", async () => {
-  const game = sokoban(init({ file: "./levels.sok", from: 1, to: 1 }), load);
+  const game = sokoban(init({ file: "./level-data/levels.sok", from: 1, to: 1 }), load);
   await _.act(game, { type: "load" });
   moveOnce(game);
   _.undo(game);
@@ -72,7 +72,7 @@ Deno.test("rejections and no-op navigation preserve redo; a new move branches hi
 });
 
 Deno.test("subscriptions and transported worlds preserve plain checkpoint state", async () => {
-  const seed = init({ file: "./levels.sok", from: 1, to: 2 });
+  const seed = init({ file: "./level-data/levels.sok", from: 1, to: 2 });
   const game = sokoban(seed, load);
   const seen = [];
   const unsubscribe = $.sub(game, pair => seen.push(pair));

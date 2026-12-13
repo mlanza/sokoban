@@ -2,7 +2,7 @@
 //
 // Usage:
 //   deno run --allow-read --allow-write peterbox/transform.js [options]
-//   cat game.js | deno run --allow-read --allow-write peterbox/transform.js --input - --output - > peterbox.sok
+//   cat game.js | deno run --allow-read --allow-write peterbox/transform.js --input - --output - > level-data/peterbox.sok
 //
 // Options:
 //   --input <path|->    PeterBox game.js to read (default ./peterbox/game.js)
@@ -177,7 +177,7 @@ function usage() {
 }
 
 function parseArgs(args) {
-  const options = { input: "./peterbox/game.js", output: "./peterbox.sok", source: defaultSource, title: "Sokoban" };
+  const options = { input: "./peterbox/game.js", output: "./level-data/peterbox.sok", source: defaultSource, title: "Sokoban" };
   const keys = { "--input": "input", "--output": "output", "--source": "source", "--title": "title" };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--help" || args[i] === "-h") return { help: true };

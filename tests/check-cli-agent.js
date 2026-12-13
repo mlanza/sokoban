@@ -12,8 +12,17 @@ async function run(args, input = null) {
 
   if (input != null) {
     const writer = child.stdin.getWriter();
-    await writer.write(enc.encode(input));
-    await writer.close();
+    try {
+      await writer.write(enc.encode(input));
+    } catch {
+      // Child may exit before consuming stdin (a rejected command);
+      // its exit code and stderr below are the assertion surface.
+    }
+    try {
+      await writer.close();
+    } catch {
+      // Already closed by the child's exit.
+    }
   }
 
   const output = await child.output();
@@ -45,7 +54,7 @@ const agentCommandHelp = await run(["--agent", "c", "--help"]);
 assert(agentCommandHelp.code === 0, "Expected agent command help to exit successfully.");
 assert(/\n\s+compact\s/m.test(stripAnsi(agentCommandHelp.stdout)), "Expected compact to appear in agent mode.");
 
-const init = await run(["--agent", "init", "1", "--from", "1", "--to", "1", "--file", "./levels.sok"]);
+const init = await run(["--agent", "init", "1", "--from", "1", "--to", "1", "--file", "./level-data/levels.sok"]);
 assert(init.code === 0, `Expected init to succeed: ${init.stderr}`);
 const initState = JSON.parse(init.stdout);
 assert(initState.from === 1, "Expected init to preserve from.");

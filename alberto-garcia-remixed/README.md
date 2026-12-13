@@ -23,7 +23,7 @@ content otherwise).
   metadata lines.
 - `transform.js` — Deno CLI converting the `.txt` to this repo's
   `.sok` format. See its header for the decoding and conversion rules.
-- `../alberto-garcia-remixed.sok` — the converted collection
+- `../level-data/alberto-garcia-remixed.sok` — the converted collection
   (90 levels at the repo root, in file order): `# Sokoban`,
   `## Level N`, a `:: Source:` line citing the publink URL, and a
   fenced board. No solutions (the source carries none).
@@ -81,7 +81,7 @@ From the repo root:
 ```sh
 deno run --allow-read --allow-write alberto-garcia-remixed/transform.js
 # stdin/stdout (byte-identical):
-cat alberto-garcia-remixed/Alberto_Garcia_remixed.txt | deno run --allow-read alberto-garcia-remixed/transform.js --input - --output - > alberto-garcia-remixed.sok
+cat alberto-garcia-remixed/Alberto_Garcia_remixed.txt | deno run --allow-read alberto-garcia-remixed/transform.js --input - --output - > level-data/alberto-garcia-remixed.sok
 # from the snapshot directory (also byte-identical):
 deno run --allow-read --allow-write alberto-garcia-remixed/transform.js --input ./alberto-garcia-remixed --output .work/alberto-garcia-remixed.sok
 ```
@@ -99,7 +99,7 @@ it runs (see `../conversion-rules.md` §8, "show breathing").
   from the transformer): expected boards re-derived from the `.txt`
   under the documented rules (padding, wall spacing, bridging,
   outer-wall check, selection, de-duplication), compared
-  cell-for-cell against `alberto-garcia-remixed.sok` — exact board
+  cell-for-cell against `level-data/alberto-garcia-remixed.sok` — exact board
   strings, uniform row widths on disk, source lines, order — plus
   per-level neighbour-adjacency preservation, worker-component
   equivalence (every entity in the worker's component), pinch-joint
@@ -114,7 +114,7 @@ it runs (see `../conversion-rules.md` §8, "show breathing").
   the same 12 levels). Result: PASS on all 90 levels (6482 walls,
   740 crates).
 - Regeneration: file→file, stdin→stdout, and directory inputs all
-  reproduce `alberto-garcia-remixed.sok` byte-for-byte (sha256
+  reproduce `level-data/alberto-garcia-remixed.sok` byte-for-byte (sha256
   `da265e2ae1637482e7c787bd960f58877c4c6b3a21c2def7157b79311e7f7589`).
   Malformed inputs (garbage, crate/goal mismatch) exit 1.
 - Re-download: fresh publink page → download link → zip → `.txt`

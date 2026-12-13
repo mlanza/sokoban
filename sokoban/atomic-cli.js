@@ -290,8 +290,8 @@ try {
       print(core.init({ file: options.file ?? null, level: level - 1, from: options.from ?? null, to: options.to ?? null }));
     });
 
-  init.example("stdin", "cat ./levels.sok | sokoban init 1");
-  init.example("file", "sokoban init 1 --file ./levels.sok");
+  init.example("stdin", "cat ./level-data/levels.sok | sokoban init 1");
+  init.example("file", "sokoban init 1 --file ./level-data/levels.sok");
 
   cli
     .command("legend", "Show the meaning of the map tokens. Overlay tokens appear in source files, but when loaded into memory the worker, crates and dests are tracked as coordinates instead of overlays.")

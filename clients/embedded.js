@@ -6,7 +6,7 @@ import load from "../sokoban/load.js";
 import { browserClient } from "./client.js";
 
 export async function connect(config = {}, dependencies = {}) {
-  const game = sokoban(init({ file: "./levels.sok", ...config.embedded }), dependencies.load ?? load);
+  const game = sokoban(init({ file: "./level-data/levels.sok", ...config.embedded }), dependencies.load ?? load);
   await _.act(game, { type: "load" });
   return browserClient({
     backend: "embedded",

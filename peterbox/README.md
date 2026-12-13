@@ -12,7 +12,7 @@ Level data gathered from one site: Bisqwit's PeterBox,
   `blocks`/`goals`/`player` position lists.
 - `transform.js` — Deno CLI converting `game.js` to this repo's `.sok`
   format. See its header for the tile decoding and conversion rules.
-- `../peterbox.sok` — the converted collection (60 levels, in `game.js`
+- `../level-data/peterbox.sok` — the converted collection (60 levels, in `game.js`
   order; PeterBox names them 1-1 through 12-5), in the same shape as
   `levels.sok`/`boxxle.sok`: `# Sokoban`, `## Level N`, a
   `:: Source:` line, and a fenced board. No solutions.
@@ -54,7 +54,7 @@ From the repo root:
 ```sh
 deno run --allow-read --allow-write peterbox/transform.js
 # or, streaming:
-cat peterbox/game.js | deno run --allow-read --allow-write peterbox/transform.js --input - --output - > peterbox.sok
+cat peterbox/game.js | deno run --allow-read --allow-write peterbox/transform.js --input - --output - > level-data/peterbox.sok
 ```
 
 To refresh the source snapshot first:
@@ -70,7 +70,7 @@ Scripts in `../.work/peterbox-check/` (evidence, not deliverables):
 - Independent comparison (`check_independent.py`, written separately
   from the transformer): expected boards re-derived from `game.js`
   map data under the rules above, compared cell-for-cell against
-  `peterbox.sok`; neighbour adjacency of every walkable cell and
+  `level-data/peterbox.sok`; neighbour adjacency of every walkable cell and
   the worker's reachable walkable component checked identical to
   the source. PASS on all 60 levels.
 - Repo parser/core (`check_repo_core.js`): every level loads through
@@ -78,7 +78,7 @@ Scripts in `../.work/peterbox-check/` (evidence, not deliverables):
   crates == dests enforced), coordinates matching the source under
   the documented conversion. PASS on all 60 levels.
 - Regeneration: file→file and stdin→stdout reproduce
-  `peterbox.sok` byte-for-byte (sha256
+  `level-data/peterbox.sok` byte-for-byte (sha256
   `91fa7e8244cb9ef3216d1564d18808951f0d05315dfa6aa759203a608b769e8f`);
   malformed input and unknown flags exit 1.
 - `deno check peterbox/transform.js` passes; `deno task test`

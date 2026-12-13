@@ -11,9 +11,9 @@ export function configFromSearch(search = "") {
     return Number.isNaN(number) ? null : number;
   }
   function resolveFile(name) {
-    if (name == null || name === "") return "./levels.sok";
-    if (/\.sok$/i.test(name)) return name.startsWith("./") || name.startsWith("/") ? name : `./${name}`;
-    return name.includes("/") ? name : `./${name}.sok`;
+    if (name == null || name === "") return "./level-data/levels.sok";
+    if (/\.sok$/i.test(name)) return name.startsWith("./") || name.startsWith("/") ? name : `./level-data/${name}`;
+    return name.includes("/") ? name : `./level-data/${name}.sok`;
   }
   const level = queryInt("level");
   const config = {

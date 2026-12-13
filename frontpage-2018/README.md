@@ -23,7 +23,7 @@ byte-for-byte against these copies (no differences).
   as evidence for what boards are only drawings, below).
 - `transform.js` — Deno CLI converting the source to this repo's
   `.sok` format. See its header for the decoding and conversion rules.
-- `../frontpage-2018.sok` — the converted collection (90 levels at
+- `../level-data/frontpage-2018.sok` — the converted collection (90 levels at
   the repo root, in page order): `# Sokoban`, `## Level N`, a
   per-level `:: Source:` line citing that level's `.txt` URL, and a
   fenced board. No solutions (the source carries none).
@@ -102,7 +102,7 @@ From the repo root:
 ```sh
 deno run --allow-read --allow-write frontpage-2018/transform.js
 # stdin/stdout (byte-identical):
-cat frontpage-2018/index.html | deno run --allow-read frontpage-2018/transform.js --input - --output - > frontpage-2018.sok
+cat frontpage-2018/index.html | deno run --allow-read frontpage-2018/transform.js --input - --output - > level-data/frontpage-2018.sok
 # from the snapshot directory instead of the page (also byte-identical):
 deno run --allow-read --allow-write frontpage-2018/transform.js --input ./frontpage-2018 --output .work/frontpage-2018.sok
 ```
@@ -120,7 +120,7 @@ Checks were run from scripts in `.work/frontpage-2018-check/`
   from the transformer): expected boards re-derived from the `.txt`
   files in page order under the documented rules (enclosure flood,
   wall spacing, bridging, outer-wall ring, de-duplication), then
-  compared cell-for-cell against `frontpage-2018.sok` — exact board
+  compared cell-for-cell against `level-data/frontpage-2018.sok` — exact board
   strings, uniform row widths on disk, source lines, order — plus
   per-level neighbour-adjacency preservation and worker-component
   equivalence (every entity in the worker's component; no bridgeable
@@ -136,7 +136,7 @@ Checks were run from scripts in `.work/frontpage-2018-check/`
   fixtures counted above and no floor outside the walls. Result:
   PASS on all 90 levels (6662 walls, 1722 crates).
 - Regeneration: file→file, stdin→stdout (page HTML on stdin), and
-  snapshot-directory inputs all reproduce `frontpage-2018.sok`
+  snapshot-directory inputs all reproduce `level-data/frontpage-2018.sok`
   byte-for-byte (sha256
   `3c19d8a1c54f5c2bebef514d35f4ad48004bdd9d3c204ae69227c1be31610421`).
   Malformed inputs (garbage, unknown content, crate/goal mismatch)

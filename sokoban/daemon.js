@@ -83,7 +83,7 @@ function newClient() {
 
 async function createSession(registry, daemonId, endpoint) {
   // Load before registration: a failed load leaves no session or client behind.
-  const game = sokoban(init({ file: "./levels.sok" }), load);
+  const game = sokoban(init({ file: "./level-data/levels.sok" }), load);
   try {
     await $.dispatch(game, { type: "load" });
   } catch (error) {

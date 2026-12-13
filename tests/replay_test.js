@@ -32,7 +32,7 @@ function moveOnce(game) {
 }
 
 Deno.test("load records levels and establishes the selected board in one event", async function () {
-  const seed = init({ file: "./levels.sok", level: 1, from: 2, to: 2 });
+  const seed = init({ file: "./level-data/levels.sok", level: 1, from: 2, to: 2 });
   const original = transported(seed);
   const game = sokoban(seed, load);
   let notifications = 0;
@@ -59,7 +59,7 @@ Deno.test("load records levels and establishes the selected board in one event",
 });
 
 Deno.test("load, moves, next, prev, and reset form a replayable progression", async function () {
-  const seed = init({ file: "./levels.sok", from: 1, to: 2 });
+  const seed = init({ file: "./level-data/levels.sok", from: 1, to: 2 });
   const game = sokoban(seed, load);
   await _.act(game, { type: "load" });
   assertReplay(seed, game);
@@ -88,7 +88,7 @@ Deno.test("load, moves, next, prev, and reset form a replayable progression", as
 });
 
 Deno.test("blocked movement and out-of-range navigation do not add events", async function () {
-  const game = sokoban(init({ file: "./levels.sok", from: 1, to: 1 }), load);
+  const game = sokoban(init({ file: "./level-data/levels.sok", from: 1, to: 1 }), load);
   await _.act(game, { type: "load" });
   const state = _.deref(game);
   _.act(game, { type: "next" });
@@ -104,7 +104,7 @@ Deno.test("blocked movement and out-of-range navigation do not add events", asyn
 });
 
 Deno.test("compacted worlds can reset and navigate using recorded loaded levels", async function () {
-  const seed = init({ file: "./levels.sok", from: 1, to: 2 });
+  const seed = init({ file: "./level-data/levels.sok", from: 1, to: 2 });
   const game = sokoban(seed, load);
   await _.act(game, { type: "load" });
   _.compact(game);

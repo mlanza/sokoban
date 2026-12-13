@@ -23,7 +23,7 @@ byte-for-byte against these copies (no differences).
   so the snapshot is self-contained.
 - `transform.js` — Deno CLI converting the source to this repo's `.sok`
   format. See its header for the decoding and validation rules.
-- `../auto52.sok` — the converted collection (52 levels, with excess
+- `../level-data/auto52.sok` — the converted collection (52 levels, with excess
   wall depth spaced away; see below), in
   `soko001`…`soko052` order): `# Sokoban`, `## Level N`, a per-level
   `:: Source:` line citing that level's `.txt` URL, and a fenced board.
@@ -88,7 +88,7 @@ From the repo root:
 ```sh
 deno run --allow-read --allow-write auto52/transform.js
 # stdin/stdout (byte-identical):
-cat auto52/index.html | deno run --allow-read auto52/transform.js --input - --output - > auto52.sok
+cat auto52/index.html | deno run --allow-read auto52/transform.js --input - --output - > level-data/auto52.sok
 # from the .txt files instead of the page (also byte-identical):
 deno run --allow-read --allow-write auto52/transform.js --input ./auto52 --output .work/auto52.sok
 ```
@@ -110,7 +110,7 @@ part of the deliverable):
   image filenames and, separately, from the `.txt` files — applying the
   trim rule above independently — then compared cell-for-cell
   (wall/floor/goal/crate/worker sets and exact strings, trimmed shape,
-  order, source lines) against `auto52.sok`, including checks that each board is a
+  order, source lines) against `level-data/auto52.sok`, including checks that each board is a
   uniform bounding box, that no remaining wall lacks a non-wall
   neighbour, and that neighbour adjacency is unchanged from the
   source. Result: PASS, no mismatches on
@@ -121,7 +121,7 @@ part of the deliverable):
   wall/goal/crate/worker coordinates match the trimmed source boards exactly;
   exterior spaced-away fill reads as void cells. Result: PASS for all 52.
 - Regeneration: file→file, stdin→stdout (HTML on stdin), and
-  directory-of-`.txt` inputs all reproduce `auto52.sok` byte-for-byte
+  directory-of-`.txt` inputs all reproduce `level-data/auto52.sok` byte-for-byte
   (sha256 `d7998b65986d5e5770c6398cea55dae0a239296426e63a0edb042fede917c556`).
   Malformed inputs (garbage, unknown tile, crate/goal mismatch, empty)
   each exit 1 with a clear message.

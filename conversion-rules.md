@@ -162,12 +162,14 @@ Per collection, `transform.js` in the collection folder:
   title, `## Level N` in source order, one `:: Source:` line per
   level citing that level's source URL, fenced ` ``` text ` board.
   No solutions unless the source carries them.
-- Keep collections consistent: the converted `.sok` lives at the
-  repo root, named for the collection (e.g. `auto52.sok`,
-  `peterbox.sok`), so the Director can select it directly. The
+- Keep collections consistent: all converted `.sok` files live
+  together in `level-data/`, named for the collection (e.g.
+  `level-data/auto52.sok`, `level-data/peterbox.sok`), and the app
+  loads them from there (`browser-client.js` `resolveFile`). The
   collection folder holds only the source snapshot, `README.md`,
   and `transform.js` — never the `.sok` itself (prototypes and
-  check outputs belong in ignored `.work/`).
+  check outputs belong in ignored `.work/`, and tonight's work-file
+  cruft does not accumulate there).
 
 ## 8. Verification must be independent of the conversion
 

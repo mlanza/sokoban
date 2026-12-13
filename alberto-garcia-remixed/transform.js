@@ -2,7 +2,7 @@
 //
 // Usage:
 //   deno run --allow-read --allow-write alberto-garcia-remixed/transform.js [options]
-//   cat alberto-garcia-remixed/Alberto_Garcia_remixed.txt | deno run --allow-read alberto-garcia-remixed/transform.js --input - --output - > alberto-garcia-remixed.sok
+//   cat alberto-garcia-remixed/Alberto_Garcia_remixed.txt | deno run --allow-read alberto-garcia-remixed/transform.js --input - --output - > level-data/alberto-garcia-remixed.sok
 //
 // Options:
 //   --input <path|->    Source (default ./alberto-garcia-remixed/Alberto_Garcia_remixed.txt; - reads stdin)
@@ -305,7 +305,7 @@ function usage() {
 }
 
 function parseArgs(args) {
-  const options = { input: "./alberto-garcia-remixed/Alberto_Garcia_remixed.txt", output: "./alberto-garcia-remixed.sok", source: null, title: "Sokoban" };
+  const options = { input: "./alberto-garcia-remixed/Alberto_Garcia_remixed.txt", output: "./level-data/alberto-garcia-remixed.sok", source: null, title: "Sokoban" };
   const keys = { "--input": "input", "--output": "output", "--source": "source", "--title": "title" };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--help" || args[i] === "-h") return { help: true };

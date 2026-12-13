@@ -187,7 +187,7 @@ deno run -A ./browser-client.js --daemon http://127.0.0.1:4317 --permissions rea
 A write-capable [sokoban/client-cli.js](./sokoban/client-cli.js) might look like this:
 
 ```sh
-deno run -A ./sokoban/client-cli.js --daemon http://127.0.0.1:4317 --permissions write --new --file ./levels.sok --from 1 --to 32
+deno run -A ./sokoban/client-cli.js --daemon http://127.0.0.1:4317 --permissions write --new --file ./level-data/levels.sok --from 1 --to 32
 ```
 
 If [sokoban/client-cli.js](./sokoban/client-cli.js) starts its own local [sokoban/daemon.js](./sokoban/daemon.js) first, the shape is still the same after [sokoban/daemon.js](./sokoban/daemon.js) is up: it connects by URL and then asks for a session.
@@ -957,7 +957,7 @@ If a daemon is specified, [sokoban/client-cli.js](./sokoban/client-cli.js) conne
 Start [sokoban/client-cli.js](./sokoban/client-cli.js) with its own local [sokoban/daemon.js](./sokoban/daemon.js) and then connect to it:
 
 ```sh
-deno run -A ./sokoban/client-cli.js --host 127.0.0.1 --port 4317 --file ./levels.sok --from 1 --to 32 --permissions write --new
+deno run -A ./sokoban/client-cli.js --host 127.0.0.1 --port 4317 --file ./level-data/levels.sok --from 1 --to 32 --permissions write --new
 ```
 
 Attach [sokoban/client-cli.js](./sokoban/client-cli.js) to an existing [sokoban/daemon.js](./sokoban/daemon.js) as a read-only observer:
@@ -1043,7 +1043,7 @@ Example open-session request:
 ```json
 {
   "source": {
-    "file": "./levels.sok",
+    "file": "./level-data/levels.sok",
     "from": 1,
     "to": 32
   },
@@ -1171,7 +1171,7 @@ We are starting with a thin CLI-led slice:
 
 ## Current tracer bullet
 
-The daemon hosts one independent `shell.js` component per session ID. Creation seeds and loads the default `./levels.sok` on the daemon's machine before registering the session. Source selection flags remain the next source-handling slice. The shell and core are unchanged.
+The daemon hosts one independent `shell.js` component per session ID. Creation seeds and loads the default `./level-data/levels.sok` on the daemon's machine before registering the session. Source selection flags remain the next source-handling slice. The shell and core are unchanged.
 
 `client-cli --new` creates and attaches in one operation. `--session <id>` without credentials creates another client attachment; adding `--api-key <key>` reuses the existing permanently bound intermittent CLI identity. Invalid or wrong-session keys fail without creating replacement clients. HTTP credentials use `Authorization: Bearer <key>`.
 

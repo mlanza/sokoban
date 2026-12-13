@@ -7,13 +7,13 @@ It reads Sok markdown from standard input or `--file`, then prints JSON.
 ## Use
 
 ```sh
-cat ./levels.sok | sok
+cat ./level-data/levels.sok | sok
 ```
 
 Or read from a file:
 
 ```sh
-sok --file ./levels.sok
+sok --file ./level-data/levels.sok
 ```
 
 ## Options
