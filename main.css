@@ -325,14 +325,14 @@ h1 {
 [data-what] {
   position: absolute;
   background-repeat: no-repeat;
-  background-image: url(./images/tileset.png);
+  background-image: url(./images/hazmat/tileset.png);
   background-position: 0 0;
   width: 16px;
   height: 16px;
   transition: top .3s ease 0s, left .3s ease 0s;
 }
 #worker {
-  background-image: url(./images/dudeset.png);
+  background-image: url(./images/hazmat/dudeset.png);
   background-position: 0px 0px;
   height: 20px;
   width: 20px;
@@ -340,11 +340,11 @@ h1 {
   margin-left: -1px;
   overflow: visible;
 }
-body.skin-alt [data-what] {
-  background-image: url(./images/tileset-alt.png);
+body.skin-cave [data-what] {
+  background-image: url(./images/cave/tileset.png);
 }
-body.skin-alt #worker {
-  background-image: url(./images/dudeset-alt.png);
+body.skin-cave #worker {
+  background-image: url(./images/cave/dudeset.png);
 }
 #worker[data-facing="left"] {
   transform: scaleX(-1);
