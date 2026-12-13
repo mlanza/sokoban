@@ -1,7 +1,7 @@
 # Sokoban
+:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ## Level 1
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 #########
@@ -16,7 +16,6 @@
 ```
 
 ## Level 2
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
   ####  
@@ -30,7 +29,6 @@
 ```
 
 ## Level 3
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 ######## 
@@ -44,7 +42,6 @@
 ```
 
 ## Level 4
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 #####
@@ -58,7 +55,6 @@
 ```
 
 ## Level 5
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 ######## 
@@ -73,7 +69,6 @@
 ```
 
 ## Level 6
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
  ######## 
@@ -87,7 +82,6 @@
 ```
 
 ## Level 7
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 #########
@@ -102,7 +96,6 @@
 ```
 
 ## Level 8
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
  ######
@@ -115,7 +108,6 @@
 ```
 
 ## Level 9
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
   ####   
@@ -129,7 +121,6 @@
 ```
 
 ## Level 10
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 #########
@@ -143,7 +134,6 @@
 ```
 
 ## Level 11
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
     #####          
@@ -160,7 +150,6 @@
 ```
 
 ## Level 12
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 ############  
@@ -176,7 +165,6 @@
 ```
 
 ## Level 13
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
         ######## 
@@ -192,7 +180,6 @@
 ```
 
 ## Level 14
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
            ########
@@ -212,7 +199,6 @@
 ```
 
 ## Level 15
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
         #####    
@@ -231,7 +217,6 @@
 ```
 
 ## Level 16
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 ######  ### 
@@ -248,7 +233,6 @@
 ```
 
 ## Level 17
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
        ##### 
@@ -266,7 +250,6 @@
 ```
 
 ## Level 18
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
   ####          
@@ -288,7 +271,6 @@
 ```
 
 ## Level 19
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
           #######
@@ -308,7 +290,6 @@
 ```
 
 ## Level 20
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
  ###  #############
@@ -330,7 +311,6 @@
 ```
 
 ## Level 21
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
           ####     
@@ -351,7 +331,6 @@
 ```
 
 ## Level 22
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 ################ 
@@ -370,7 +349,6 @@
 ```
 
 ## Level 23
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
    #########       
@@ -389,7 +367,6 @@
 ```
 
 ## Level 24
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
        #######    
@@ -411,7 +388,6 @@
 ```
 
 ## Level 25
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
    ########      
@@ -433,7 +409,6 @@
 ```
 
 ## Level 26
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 #####         
@@ -454,7 +429,6 @@
 ```
 
 ## Level 27
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
    ##########   
@@ -474,7 +448,6 @@
 ```
 
 ## Level 28
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
      ###########   
@@ -493,7 +466,6 @@
 ```
 
 ## Level 29
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
   ######           
@@ -515,7 +487,6 @@
 ```
 
 ## Level 30
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
     ##########     
@@ -537,7 +508,6 @@
 ```
 
 ## Level 31
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 #########      
@@ -558,7 +528,6 @@
 ```
 
 ## Level 32
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 ######     ####    
@@ -580,7 +549,6 @@
 ```
 
 ## Level 33
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
     #######        
@@ -600,7 +568,6 @@
 ```
 
 ## Level 34
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 ###############    
@@ -622,7 +589,6 @@
 ```
 
 ## Level 35
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 ####               
@@ -644,7 +610,6 @@
 ```
 
 ## Level 36
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
  #######       
@@ -662,7 +627,6 @@
 ```
 
 ## Level 37
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
  ################# 
@@ -681,7 +645,6 @@
 ```
 
 ## Level 38
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
          #####   
@@ -702,7 +665,6 @@
 ```
 
 ## Level 39
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 #####              
@@ -721,7 +683,6 @@
 ```
 
 ## Level 40
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
        ########### 
@@ -741,7 +702,6 @@
 ```
 
 ## Level 41
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
   ####            
@@ -763,7 +723,6 @@
 ```
 
 ## Level 42
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
       ####   
@@ -784,7 +743,6 @@
 ```
 
 ## Level 43
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
  ###########
@@ -805,7 +763,6 @@
 ```
 
 ## Level 44
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
  #########    
@@ -826,7 +783,6 @@
 ```
 
 ## Level 45
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 ############ ######
@@ -848,7 +804,6 @@
 ```
 
 ## Level 46
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
             #####  
@@ -870,7 +825,6 @@
 ```
 
 ## Level 47
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 ###########        
@@ -891,7 +845,6 @@
 ```
 
 ## Level 48
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
       #### 
@@ -908,7 +861,6 @@
 ```
 
 ## Level 49
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
              ######
@@ -930,7 +882,6 @@
 ```
 
 ## Level 50
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
     ############ 
@@ -952,7 +903,6 @@
 ```
 
 ## Level 51
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
            #####   
@@ -973,7 +923,6 @@
 ```
 
 ## Level 52
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
      ########     
@@ -992,7 +941,6 @@
 ```
 
 ## Level 53
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
         #######    
@@ -1009,7 +957,6 @@
 ```
 
 ## Level 54
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
  #####             
@@ -1030,7 +977,6 @@
 ```
 
 ## Level 55
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 ##### ####      
@@ -1050,7 +996,6 @@
 ```
 
 ## Level 56
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
 ##########    
@@ -1072,7 +1017,6 @@
 ```
 
 ## Level 57
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
          ####     
@@ -1089,7 +1033,6 @@
 ```
 
 ## Level 58
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
   #########  
@@ -1111,7 +1054,6 @@
 ```
 
 ## Level 59
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
        ####     
@@ -1132,7 +1074,6 @@
 ```
 
 ## Level 60
-:: Source: https://bisqwit.iki.fi/jsgames/peterbox/game.js
 
 ``` text
       ############ 

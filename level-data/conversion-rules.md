@@ -167,6 +167,11 @@ Per collection, `transform.js` in the collection folder:
   title, `## Level N` in source order, one `:: Source:` line per
   level citing that level's source URL, fenced ` ``` text ` board.
   No solutions unless the source carries them.
+- When the same source covers the whole file, put one `:: Source:`
+  line up top, right after `# Sokoban`, instead of repeating it on
+  every level. `structureSok` propagates the collection source to
+  levels without their own; a level's own `:: Source:` (when levels
+  cite different URLs) still wins and stays per-level.
 - Keep collections consistent: all converted `.sok` files live
   together in `level-data/`, named for the collection (e.g.
   `level-data/auto52.sok`, `level-data/peterbox.sok`), and the app

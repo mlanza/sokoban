@@ -243,9 +243,16 @@ function withStructuredData(level) {
 export const structureLevel = _.comp(withStructuredData, stripLevel);
 
 export function structureSok(model) {
+  const fallback = model.attributes?.source;
   return {
     ...model,
-    levels: _.toArray(model.levels).map(structureLevel),
+    levels: _.toArray(model.levels).map(level => structureLevel({
+      ...level,
+      attributes: {
+        ...(fallback === undefined ? {} : { source: fallback }),
+        ...(level.attributes ?? {}),
+      },
+    })),
   };
 }
 
