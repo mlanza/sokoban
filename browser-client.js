@@ -1,4 +1,17 @@
-export function configFromSearch(search = "") {
+export function daemonApiKeyStorageKey(sessionId) {
+  return `sokoban.daemonApiKey:${sessionId}`;
+}
+
+// Persist the authorizing key (best effort) so the stripped URL remains reloadable.
+export function rememberDaemonApiKey(storage, config) {
+  try {
+    if (storage != null && config?.backend === "daemon" && config.daemon?.sessionId && config.daemon?.apiKey) {
+      storage.setItem(daemonApiKeyStorageKey(config.daemon.sessionId), config.daemon.apiKey);
+    }
+  } catch {}
+}
+
+export function configFromSearch(search = "", storage = null) {
   const params = new URLSearchParams(search);
   const daemonRequested = ["daemon", "sessionId", "apiKey"].some(key => params.has(key));
   const backend = params.get("backend") ?? (daemonRequested ? "daemon" : "embedded");
@@ -16,14 +29,19 @@ export function configFromSearch(search = "") {
     return name.includes("/") ? name : `./level-data/${name}.sok`;
   }
   const level = queryInt("level");
+  const sessionId = params.get("sessionId");
+  let apiKey = params.get("apiKey");
+  if (apiKey == null && sessionId != null && storage != null) {
+    try { apiKey = storage.getItem(daemonApiKeyStorageKey(sessionId)); } catch {}
+  }
   const config = {
     backend,
     skin: params.get("skin") === "cave" ? "cave" : params.get("skin") === "auto52" ? "auto52" : params.get("skin") === "hazmat" ? "hazmat" : null,
     embedded: { file: resolveFile(params.get("level-data")), level: level == null ? 0 : (level - 1) || 0, from: queryInt("from"), to: queryInt("to") },
     daemon: {
       endpoint: params.get("daemon") ?? "http://127.0.0.1:4317",
-      sessionId: params.get("sessionId"),
-      apiKey: params.get("apiKey"),
+      sessionId,
+      apiKey,
     },
   };
   if (backend === "daemon" && (!config.daemon.sessionId || !config.daemon.apiKey)) {

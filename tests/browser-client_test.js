@@ -1,6 +1,6 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { connect, configFromSearch, stripApiKey } from "../browser-client.js";
+import { connect, configFromSearch, daemonApiKeyStorageKey, rememberDaemonApiKey, stripApiKey } from "../browser-client.js";
 import { init, moves } from "../sokoban/core.js";
 import { sokoban } from "../sokoban/shell.js";
 import load from "../sokoban/load.js";
@@ -33,6 +33,10 @@ Deno.test("browser config defaults preserve embedded level/file/range settings a
   assert(stripApiKey("?sessionId=s1&apiKey=k1&skin=cave") === "?sessionId=s1&skin=cave", "Stripping removes only apiKey.");
   assert(stripApiKey("?apiKey=k1") === "", "Stripping the sole parameter yields an empty search.");
   assert(stripApiKey("?level=1") === null, "No apiKey means no URL rewrite.");
+  const storage = { values: new Map(), getItem(key) { return this.values.get(key) ?? null; }, setItem(key, value) { this.values.set(key, value); } };
+  rememberDaemonApiKey(storage, configFromSearch("?sessionId=s1&apiKey=k1"));
+  assert(storage.getItem(daemonApiKeyStorageKey("s1")) === "k1", "Authorizing key is remembered per session.");
+  assert(configFromSearch("?sessionId=s1", storage).daemon.apiKey === "k1", "Stripped URL reloads from remembered key.");
   const remote = configFromSearch("?sessionId=s1&apiKey=k1");
   assert(remote.backend === "daemon" && remote.daemon.endpoint === "http://127.0.0.1:4317", "Connection params select daemon backend.");
   for (const search of ["?backend=arbitrary-module", "?sessionId=s1", "?apiKey=k1", "?backend=embedded&sessionId=s1&apiKey=k1"]) {

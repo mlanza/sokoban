@@ -3,7 +3,7 @@ import $ from "./libs/atomic_/shell.js";
 import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
 import * as s from "./sokoban/core.js";
-import { connect, configFromSearch, stripApiKey } from "./browser-client.js";
+import { connect, configFromSearch, rememberDaemonApiKey, stripApiKey } from "./browser-client.js";
 import { historyCommand } from "./browser-controls.js";
 import { levelTransition, resetTransition } from "./browser-reset.js";
 
@@ -18,7 +18,8 @@ const moveCount = dom.sel1("#move-count", el);
 let $s;
 let requestedSkin = null;
 try {
-  const config = configFromSearch(location.search);
+  const config = configFromSearch(location.search, globalThis.localStorage);
+  rememberDaemonApiKey(globalThis.localStorage, config);
   const strippedSearch = stripApiKey(location.search);
   if (strippedSearch != null) {
     history.replaceState(history.state, "", `${location.pathname}${strippedSearch}${location.hash}`);
