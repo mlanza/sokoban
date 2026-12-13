@@ -11,7 +11,7 @@ The atom contains the application's world state. The core is the layer of logic 
 The shell's private Journal does not change this boundary. The shell maps a pure world transformation over Journal, while the core sees only the current world data and an event.
 
 The core has no DOM, browser state, file reading, network access, process wiring, or event-listener dispatch. Random identifiers and timestamps must not be generated here; any such facts needed by a domain transformation must arrive as input data.
-Source loading belongs to the injected [load adapter](./load.js). Browser rendering belongs to [main.js](../main.js), CLI I/O to [atomic-cli.js](./atomic-cli.js), and mutable coordination/history to [shell.js](./shell.js).
+Source loading belongs to the injected [load adapter](./load.js). Browser rendering belongs to [main.js](../../main.js), CLI I/O to [atomic-cli.js](../../sokoban/atomic-cli.js), and mutable coordination/history to [shell.js](./shell.js).
 
 ## World-state contract
 
@@ -71,7 +71,7 @@ Queries return facts or possible command descriptions; returning a command descr
 
 - Functional core / imperative shell separates calculating a replacement world from committing it to mutable state
 - The same pure world reduction serves live event application and replay, keeping game behavior independent of browser, CLI, daemon, or other hosting contexts
-- The functional core is the pure domain layer, not the stateful reusable component sometimes called a core; the latter's portability contract is described in [Shell](../shell.md)
+- The functional core is the pure domain layer, not the stateful reusable component sometimes called a core; the latter's portability contract is described in [Shell](../../shell.md)
 - Parsed levels are recorded in `loaded`, so replay needs neither the source file nor a catalog service
 - Loaded levels replace the redundant `initial` board and support reset and navigation consistently
 - Navigation preserves progression instead of clearing earlier events
@@ -82,10 +82,10 @@ Queries return facts or possible command descriptions; returning a command descr
 
 Run `deno task check` from the repository root. It checks the source, exercises the pure core through replay and shell integration, and verifies the existing CLI contract.
 
-- [Replay tests](../tests/replay_test.js) compare complete worlds after load, moves, selection, reset, and compaction; serialize records; replay from later seeds; and check no-op/rejected-operation behavior
-- [Journal tests](../tests/journal_test.js) verify that restored revisions retain world/event consistency and remain replayable
-- [Undo-boundary tests](../tests/undo-boundary_test.js) verify shell policy without adding undo flags to core event records
-- [CLI contract checks](../tests/check-cli-agent.js) exercise the core through the command/query boundary
+- [Replay tests](../../tests/replay_test.js) compare complete worlds after load, moves, selection, reset, and compaction; serialize records; replay from later seeds; and check no-op/rejected-operation behavior
+- [Journal tests](../../tests/journal_test.js) verify that restored revisions retain world/event consistency and remain replayable
+- [Undo-boundary tests](../../tests/undo-boundary_test.js) verify shell policy without adding undo flags to core event records
+- [CLI contract checks](../../tests/check-cli-agent.js) exercise the core through the command/query boundary
 
 These checks substantiate current behavior; they are not an exhaustive proof of purity or coverage of every domain query.
 

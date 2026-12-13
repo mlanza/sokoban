@@ -1,6 +1,6 @@
 import _ from "../libs/atomic_/core.js";
 import { connect, configFromSearch } from "../browser-client.js";
-import { moves } from "../sokoban/core.js";
+import { moves } from "../libs/sokoban/core.js";
 
 const dec = new TextDecoder();
 

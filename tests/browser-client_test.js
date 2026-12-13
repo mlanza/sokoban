@@ -1,9 +1,9 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import { connect, configFromSearch, daemonApiKeyStorageKey, rememberDaemonApiKey, stripApiKey } from "../browser-client.js";
-import { init, moves } from "../sokoban/core.js";
-import { sokoban } from "../sokoban/shell.js";
-import load from "../sokoban/load.js";
+import { init, moves } from "../libs/sokoban/core.js";
+import { sokoban } from "../libs/sokoban/shell.js";
+import load from "../libs/sokoban/load.js";
 
 function assert(value, message) {
   if (!value) throw new Error(message);

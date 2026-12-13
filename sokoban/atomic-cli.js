@@ -3,9 +3,9 @@
 import { Command } from "jsr:@cliffy/command";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import * as core from "./core.js";
-import load from "./load.js";
-import * as shell from "./shell.js";
+import * as core from "../libs/sokoban/core.js";
+import load from "../libs/sokoban/load.js";
+import * as shell from "../libs/sokoban/shell.js";
 
 async function readText(file) {
   if (file) {

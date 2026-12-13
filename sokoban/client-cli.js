@@ -4,9 +4,9 @@ import { Command } from "jsr:@cliffy/command";
 import { fileURLToPath } from "node:url";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { connect as connectInteractive } from "../clients/daemon-client.js";
-import { runTui } from "./tui.js";
-import { interactiveViews } from "./tui-views.js";
+import { connect as connectInteractive } from "../libs/sokoban/daemon-client.js";
+import { runTui } from "../libs/sokoban/tui.js";
+import { interactiveViews } from "../libs/sokoban/tui-views.js";
 
 const defaultHost = "127.0.0.1";
 const defaultPort = 4317;

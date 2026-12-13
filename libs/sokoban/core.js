@@ -1,4 +1,4 @@
-import _ from "../libs/atomic_/core.js";
+import _ from "../atomic_/core.js";
 import { solve } from "./solve.js";
 
 export { solve };

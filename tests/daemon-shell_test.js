@@ -1,6 +1,6 @@
 import { requestHandler, snapshotOf, statusOf } from "../sokoban/daemon.js";
-import { moves, init } from "../sokoban/core.js";
-import { sokoban } from "../sokoban/shell.js";
+import { moves, init } from "../libs/sokoban/core.js";
+import { sokoban } from "../libs/sokoban/shell.js";
 
 function assert(value, message) {
   if (!value) throw new Error(message);

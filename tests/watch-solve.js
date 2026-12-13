@@ -10,7 +10,7 @@
 // rather than guessing. Without --continuous the run stops when the
 // starting level is solved; with it, the script advances to and solves
 // each following level until the final level is solved.
-import { solve, solved } from "../sokoban/core.js";
+import { solve, solved } from "../libs/sokoban/core.js";
 
 const args = Deno.args;
 function argValue(name) {

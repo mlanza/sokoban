@@ -1,8 +1,8 @@
-import _ from "../libs/atomic_/core.js";
-import $ from "../libs/atomic_/shell.js";
-import { init } from "../sokoban/core.js";
-import { sokoban } from "../sokoban/shell.js";
-import load from "../sokoban/load.js";
+import _ from "../atomic_/core.js";
+import $ from "../atomic_/shell.js";
+import { init } from "./core.js";
+import { sokoban } from "./shell.js";
+import load from "./load.js";
 import { interactiveClient } from "./interactive-client.js";
 
 export async function connect(config = {}, dependencies = {}) {

@@ -1,6 +1,6 @@
-import { connect } from "../clients/daemon-client.js";
-import { parseCommandLine, runTui } from "../sokoban/tui.js";
-import { boardView, eventListView, eventView, interactiveViews, statusView } from "../sokoban/tui-views.js";
+import { connect } from "../libs/sokoban/daemon-client.js";
+import { parseCommandLine, runTui } from "../libs/sokoban/tui.js";
+import { boardView, eventListView, eventView, interactiveViews, statusView } from "../libs/sokoban/tui-views.js";
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);

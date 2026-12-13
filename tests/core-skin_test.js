@@ -1,5 +1,5 @@
 import { parse } from "../sok/parse.js";
-import { structureSok } from "../sokoban/core.js";
+import { structureSok } from "../libs/sokoban/core.js";
 
 function assert(value, message) {
   if (!value) throw new Error(message);

@@ -1,7 +1,7 @@
 import _ from "../libs/atomic_/core.js";
-import { init, actuateWorld, replayWorld } from "../sokoban/core.js";
-import { sokoban } from "../sokoban/shell.js";
-import load from "../sokoban/load.js";
+import { init, actuateWorld, replayWorld } from "../libs/sokoban/core.js";
+import { sokoban } from "../libs/sokoban/shell.js";
+import load from "../libs/sokoban/load.js";
 
 function assert(value, message) { if (!value) throw new Error(message); }
 

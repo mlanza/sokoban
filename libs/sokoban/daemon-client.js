@@ -1,6 +1,6 @@
-import _ from "../libs/atomic_/core.js";
-import $ from "../libs/atomic_/shell.js";
-import { actuateWorld } from "../sokoban/core.js";
+import _ from "../atomic_/core.js";
+import $ from "../atomic_/shell.js";
+import { actuateWorld } from "./core.js";
 import { interactiveClient } from "./interactive-client.js";
 
 function parseEnvelope(response, fallback) {

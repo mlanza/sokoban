@@ -1,4 +1,4 @@
-import { parse } from "../sok/parse.js";
+import { parse } from "../../sok/parse.js";
 import { structureSok } from "./core.js";
 
 async function readText(file) {

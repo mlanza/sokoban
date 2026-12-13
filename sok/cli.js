@@ -2,7 +2,7 @@
 
 import { Command } from "jsr:@cliffy/command";
 import { parse } from "./parse.js";
-import { structureSok } from "../sokoban/core.js";
+import { structureSok } from "../libs/sokoban/core.js";
 
 function pickLevels(model, indexes) {
   if (!indexes || indexes.length === 0) {

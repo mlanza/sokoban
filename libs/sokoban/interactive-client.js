@@ -1,6 +1,6 @@
-import _ from "../libs/atomic_/core.js";
-import $ from "../libs/atomic_/shell.js";
-import { IActor } from "../libs/atomic/core.js";
+import _ from "../atomic_/core.js";
+import $ from "../atomic_/shell.js";
+import { IActor } from "../atomic/core.js";
 
 class InteractiveClient {
   constructor({ backend, capabilities, read, subscribe, act, close = () => {} }) {

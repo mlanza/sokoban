@@ -4,9 +4,9 @@ import { Command } from "jsr:@cliffy/command";
 import { createHash } from "node:crypto";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { init, status as boardStatus } from "./core.js";
-import { sokoban } from "./shell.js";
-import load from "./load.js";
+import { init, status as boardStatus } from "../libs/sokoban/core.js";
+import { sokoban } from "../libs/sokoban/shell.js";
+import load from "../libs/sokoban/load.js";
 
 export function endpointOf(host, port) {
   return `http://${host}:${port}`;

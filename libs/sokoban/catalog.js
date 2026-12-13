@@ -1,4 +1,4 @@
-import { parse } from "../sok/parse.js";
+import { parse } from "../../sok/parse.js";
 import * as core from "./core.js";
 
 function levelWindow(levels, from = null, to = null) {

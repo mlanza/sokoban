@@ -1,6 +1,6 @@
-import _ from "../libs/atomic_/core.js";
-import $ from "../libs/atomic_/shell.js";
-import { IActor, ICompactible, IRevertible, uid } from "../libs/atomic/core.js";
+import _ from "../atomic_/core.js";
+import $ from "../atomic_/shell.js";
+import { IActor, ICompactible, IRevertible, uid } from "../atomic/core.js";
 import { up, down, right, left, actuate as applyEvent, actuateWorld, selection, solved, checkpointWorld } from "./core.js";
 
 const moveByDirection = { up, down, right, left };

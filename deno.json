@@ -5,6 +5,6 @@
     "check-cli-agent": "deno run --allow-read --allow-run tests/check-cli-agent.js",
     "check-client-cli": "deno run --allow-run --allow-net tests/check-client-cli.js",
     "watch-solve": "deno run --allow-read --allow-run --allow-net tests/watch-solve.js",
-    "check": "deno check main.js browser-reset.js browser-client.js clients/client.js clients/embedded.js clients/daemon.js browser-controls.js sokoban/load.js sokoban/shell.js sokoban/core.js sokoban/atomic-cli.js sokoban/catalog.js sokoban/daemon.js sokoban/client-cli.js sokoban/daemon-admin.js && deno task test && deno task check-cli-agent && deno task check-client-cli"
+    "check": "deno check main.js browser-reset.js browser-client.js browser-controls.js libs/sokoban/embedded-client.js libs/sokoban/daemon-client.js libs/sokoban/load.js libs/sokoban/shell.js libs/sokoban/core.js libs/sokoban/catalog.js libs/sokoban/tui.js libs/sokoban/tui-views.js sokoban/atomic-cli.js sokoban/daemon.js sokoban/client-cli.js sokoban/daemon-admin.js && deno task test && deno task check-cli-agent && deno task check-client-cli"
   }
 }
