@@ -75,10 +75,16 @@ export function statusView(state) {
   const destKeys = new Set((board.dests ?? []).map(([x, y]) => `${x},${y}`));
   const onDests = (board.crates ?? []).filter(([x, y]) => destKeys.has(`${x},${y}`)).length;
   const worker = board.worker == null ? "?" : `(${board.worker[0]},${board.worker[1]})`;
-  return [`Level ${(state.level ?? 0) + 1} · moves ${state.moves ?? 0} · worker ${worker} · crates ${onDests}/${board.dests?.length ?? 0} on destinations${solved(board) ? " · Solved!" : ""}`];
+  return [
+    `Level ${(state.level ?? 0) + 1}`,
+    `moves ${state.moves ?? 0} · worker ${worker} · crates ${onDests}/${board.dests?.length ?? 0} on dests${solved(board) ? " · Solved!" : ""}`,
+  ];
 }
 
-statusView.minimum = state => ({ width: statusView(state)[0]?.length ?? 0, height: 1 });
+statusView.minimum = state => {
+  const lines = statusView(state);
+  return { width: Math.max(0, ...lines.map(line => [...line].length)), height: lines.length };
+};
 
 export function describeEvent(event, state) {
   if (event == null) return "(no events yet)";
@@ -111,7 +117,7 @@ function describeListEvent(event) {
 export function eventListView(state, viewport = null) {
   const events = state?.events ?? [];
   const boardLines = state?.board?.fixtures?.length ?? 0;
-  const budget = viewport?.rows == null ? 25 : Math.max(0, Math.min(25, viewport.rows - (boardLines + 4)));
+  const budget = viewport?.rows == null ? 25 : Math.max(0, Math.min(25, viewport.rows - (boardLines + 5)));
   const shown = Math.min(events.length, budget);
   const lines = [`events ${shown}/${events.length}`];
   events.slice(events.length - shown).forEach((event, index) => {

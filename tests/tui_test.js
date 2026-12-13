@@ -31,9 +31,7 @@ Deno.test("TUI views render the .sok ASCII legend, status facts, and the last ev
   equal(boardView(fixtureState).map(stripAnsi), ["###", "#*#", "#@#"], "Board view uses the .sok legend: # wall, * crate on destination, @ worker.");
   assert(interactiveViews().length === 3 && interactiveViews()[0] === statusView && interactiveViews()[1] === boardView, "Standard stack puts stats above the board, event list docked right.");
   equal(boardView({ board: null }), ["(no board loaded)"], "Missing board renders a placeholder.");
-  const status = statusView(fixtureState)[0];
-  assert(status.includes("Level 1") && status.includes("moves 2") && status.includes("worker (1,2)"), "Status view reports level, moves, and worker.");
-  assert(status.includes("crates 1/2 on destinations"), "Status view counts crates on destinations.");
+  equal(statusView(fixtureState), ["Level 1", "moves 2 · worker (1,2) · crates 1/2 on dests"], "Stats put the level marker on its own first line above the other stats.");
   equal(eventView(fixtureState), ["last event: moved up"], "Event view describes the latest recorded event.");
 });
 
@@ -45,7 +43,7 @@ Deno.test("event list view shows the most recent events that fit with a displaye
   assert(capped[0] === "events 25/30" && capped.length === 26, "List caps at 25 entries.");
   assert(capped[1].startsWith("6."), "Capped list starts at the oldest shown event number.");
   const fitted = eventListView(many, { rows: 10 });
-  assert(fitted[0] === "events 3/30", "Viewport height shrinks the list to what fits around the board.");
+  assert(fitted[0] === "events 2/30", "Viewport height shrinks the list to what fits around the board.");
   equal(eventListView({ events: [] }), ["events 0/0"], "Empty history still shows the count.");
   assert(interactiveViews()[2] === eventListView, "Standard stack docks the event list instead of a last-event line.");
   assert(boardView.essential === true, "Board view is essential and never dropped by layout.");
@@ -54,7 +52,7 @@ Deno.test("event list view shows the most recent events that fit with a displaye
 Deno.test("views declare their minimum size from state", () => {
   equal(boardView.minimum(fixtureState), { width: 3, height: 3 }, "Board minimum is its fixture dimensions.");
   const statusMin = statusView.minimum(fixtureState);
-  assert(statusMin.height === 1 && statusMin.width === statusView(fixtureState)[0].length, "Status minimum is its one line.");
+  assert(statusMin.height === 2 && statusMin.width === Math.max(...statusView(fixtureState).map(line => [...line].length)), "Status minimum covers both stat lines.");
   equal(eventListView.minimum({ events: [] }), { width: 10, height: 1 }, "Empty event list minimum is its header.");
   const listMin = eventListView.minimum(fixtureState);
   assert(listMin.height === 2 && listMin.width >= "events 1/2".length, "Event list minimum covers header plus an entry.");
@@ -121,7 +119,7 @@ Deno.test("TUI shell redraws on arrow moves and typed commands, pins input at th
     yield { key: "enter" };
   }
   const frames = [];
-  await runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 80, rows: 8 }), kbd: true });
+  await runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 80, rows: 12 }), kbd: true });
   equal(acted, [
     { type: "move", details: { direction: "up" } },
     { type: "undo" },
