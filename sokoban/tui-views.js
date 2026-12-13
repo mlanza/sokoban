@@ -131,7 +131,8 @@ export function spriteBoardView(state) {
   const { board } = state;
   const rows = board.fixtures?.length ?? 0;
   const cols = board.fixtures?.[0]?.length ?? 0;
-  const grid = Array.from({ length: rows * 2 }, () => Array.from({ length: cols * 2 }, () => [0, 0, 0, 0]));
+  const perTile = 4;
+  const grid = Array.from({ length: rows * perTile }, () => Array.from({ length: cols * perTile }, () => [0, 0, 0, 0]));
   function blit(name, originX, originY) {
     const sprite = spritePixels[name];
     if (sprite == null) return;
@@ -144,19 +145,20 @@ export function spriteBoardView(state) {
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
       const what = board.fixtures[y][x];
-      if (what != null) blit(terrainSprites[tile(what, board.fixtures, [x, y])], x * 2, y * 2);
+      if (what != null) blit(terrainSprites[tile(what, board.fixtures, [x, y])], x * perTile, y * perTile);
     }
   }
   for (const [crateX, crateY] of board.crates ?? []) {
-    blit("crate", crateX * 2, crateY * 2);
+    blit("crate", crateX * perTile, crateY * perTile);
   }
   if (board.worker != null) {
-    blit("worker", board.worker[0] * 2 - 1, board.worker[1] * 2 - 2);
+    // Worker sprite is 8x8 px over a 4px tile: centered horizontally, bottom-aligned (overflows upward).
+    blit("worker", board.worker[0] * perTile - 2, board.worker[1] * perTile - 4);
   }
   const lines = [];
-  for (let y = 0; y < rows * 2; y += 2) {
+  for (let y = 0; y < rows * perTile; y += 2) {
     let line = "";
-    for (let x = 0; x < cols * 2; x++) {
+    for (let x = 0; x < cols * perTile; x++) {
       line += `${truecolorFg(flattenOverBackground(grid[y][x]))}${truecolorBg(flattenOverBackground(grid[y + 1][x]))}▀${reset}`;
     }
     lines.push(line);
