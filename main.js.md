@@ -2,7 +2,7 @@
 
 ## Responsibilities
 
-Browser entry point: DOM rendering, controls, animation, solved labels, and delayed level progression. Selects a browser client at the edge through [browser-client.js](./browser-client.js.md); no longer constructs or loads a shell directly. Pure game rules remain in core.js and operational state stays behind the client interface.
+Browser entry point: DOM rendering, controls, animation, solved labels, and delayed level progression. Selects a browser client at the edge through [web-client-selection.js](./web-client-selection.js.md); no longer constructs or loads a shell directly. Pure game rules remain in core.js and operational state stays behind the client interface.
 
 ## Move counter
 
@@ -12,7 +12,7 @@ The upper-left counter displays `world.moves` directly, never counts event recor
 
 Wait for `connect` to return a ready client, then subscribe to current/prior worlds for rendering. The default or explicit embedded adapter preserves the existing game, level/range options, and controls. Connection failures show a visible alert and do not silently switch backends. Immediately after reading configuration, a daemon `apiKey` query parameter is removed from the visible URL with `history.replaceState` (other parameters and the hash are preserved) so the credential does not linger in the address bar, title, or copied links; the authorizing key is first remembered in `localStorage` per session so reloading the stripped URL reattaches instead of failing configuration.
 
-Escape/reset uses the [Browser Transition](./browser-reset.js.md): play slump and hold its final frame, fade out, invoke and await reset, allow position slides to settle while hidden, then fade back in. Level changes reuse the same fade-out/fade-in motion without the slump. It cancels walking/solved timers, suppresses walking during transitions, ignores new input during the transition, and always cleans up without reloading the page or replacing the client. Unsupported reset or navigation capabilities do not animate. Reset restores a level-entry checkpoint and flushes history, so undo/redo cannot revive the abandoned attempt. Ordinary move undo continues to use reverse walking.
+Escape/reset uses the [Web Transition](./web-reset.js.md): play slump and hold its final frame, fade out, invoke and await reset, allow position slides to settle while hidden, then fade back in. Level changes reuse the same fade-out/fade-in motion without the slump. It cancels walking/solved timers, suppresses walking during transitions, ignores new input during the transition, and always cleans up without reloading the page or replacing the client. Unsupported reset or navigation capabilities do not animate. Reset restores a level-entry checkpoint and flushes history, so undo/redo cannot revive the abandoned attempt. Ordinary move undo continues to use reverse walking.
 
 Commands are serialized through a promise queue so async implementations can share the same controls. History-operation context lasts until command completion, preserving rewind animation and cancellation of solved-level progression. Unavailable history remains silent; other failures report diagnostics. Automatic progression requires the client's next capability and uses the same level-transition effect.
 
@@ -20,7 +20,7 @@ The client closes on non-cached page exit; pages retained in the back-forward ca
 
 ## Validation
 
-[Browser contract tests](./tests/browser-client_test.js) and [shortcut tests](./tests/browser-controls_test.js) cover the adapter and control contract. A real headless Chrome run verified embedded initial rendering, keyboard moves, undo/redo, slump-before-reset with no page reload, navigation, solving level 1, automatic next-level progression, default level/range options, and visible daemon-not-ready selection without fallback. Exploratory receipts live in ignored `.work/`.
+[Browser contract tests](./tests/web-client_test.js) and [shortcut tests](./tests/web-controls_test.js) cover the adapter and control contract. A real headless Chrome run verified embedded initial rendering, keyboard moves, undo/redo, slump-before-reset with no page reload, navigation, solving level 1, automatic next-level progression, default level/range options, and visible daemon-not-ready selection without fallback. Exploratory receipts live in ignored `.work/`.
 
 ## TODOs
 

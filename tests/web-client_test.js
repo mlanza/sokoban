@@ -1,6 +1,6 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { connect, configFromSearch, daemonApiKeyStorageKey, rememberDaemonApiKey, stripApiKey } from "../browser-client.js";
+import { connect, configFromSearch, daemonApiKeyStorageKey, rememberDaemonApiKey, stripApiKey } from "../web-client-selection.js";
 import { init, moves } from "../libs/sokoban/core.js";
 import { sokoban } from "../libs/sokoban/shell.js";
 import load from "../libs/sokoban/load.js";
@@ -18,7 +18,7 @@ function equalWorlds(a, b, message) {
   assert(withoutEventIds(a) === withoutEventIds(b), message);
 }
 
-Deno.test("browser config defaults preserve embedded level/file/range settings and reject ambiguous backends", () => {
+Deno.test("web config defaults preserve embedded level/file/range settings and reject ambiguous backends", () => {
   assert(configFromSearch().backend === "embedded", "Embedded remains default.");
   equal(configFromSearch("?level=2&from=1&to=3").embedded,
     { file: "./level-data/levels.sok", level: 1, from: 1, to: 3 }, "Existing URL options remain unchanged.");
@@ -76,7 +76,7 @@ Deno.test("embedded adapter preserves shell state, history, navigation, reset, a
   assert(error != null, "Closed clients reject commands.");
 });
 
-Deno.test("both dynamically selected browser adapters share a contract; daemon fixture is honestly read-only", async () => {
+Deno.test("both dynamically selected web adapters share a contract; daemon fixture is honestly read-only", async () => {
   const embedded = await connect(configFromSearch());
   const world = _.deref(embedded);
   const config = configFromSearch("?sessionId=s1&apiKey=k1");

@@ -1,6 +1,6 @@
 # Sokoban Libraries
 
-Game core, headless shell, loaders, TUI views, and interactive clients. Interchangeable interactive clients: the facade and daemon transport are host-generic (browser page and interactive CLI), selected for the browser by [browser-client.js](../../browser-client.js.md). They adapt state ownership and communication without changing the game core or shell. Each host configures its own identity kind (`browser` or `cli`) at connect time.
+Game core, headless shell, loaders, TUI views, and interactive clients. Interchangeable interactive clients: the facade and daemon transport are host-generic (browser page and interactive CLI), selected for the browser by [web-client-selection.js](../../web-client-selection.js.md). They adapt state ownership and communication without changing the game core or shell. Each host configures its own identity kind (`browser` or `cli`) at connect time.
 
 ## Contents
 
@@ -14,4 +14,4 @@ Game core, headless shell, loaders, TUI views, and interactive clients. Intercha
 
 From the repo root, run `deno task serve`, then open `http://localhost:8080/?backend=embedded`. Omitting backend preserves the default embedded game.
 
-Run checks from the root: `deno task test`. [Browser selection contract](../../browser-client.js.md) owns configuration and the shared public interface; [daemon.md](../../daemon.md) owns the ordered tracer plan.
+Run checks from the root: `deno task test`. [Browser selection contract](../../web-client-selection.js.md) owns configuration and the shared public interface; [daemon.md](../../daemon.md) owns the ordered tracer plan.

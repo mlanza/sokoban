@@ -1,4 +1,4 @@
-# Browser Transition
+# Web Transition
 
 ## Responsibilities
 
@@ -20,4 +20,4 @@ Cleanup always runs, including on rejection, so the board is not left hidden. Er
 
 ## Validation
 
-[Transition tests](./tests/browser-reset_test.js) verify reset and level-change ordering, command completion before settling/fade-in, timing margins, and failure cleanup. Real headless Chrome checks computed animation/opacity, state before/after reset, and suppression of keys pressed during the transition.
+[Transition tests](./tests/web-reset_test.js) verify reset and level-change ordering, command completion before settling/fade-in, timing margins, and failure cleanup. Real headless Chrome checks computed animation/opacity, state before/after reset, and suppression of keys pressed during the transition.

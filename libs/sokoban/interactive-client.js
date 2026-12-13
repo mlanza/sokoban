@@ -58,7 +58,3 @@ $.doto(InteractiveClient,
 export function interactiveClient(options) {
   return new InteractiveClient(options);
 }
-
-// Former browser-only name, retained as an alias: the facade is host-generic
-// (browser page and interactive CLI both wrap transports with it).
-export const browserClient = interactiveClient;

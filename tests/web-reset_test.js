@@ -1,4 +1,4 @@
-import { resetTiming, levelTransition, resetTransition } from "../browser-reset.js";
+import { resetTiming, levelTransition, resetTransition } from "../web-reset.js";
 
 function assert(value, message) {
   if (!value) throw new Error(message);

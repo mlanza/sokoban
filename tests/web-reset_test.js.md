@@ -1,4 +1,4 @@
-# Browser Reset Tests
+# Web Reset Tests
 
 ## Coverage
 

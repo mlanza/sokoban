@@ -39,7 +39,7 @@ Browser reset plays CSS death/hold/fade-out, invokes reset while hidden, waits f
 - [Journal tests](../../tests/journal_test.js) verify within-level undo/redo, exact checkpoint reset, both histories flushed, pristine reset, compaction restoration, transported-state recovery, and plain subscriptions
 - [Boundary tests](../../tests/undo-boundary_test.js) verify load/reload/selection baselines and preserved game records without policy decorations
 - [Replay tests](../../tests/replay_test.js) verify complete worlds, restored checkpoint records, short eventIds on newly recorded events, and ID preservation during replay without file I/O
-- [Browser adapter tests](../../tests/browser-client_test.js) compare embedded behavior to the same shell
+- [Web adapter tests](../../tests/web-client_test.js) compare embedded behavior to the same shell
 - Real headless Chrome checks CSS reset, inability to undo/redo reset, new-level boundaries, ordinary history, complete level-1 play, and automatic progression; receipts live in ignored `.work/`
 
 Run `deno task test` and `deno task check-client-cli` from the repo root. The full `check` task also invokes the separate Atomic CLI contract runner.

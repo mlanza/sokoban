@@ -1,20 +1,14 @@
-# Browser Client Selection
+# Web Client Selection
 
 ## Responsibilities
 
-Composition boundary used by [main.js](./main.js). Select an embedded or daemon browser client through explicit dynamic imports. No DOM, game rules, or daemon process management. [Adapter implementations](./libs/sokoban/interactive-client.js.md) share the contract below; [daemon.md](./daemon.md) owns the broader browser tracer plan. This module is only the browser *host* side (URL configuration, remembered keys, explicit module selection); the interactive client it selects is host-generic and also serves the interactive CLI, which configures its own `cli` identity kind instead of browser.
+Composition boundary used by [main.js](./main.js). Select an embedded or daemon browser client through explicit dynamic imports. No DOM, game rules, or daemon process management. [Adapter implementations](./libs/sokoban/interactive-client.js.md) own the shared client contract; [daemon.md](./daemon.md) owns the broader browser tracer plan. This module is only the browser *host* side (URL configuration, remembered keys, explicit module selection); the interactive client it selects is host-generic and also serves the interactive CLI, which configures its own `cli` identity kind instead of browser.
 
 Journey: this selection layer began with a read-only daemon fixture and honest not-yet-implemented errors. Real attachment, SSE mirroring, and writes landed behind the same `connect(config)` seam without changing `main.js`’s contract — which is how the shared client underneath proved generic enough to rename from browser client to interactive client.
 
-## Shared contract
+## Selection contract
 
-Both modules export `async connect(config, dependencies)` and resolve to a client ready with its initial world:
-
-- `_.deref(client)` returns the current plain game world
-- `$.sub(client, listener)` delivers `[current, prior]`, including an immediate initial world, and returns an unsubscribe function
-- `await _.act(client, command)` or `await $.dispatch(client, command)` resolves after completion or rejects; capabilities list supported command types
-- `client.backend` identifies the implementation, not the game's rules
-- `await client.close()` releases subscriptions and implementation resources, idempotently; closed clients reject commands/subscriptions
+Both modules export `async connect(config, dependencies)` and resolve to a client ready with its initial world, satisfying the shared protocol specified in [Client Adapters](./libs/sokoban/interactive-client.js.md) — that document is the single authoritative home for deref/subscribe/act/close semantics, so it is not restated here.
 
 Config has `backend`, `embedded: { file, level, from, to }`, and `daemon: { endpoint, sessionId, apiKey, kind, mode }` sections. The host declares `kind`/`mode` (`browser`/`interactive` here; the interactive CLI uses `cli`/`interactive` with the same shared client). Only the selected implementation uses its backend-specific settings. Implementations must not load a new local game in place of a remote session.
 
@@ -28,7 +22,7 @@ Config has `backend`, `embedded: { file, level, from, to }`, and `daemon: { endp
 
 ## Validation
 
-[Browser client tests](./tests/browser-client_test.js) prove config selection, factory/protocol parity, embedded shell behavior, fixture-based daemon parity, and fake-fetch daemon mirroring (minting, event application/deduplication, snapshot replacement, cleanup). A headless Chrome check exercised actual embedded rendering/keys, undo/redo, reset, navigation, all level-1 moves, solved progression, and default level/range settings; a follow-up spawned-daemon Chrome check proved daemon-mode rendering of an existing session, apiKey stripping, browser writes landing in the daemon, and daemon-side moves updating the page over SSE, with embedded basics re-verified in the same run. Local script/screenshot receipts are ignored `.work/` artifacts.
+[Web client tests](./tests/web-client_test.js) prove config selection, factory/protocol parity, embedded shell behavior, fixture-based daemon parity, and fake-fetch daemon mirroring (minting, event application/deduplication, snapshot replacement, cleanup). A headless Chrome check exercised actual embedded rendering/keys, undo/redo, reset, navigation, all level-1 moves, solved progression, and default level/range settings; a follow-up spawned-daemon Chrome check proved daemon-mode rendering of an existing session, apiKey stripping, browser writes landing in the daemon, and daemon-side moves updating the page over SSE, with embedded basics re-verified in the same run. Local script/screenshot receipts are ignored `.work/` artifacts.
 
 ## TODOs
 

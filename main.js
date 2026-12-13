@@ -3,9 +3,9 @@ import $ from "./libs/atomic_/shell.js";
 import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
 import * as s from "./libs/sokoban/core.js";
-import { connect, configFromSearch, rememberDaemonApiKey, stripApiKey } from "./browser-client.js";
-import { historyCommand } from "./browser-controls.js";
-import { levelTransition, resetTransition } from "./browser-reset.js";
+import { connect, configFromSearch, rememberDaemonApiKey, stripApiKey } from "./web-client-selection.js";
+import { historyCommand } from "./web-controls.js";
+import { levelTransition, resetTransition } from "./web-reset.js";
 
 const div = dom.tag('div');
 

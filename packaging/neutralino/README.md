@@ -12,7 +12,7 @@ From the repository root, build with PowerShell:
 
 Run `dist/Sokoban/Sokoban.exe`. Keep `resources.neu` beside the executable. Windows needs the Microsoft Edge WebView2 runtime.
 The build uses the pinned Neutralino tooling below and requires Node/npm. It stages a fresh copy under ignored `.work/` and copies the Windows x64 runtime plus resource archive to `dist/Sokoban/`.
-The shared root [`fonts/`](../../fonts/README.md) is bundled, so the title font works offline. Both packagers include `browser-controls.js` and the current undo/redo legend.
+The shared root [`fonts/`](../../fonts/README.md) is bundled, so the title font works offline. Both packagers include the `web-*.js` host helpers (`web-client-selection.js`, `web-controls.js`, `web-reset.js`) and the current undo/redo legend.
 
 ## Layout
 

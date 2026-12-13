@@ -1,4 +1,4 @@
-# Browser Client Tests
+# Web Client Tests
 
 ## Coverage
 
