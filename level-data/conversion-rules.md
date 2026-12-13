@@ -175,7 +175,7 @@ Per collection, `transform.js` in the collection folder:
 - Keep collections consistent: all converted `.sok` files live
   together in `level-data/`, named for the collection (e.g.
   `level-data/auto52.sok`, `level-data/peterbox.sok`), and the app
-  loads them from there (`web-client-selection.js` `resolveFile`). The
+  loads them from there (`libs/sokoban/main/client-selection.js` `resolveFile`). The
   collection folder used during conversion is deleted once the
   `.sok` is verified (§1) — neither it nor `.work/` cruft remains
   in the repo.

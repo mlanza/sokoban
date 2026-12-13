@@ -1,6 +1,6 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { connect, configFromSearch, daemonApiKeyStorageKey, rememberDaemonApiKey, stripApiKey } from "../web-client-selection.js";
+import { connect, configFromSearch, daemonApiKeyStorageKey, rememberDaemonApiKey, stripApiKey } from "../libs/sokoban/main/client-selection.js";
 import { init, moves } from "../libs/sokoban/core.js";
 import { sokoban } from "../libs/sokoban/shell.js";
 import load from "../libs/sokoban/load.js";

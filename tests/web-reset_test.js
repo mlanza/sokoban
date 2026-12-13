@@ -1,4 +1,4 @@
-import { resetTiming, levelTransition, resetTransition } from "../web-reset.js";
+import { resetTiming, levelTransition, resetTransition } from "../libs/sokoban/main/reset.js";
 
 function assert(value, message) {
   if (!value) throw new Error(message);

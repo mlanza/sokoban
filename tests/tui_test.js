@@ -235,7 +235,7 @@ Deno.test("TUI shell maps Ctrl-Z/Ctrl-Y history keys under --kbd like the browse
     yield { key: "enter" };
   }
   await runTui({ client, keys: keys(), write: () => {}, size: () => ({ columns: 80, rows: 8 }), kbd: true });
-  equal(acted.map(command => command.type), ["undo", "redo", "redo"], "Ctrl-Z undoes; Ctrl-Y and Ctrl-Shift-Z redo, matching web-controls.");
+  equal(acted.map(command => command.type), ["undo", "redo", "redo"], "Ctrl-Z undoes; Ctrl-Y and Ctrl-Shift-Z redo, matching main/controls.");
 });
 
 Deno.test("shared daemon client mints a cli/interactive identity when asked", async () => {

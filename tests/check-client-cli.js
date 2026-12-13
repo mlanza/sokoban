@@ -1,5 +1,5 @@
 import _ from "../libs/atomic_/core.js";
-import { connect, configFromSearch } from "../web-client-selection.js";
+import { connect, configFromSearch } from "../libs/sokoban/main/client-selection.js";
 import { moves } from "../libs/sokoban/core.js";
 
 const dec = new TextDecoder();

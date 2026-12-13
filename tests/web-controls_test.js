@@ -1,4 +1,4 @@
-import { historyCommand } from "../web-controls.js";
+import { historyCommand } from "../libs/sokoban/main/controls.js";
 
 function assert(condition, message) {
   if (!condition) {

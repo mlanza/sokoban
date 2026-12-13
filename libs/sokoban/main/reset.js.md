@@ -2,7 +2,7 @@
 
 ## Responsibilities
 
-Presentation-only orchestration for board transitions, used by [main.js](./main.js.md). Receives slump/hide/perform/show/cleanup effects for reset and level changes; no DOM, game rules, or state ownership. Delays live at the UI edge rather than in either client or the game shell.
+Presentation-only orchestration for board transitions, used by [main.js](../../../main.js.md). Receives slump/hide/perform/show/cleanup effects for reset and level changes; no DOM, game rules, or state ownership. Delays live at the UI edge rather than in either client or the game shell.
 
 ## Sequence
 
@@ -20,4 +20,4 @@ Cleanup always runs, including on rejection, so the board is not left hidden. Er
 
 ## Validation
 
-[Transition tests](./tests/web-reset_test.js) verify reset and level-change ordering, command completion before settling/fade-in, timing margins, and failure cleanup. Real headless Chrome checks computed animation/opacity, state before/after reset, and suppression of keys pressed during the transition.
+[Transition tests](../../../tests/web-reset_test.js) verify reset and level-change ordering, command completion before settling/fade-in, timing margins, and failure cleanup. Real headless Chrome checks computed animation/opacity, state before/after reset, and suppression of keys pressed during the transition.

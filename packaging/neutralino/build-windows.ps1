@@ -17,7 +17,7 @@ Copy-Item (Join-Path $repoRoot 'fonts') $resources -Recurse
 Copy-Item (Join-Path $repoRoot 'main.js') (Join-Path $resources 'web-main.js')
 New-Item -ItemType Directory -Force (Join-Path $resources 'level-data') | Out-Null
 Copy-Item (Join-Path $repoRoot 'level-data/levels.sok') (Join-Path $resources 'level-data/levels.sok')
-foreach ($file in @('main.css', 'web-client-selection.js', 'web-controls.js', 'web-reset.js')) {
+foreach ($file in @('main.css')) {
   Copy-Item (Join-Path $repoRoot $file) $resources
 }
 foreach ($directory in @('images', 'libs', 'sok')) {

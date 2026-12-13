@@ -14,7 +14,7 @@ deno task serve
 ```
 
 Open **http://localhost:8080/**. The browser app requires no build step; its title font is served locally from `fonts/`.
-Use URL parameters such as `?level=2&from=1&to=3` to choose a starting level and navigation range; these level numbers are 1-based. Embedded play remains the default; `?backend=embedded` selects it explicitly through the [browser client adapter](./web-client-selection.js.md). Daemon selection is present but reports not-yet-implemented browser attachment in this first adapter slice.
+Use URL parameters such as `?level=2&from=1&to=3` to choose a starting level and navigation range; these level numbers are 1-based. Embedded play remains the default; `?backend=embedded` selects it explicitly through the [browser client adapter](./libs/sokoban/main/client-selection.js.md). Daemon selection is present but reports not-yet-implemented browser attachment in this first adapter slice.
 
 The CLI examples below assume `sokoban` and `sok` are available on your PATH. The tracked `.envrc` adds their folders for environments using direnv. Without that setup, invoke the Deno entry points directly:
 
@@ -85,7 +85,7 @@ Folder READMEs are entry points: they explain the folder's purpose, map its cont
 - [`sok/`](./sok/README.md): parser CLI and `.sok` format
 - [`bin/`](./bin/): OS-independent command wrappers for the CLIs
 - [`libs/sokoban/`](./libs/sokoban/README.md): game libraries — core, shell, loaders, TUI, and the interchangeable embedded/daemon interactive clients
-- [Browser UI](./main.js.md) and [Web Client Selection](./web-client-selection.js.md): rendering, controls, and client composition
+- [Browser UI](./main.js.md) and [Web Client Selection](./libs/sokoban/main/client-selection.js.md): rendering, controls, and client composition
 - Executables (client CLI, daemon, daemon admin, atomic CLI) live beside their wrappers in [`bin/`](./bin/README.md), with [Core](./libs/sokoban/core.js.md), [Shell](./libs/sokoban/shell.js.md), and [Atomic CLI](./bin/sokoban.js.md) companions
 - [`fonts/`](./fonts/README.md): shared local font assets and license, bundled for offline use
 - [`tests/`](./tests/): automated tests and CLI contract checks

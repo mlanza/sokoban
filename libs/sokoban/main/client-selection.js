@@ -67,9 +67,9 @@ export function stripApiKey(search = "") {
 export async function connect(config, dependencies = {}) {
   // Explicit paths only; query parameters cannot choose arbitrary modules.
   const module = config.backend === "embedded"
-    ? await import("./libs/sokoban/embedded-client.js")
+    ? await import("../embedded-client.js")
     : config.backend === "daemon"
-      ? await import("./libs/sokoban/daemon-client.js")
+      ? await import("../daemon-client.js")
       : null;
   if (module == null) throw new Error("Choose embedded or daemon backend.");
   return await module.connect(config, dependencies);
