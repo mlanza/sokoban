@@ -26,7 +26,7 @@ if (import.meta.main) {
 TRACER BULLET: now opens or joins a session and prints the unwrapped JSON data.
 --new opens a fresh session; --session <id> joins an existing one. The daemonId,
 sessionId, clientId, apiKey, state, and concurrency travel in the success payload.
-Each session owns an independent shell loaded from ./level-data/levels.sok on the daemon unless --new supplies --file, --from, --to, or --level (1-based). Source choices require --new.
+Each session owns an independent shell loaded from ./level-data/boxxle.sok on the daemon unless --new supplies --file, --from, --to, or --level (1-based). Source choices require --new.
 Use exactly one operation with --session and --api-key: --snapshot, or a command
 (--move, --next, --prev, --reset, --undo, --redo) with the previous --concurrency token,
 or --disconnect / --close <soft|hard> (silent on success).

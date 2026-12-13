@@ -1171,7 +1171,7 @@ We are starting with a thin CLI-led slice:
 
 ## Current tracer bullet
 
-The daemon hosts one independent `shell.js` component per session ID. Creation seeds and loads the client-requested source on the daemon's machine before registering the session: `--new --file/--from/--to/--level` (1-based) with defaults `./level-data/levels.sok`, whole file, and range start. Out-of-range requests fail with `invalid-level-selection` (missing file: `source-not-found`) and leave nothing registered. The shell and core are unchanged.
+The daemon hosts one independent `shell.js` component per session ID. Creation seeds and loads the client-requested source on the daemon's machine before registering the session: `--new --file/--from/--to/--level` (1-based) with defaults `./level-data/boxxle.sok`, whole file, and range start. Out-of-range requests fail with `invalid-level-selection` (missing file: `source-not-found`) and leave nothing registered. The shell and core are unchanged.
 
 `client-cli --new` creates and attaches in one operation. `--session <id>` without credentials creates another client attachment; adding `--api-key <key>` reuses the existing permanently bound intermittent CLI identity. Invalid or wrong-session keys fail without creating replacement clients. HTTP credentials use `Authorization: Bearer <key>`.
 

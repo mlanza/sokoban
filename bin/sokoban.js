@@ -261,16 +261,31 @@ Returns:
 
   group
     .command("solve")
+    .option("--cache-bust", "Ignore any cached solution from the level data and search from scratch.")
     .description(`Find a solution from the current position.
+
+When the level data carries a cached solution (a :: Solution: attribute
+in the .sok source), it is replayed and returned with explored 0 and
+cached true instead of searching; --cache-bust ignores that cache.
 
 Returns:
 - solved: whether a solution was found
 - steps: total move count in the returned sequence
 - moves: the move sequence
-- explored: how many states were checked
+- explored: how many states were checked (0 for a cached solution)
 - deadlocked: whether the starting state was already deadlocked
+- cached: true when the moves came from the level data without searching
 - reason: present only when no solution was found`)
-    .action(() => qry(core.solve));
+    .action(function (options) {
+      return qry(function (state) {
+        if (!options.cacheBust) {
+          return core.solve(state);
+        }
+        const { attributes = {}, ...rest } = state;
+        const { solution, solved, ...attrs } = attributes;
+        return core.solve({ ...rest, attributes: attrs });
+      });
+    });
 
   return group;
 }

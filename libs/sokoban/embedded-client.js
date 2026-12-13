@@ -6,7 +6,7 @@ import load from "./load.js";
 import { interactiveClient } from "./interactive-client.js";
 
 export async function connect(config = {}, dependencies = {}) {
-  const game = sokoban(init({ file: "./level-data/levels.sok", ...config.embedded }), dependencies.load ?? load);
+  const game = sokoban(init({ file: "./level-data/boxxle.sok", ...config.embedded }), dependencies.load ?? load);
   await _.act(game, { type: "load" });
   return interactiveClient({
     backend: "embedded",

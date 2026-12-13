@@ -65,6 +65,21 @@ assert(load.code === 0, `Expected load to succeed: ${load.stderr}`);
 const loadedState = JSON.parse(load.stdout);
 assert(loadedState.next == null, "Expected a single-level range to have no next level.");
 
+const cachedSolve = await run(["--agent", "q", "solve"], load.stdout);
+assert(cachedSolve.code === 0, `Expected cached solve to succeed: ${cachedSolve.stderr}`);
+const cachedPlan = JSON.parse(cachedSolve.stdout);
+assert(cachedPlan.solved === true, "Expected levels.sok level 1 cached solution to solve.");
+assert(cachedPlan.cached === true, "Expected the baked-in :: Solution: attribute to be picked up.");
+assert(cachedPlan.explored === 0, "Expected a cached solution to skip searching.");
+assert(cachedPlan.steps === cachedPlan.moves.length, "Expected cached steps to match its moves.");
+
+const cacheBustSolve = await run(["--agent", "q", "solve", "--cache-bust"], load.stdout);
+assert(cacheBustSolve.code === 0, `Expected --cache-bust solve to succeed: ${cacheBustSolve.stderr}`);
+const searchedPlan = JSON.parse(cacheBustSolve.stdout);
+assert(searchedPlan.solved === true, "Expected --cache-bust solve to search and solve.");
+assert(searchedPlan.cached !== true, "Expected --cache-bust to ignore the cached solution.");
+assert(searchedPlan.explored > 0, "Expected --cache-bust to actually search.");
+
 const compact = await run(["--agent", "c", "compact"], load.stdout);
 assert(compact.code === 0, `Expected compact to succeed: ${compact.stderr}`);
 assert(JSON.parse(compact.stdout).source == null, "Expected compact to remove source.");

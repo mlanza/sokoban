@@ -2,6 +2,7 @@
 :: Source: https://bardmask.itch.io/boxxle-remake
 
 ## Level 1
+:: Solution: right right down down down down right down down left left up right down right up left up up up up up left left down right up right down down down down right right right down right up up down left left left down down left left up right down right up left up up up up left left down right up right down down down right right right down right up left left left down down left left up right down right up left up right right right
 
 ``` text
 #####    
@@ -16,6 +17,7 @@
 ```
 
 ## Level 2
+:: Solution: down left left left up right right right down right up up up up up right up left left left left left left right right down left left down left down right right right up down right right left down down right right up up up up right up left left left left left right right down left left
 
 ``` text
 ##########
@@ -30,6 +32,7 @@
 ```
 
 ## Level 3
+:: Solution: right down right down right down down left left right right up up left down left down right up up up left down down up up up up right down down down down
 
 ``` text
  #### 
@@ -43,11 +46,12 @@
 ```
 
 ## Level 4
+:: Solution: right down right right down right down down left left up left left down left up right right right down left left right right right right up up left up left left down up right right down right down down left left up left left
 
 ``` text
  #####  
  #@ ### 
- # $  # 
+## $  ##
 #.# #  #
 #.$  # #
 #.   $ #
@@ -56,6 +60,7 @@
 ```
 
 ## Level 5
+:: Solution: right right right down down right right up up left up up left left left left down down down up up up right right right right down down left left left right right right up up left left left left down down left down right up right down up right right down down right up right up left left left left right right right up up left left left left down down left down right up right right right right right right up left down left left left left left up up right right right right down right down left left left left right right right up up left left left left down down
 
 ``` text
  #######  
@@ -68,6 +73,7 @@
 ```
 
 ## Level 6
+:: Solution: down down down down left left left down left down down right down left up up left up up down right right down right right down down down left down left left left left up up up left up up up up right right down down down right down down left right up up right right right down down down left down left left left left up up right right right up right up right down down up left left left up up right up right right right down right down down down down left left up up up left up left up right right left down down down right down down right right up up up up left up up up right up up left down down down down
 
 ``` text
        ####
@@ -967,7 +973,7 @@
         ######     
         #  # ######
   ##### #  $ #....#
- ##   # #  # #....#
+ ##   ###  # #....#
  # $ $ ##$## #....#
  #  #  #   # #....#
  #$ $  $@$ # ##  ##
@@ -1084,13 +1090,13 @@
  ####      
  #  ####   
  #$ @  #   
-##  ##$##  
+## ###$##  
 # *#.#  #  
 # ..*$$ #  
 # .#.#  #  
 ##   # ##  
- ### $  #  
-#    # #  #
+#### $ ##  
+##   # ## #
    #   ##  
    #####   
 ```
@@ -1802,7 +1808,7 @@
  # ## #.  # 
  #     .# # 
  ###$     # 
-    #  #### 
+   ##  #### 
     ####    
 ```
 

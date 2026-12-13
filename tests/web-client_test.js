@@ -21,7 +21,7 @@ function equalWorlds(a, b, message) {
 Deno.test("web config defaults preserve embedded level/file/range settings and reject ambiguous backends", () => {
   assert(configFromSearch().backend === "embedded", "Embedded remains default.");
   equal(configFromSearch("?level=2&from=1&to=3").embedded,
-    { file: "./level-data/levels.sok", level: 1, from: 1, to: 3 }, "Existing URL options remain unchanged.");
+    { file: "./level-data/boxxle.sok", level: 1, from: 1, to: 3 }, "Existing URL options remain unchanged.");
   equal(configFromSearch("?level-data=box2").embedded.file, "./level-data/box2.sok", "Boxxle shorthand selects the alternate source.");
   equal(configFromSearch("?level-data=levels").embedded.file, "./level-data/levels.sok", "Bare level-data names resolve to the matching sok source.");
   assert(configFromSearch("?level=bad").embedded.level === 0, "Malformed level keeps the historical default.");

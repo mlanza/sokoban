@@ -32,12 +32,18 @@ h1 {
    screen), medium (half the screen, e.g. a split-screen window), small
    (a quarter screen — four quadrant windows on a typical laptop).
    Board zoom multiplies the base #sokoban zoom and reflows layout, so
-   the scaled board always fits its window instead of overflowing it. */
+   the scaled board always fits its window instead of overflowing it.
+   Only the quad tiers (below, a window both narrower than full and
+   shorter than half-height) are raised, for quadrant legibility; every
+   other tier keeps its original values. No tier exceeds board zoom 1
+   (a 40px tile at the base zoom) — that is the largest a tile gets;
+   the fitBoard guard in main.js only ever downsizes from there when
+   the board cannot fit its window. */
 #board {
   zoom: 1;
 }
 @media (min-width: 1100px) {
-  #board.small { zoom: 1.5; }
+  #board.small { zoom: 1; }
   #board.medium { zoom: 1; }
   #board.large { zoom: 0.75; }
 }
@@ -69,9 +75,35 @@ h1 {
   #board.medium { zoom: 0.38; }
   #board.large { zoom: 0.3; }
 }
+/* Quad windows only (narrower than full AND short): the raised
+   legibility values. A single window shown full-width, half-screen,
+   or full-screen never matches these and keeps its original scale
+   above, capped at board zoom 1. */
+@media (max-width: 1099px) and (max-height: 560px) {
+  #board.small { zoom: 0.91; }
+  #board.medium { zoom: 0.66; }
+  #board.large { zoom: 0.53; }
+}
+@media (max-width: 1099px) and (max-height: 360px) {
+  #board.small { zoom: 0.66; }
+  #board.medium { zoom: 0.5; }
+  #board.large { zoom: 0.4; }
+}
+@media (max-width: 380px) and (max-height: 560px) {
+  #board.small { zoom: 0.83; }
+  #board.medium { zoom: 0.64; }
+  #board.large { zoom: 0.5; }
+}
 .solved #board {
   animation: bump .25s ease-in;
   animation-delay: .5s;
+}
+/* Final-level win (a solved board with no next level, e.g. a hand-picked
+   single-level range): “You win!” shows and the board gradually fades
+   away, leaving only the worker standing where it finished. Undo, reset,
+   or navigation removes .final-level and the board fades back in. */
+.final-level #board > *:not(#worker) {
+  opacity: 0;
 }
 #info, #move-counter {
   position: fixed;
@@ -373,7 +405,7 @@ h1 {
   background-position: 0 0;
   width: 16px;
   height: 16px;
-  transition: top .3s ease 0s, left .3s ease 0s;
+  transition: top .3s ease 0s, left .3s ease 0s, opacity 2.5s ease .5s;
 }
 #worker {
   background-image: url(./images/hazmat/dudeset.png);
@@ -406,6 +438,20 @@ body.skin-auto52 #worker {
 .solved #worker {
   animation: glee .25s steps(2) forwards;
   animation-delay: .25s;
+}
+/* Final-level win sequence: still while the board fades (0.5s delay +
+   2.5s fade), then a leap for joy (glee sprite + two hops at 3s), a
+   second's pause, then he walks off in the direction he was already
+   facing (right unless data-facing="left") — a long 30s exit so he is
+   surely past the edge, ending without disappearing. The body.final-level
+   selectors outrank #worker.walk so the solving move's walk cycle stops. */
+body.final-level #worker {
+  animation: glee .7s steps(2) 3s forwards, leap .7s ease-in-out 3s forwards,
+    walk .3s steps(5) 4.7s 100, exit-right 30s linear 4.7s forwards;
+}
+body.final-level #worker[data-facing="left"] {
+  animation: glee .7s steps(2) 3s forwards, leap .7s ease-in-out 3s forwards,
+    walk .3s steps(5) 4.7s 100, exit-left 30s linear 4.7s forwards;
 }
 #worker.walk {
   animation: walk .3s steps(5) infinite;
@@ -647,6 +693,30 @@ body.skin-auto52 #worker {
   }
   to {
     background-position: -100px -80px;
+  }
+}
+@keyframes leap {
+  0%, 100% {
+    margin-top: -5px;
+  }
+  30% {
+    margin-top: -21px;
+  }
+  55% {
+    margin-top: -5px;
+  }
+  75% {
+    margin-top: -17px;
+  }
+}
+@keyframes exit-right {
+  to {
+    left: 2000px;
+  }
+}
+@keyframes exit-left {
+  to {
+    left: -2000px;
   }
 }
 @keyframes glee {

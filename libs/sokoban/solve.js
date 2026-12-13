@@ -112,7 +112,50 @@ function deadlocked(state) {
   return false;
 }
 
+// A level may carry a cached solution discovered earlier (attributes
+// solution/solved in the .sok source, arriving on the board as
+// attributes, or directly as state.solution/state.solved). Replay it
+// cheaply instead of searching: trust it only when every move changes
+// the board and the replay ends solved — a cache from the initial
+// position is simply ignored once play has moved past it, and the
+// search below takes over from the current state.
+function cachedMoves(state) {
+  const raw = state?.solution ?? state?.solved ?? state?.attributes?.solution ?? state?.attributes?.solved;
+  if (raw == null) {
+    return null;
+  }
+  const list = typeof raw === "string" ? raw.split(/\s+/) : raw;
+  const moves = [];
+  let current = state;
+  for (const entry of list) {
+    const direction = typeof entry === "string" ? entry : entry?.details?.direction ?? entry?.direction;
+    if (!direction || !Object.hasOwn(vectors, direction)) {
+      return null;
+    }
+    const next = move(current, direction);
+    if (next === current) {
+      return null;
+    }
+    moves.push(direction);
+    current = next;
+  }
+  return moves.length > 0 && solved(current) ? moves : null;
+}
+
 export function solve(state) {
+  const cached = cachedMoves(state);
+  if (cached) {
+    return {
+      solved: true,
+      steps: cached.length,
+      moves: cached,
+      explored: 0,
+      deadlocked: false,
+      reason: null,
+      cached: true,
+    };
+  }
+
   if (deadlocked(state)) {
     return {
       solved: false,

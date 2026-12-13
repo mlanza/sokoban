@@ -1,0 +1,166 @@
+# Demo: Four Boards, One Daemon, Driven by an Agent
+
+A playbook, not a program. Run this by hand (or have an agent follow it) to show an audience that an agent can operate the same running game a human is looking at — through the intermittent client CLI, while four browser windows mirror every move live.
+
+The point to land: Sokoban is only the example — a small app, easy to present. The focus is not the game but the architecture underneath it, which is universal and is the same shape in an enterprise-grade app: the domain logic lives in a headless functional core, so different interfaces can attach to the same running game. The human gets the interface that is familiar and visual; the agent gets the interface that is precise and machine-readable. That clean separation of concerns is what makes agentic operations safe and sane — and it is the idea that must land.
+
+See [Architecture](./architecture.md) for the design rationale and [Daemon](./daemon.md) for the protocol.
+
+## Before you start
+
+- Run everything from the repository root, with Deno on PATH.
+- Pick a free daemon port (the example below uses `4327`; `4317` is the default and may already hold an older daemon with stale sessions — a fresh port keeps the demo clean).
+- You will need:
+  - `bin/sokoban-daemon` — hosts one independent game session per ID
+  - `bin/client-cli` — the intermittent, one-command-then-exit agent CLI
+  - `bin/daemon-admin` — inspect/stop the daemon
+  - A static file server for the browser app: `deno task serve` (port `8080`)
+  - The `browser` tool (for placing windows) and, when presenting, `speak`
+- Keep session IDs, API keys, and concurrency tokens in `.work/demo/` (gitignored). Never read them aloud or print keys on screen.
+- Speak sparingly. Say what is about to happen, let the boards move, and punctuate each solved level with one short beat of the summation (its own section below). Do **not** solve the final level: as it comes within a few moves of solved, slow down deliberately, stop, pause, say you were just about to solve it but stopped to show undo, undo several moves, say the closing line, then stop talking.
+
+## 0. Just run it
+
+All of §§1–4 is automated by the committed driver, [`tests/demo.js`](./tests/demo.js). From the repository root:
+
+```sh
+deno run --allow-read --allow-write --allow-run --allow-net tests/demo.js
+# levels are optional; e.g. leave Level 6 unsolved instead of Level 4:
+deno run --allow-read --allow-write --allow-run --allow-net tests/demo.js --levels 1,2,3,6
+```
+
+**Pre-flight ritual.** Before running anything, the agent says only "One moment.", prepares everything — daemon, sessions, plans, windows, tools — and gets its wits together. Then it says: "I'm ready. Just say go." and waits. Only when the Director says "go" does the agent start the driver, whose first spoken line is the "Hang on a second…" of §1. No demo line is spoken, and no board is touched, before that go.
+
+One invocation then speaks the opening lines, freshens the daemon (default port `4327`), creates the four sessions, opens and focuses the four quadrant windows, verifies the browser attachments, drives the boards, closes each solved window (resizing the last one full-screen), stops the final board short, shows undo, and leaves the daemon and final window running. Session IDs, API keys, and tokens stay in `.work/demo/` (gitignored) and are never printed. The steps below spell out what the driver does, for running the demo by hand or debugging it.
+
+Move plans come from the Atomic CLI's solve query — no separate solver program is needed:
+
+```sh
+./bin/sokoban --agent init <n> --file ./level-data/boxxle.sok | ./bin/sokoban --agent command load | ./bin/sokoban --agent query solve
+```
+
+Harder levels may need a little longer and a larger heap for the solve step (run it as `deno run --allow-read --allow-net --v8-flags=--max-old-space-size=12288 bin/sokoban.js --agent query solve`; Level 6 takes about a minute that way). Better: bake a discovered solution into the `.sok` as a `:: Solution:` attribute (levels 1–6 of `boxxle.sok` already carry theirs) — `query solve` picks the cache up, replays it, and returns it with `explored: 0` and `cached: true` instead of searching; `--cache-bust` on the query forces a fresh search. A solve query still carries no guarantee — it may report `solved: false` or fail outright. The first three boards require a plan; the final board requires no guarantee, since it is never solved in the demo (pass `--solutions <file>` with a `{ "<level>": ["up", …] }` plan as a fallback if a final level ever has none).
+
+## 1. Launch the daemon
+
+```sh
+./bin/sokoban-daemon --agent --host 127.0.0.1 --port 4327 &
+./bin/daemon-admin --agent inspect --daemon http://127.0.0.1:4327
+# expect: status "listening", sessionCount 0
+```
+
+Say, before opening any windows:
+
+> "Hang on a second while I get things ready…"
+
+Then get the windows up (§3) before starting the story. Once all four are front and center, open with:
+
+> "Four windows, four running games — same daemon, four separate sessions. I'll move them in turn, from out here."
+
+## 2. Start four sessions, one per level
+
+Create each session with the intermittent CLI. Hand-pick one level per screen: each session's range is exactly that one level (`--from N --to N`), so solving it is a final-level win on that screen. Retain each response — `sessionId`, `apiKey`, and the initial `concurrency` token are all you need afterwards; the daemon keeps the game itself.
+
+```sh
+for n in 1 2 3 4; do
+  ./bin/client-cli --agent --daemon http://127.0.0.1:4327 --new \
+    --file ./level-data/boxxle.sok --from $n --to $n --level $n \
+    > .work/demo/session$n.json
+done
+```
+
+Each session is an independent shell loaded with its own starting level. Confirm with `daemon-admin inspect` that there are now four sessions.
+
+## 3. Put all four browsers front and center — before touching anything
+
+Open one browser window per quadrant, each attached to its own session as a daemon-backed (interactive) browser client. The `apiKey` in the URL authorizes the browser's own identity for that session and is stripped from the address bar by the app.
+
+```sh
+# browser tabs open --browser Vivaldi --agent --json with URL:
+# http://localhost:8080/?backend=daemon&daemon=http://127.0.0.1:4327&sessionId=<id>&apiKey=<key>
+# placements:  L1 --x 0% --y 0%  --width 50% --height 50%
+#              L2 --x 50% --y 0%  --width 50% --height 50%
+#              L3 --x 0% --y 50% --width 50% --height 50%
+#              L4 --x 50% --y 50% --width 50% --height 50%
+```
+
+Then verify, before making a single move:
+
+- `browser tabs list` shows four tabs titled `Level 1 | Sokoban` through `Level 4 | Sokoban`
+- `daemon-admin inspect` shows each session with two clients: a `cli` (intermittent) and a `browser` (interactive), both connected
+- Focus each placed window (`browser focus Vivaldi --window-id <id>`) so all four are visible, tiled, and unobstructed
+
+Only now are you allowed to operate the boards. Start the story (the “Four windows…” line from §1) once the windows are up.
+
+## 4. Drive the four sessions in turn
+
+Alternate between the sessions: one move per session per round, each move a separate intermittent `client-cli` invocation carrying the latest concurrency token from that session's previous response.
+
+```sh
+./bin/client-cli --agent --daemon http://127.0.0.1:4327 \
+  --session <id> --api-key <key> --move <up|down|left|right> \
+  --concurrency <token>
+# stdout: the resulting events plus the new token — keep the token for the next move
+```
+
+Working rules:
+
+- **Intermittent means stateless between calls.** The CLI exits after each move; you hold the token. The daemon compares it before applying anything, so a stale token is rejected without mutating the board. Never auto-retry with the fresh token from a rejection — reconsider the move first.
+- **Pace it for watching.** Roughly 120 ms between moves (about 4–8 moves per second across all four boards) reads well. Each move appears in its browser window over the daemon's event stream almost immediately.
+- **Get the move plans from the CLI solve query, offline.** Pipe each level through `bin/sokoban init <n> --file ./level-data/boxxle.sok | bin/sokoban command load | bin/sokoban query solve` (§0) and take its `moves`. For levels 1–4 of `boxxle.sok` (the default source) that is 89 / 59 / 33 / 45 moves; harder levels may need a larger heap (`--v8-flags=--max-old-space-size=…`) and a little longer. A solve query carries no guarantee: the first three boards abort without a plan, while the final board needs none — it is stopped short by design. (`tests/watch-solve.js` automates the single-session version; [`tests/demo.js`](./tests/demo.js) is the round-robin driver for all four.)
+- **Abort, don't guess.** If a move returns no events or the CLI fails, stop and look — a no-change move means the plan and the board disagree.
+- **Solved means `--status`.** After a session's final planned move, confirm with `--status` (`"solved": true`) before claiming the level. Because each range holds exactly one level, a solved board is a final-level win: the browser shows “You win!”, the board fades away leaving the worker, who leaps and walks off — no auto-advance, nothing to chase. (Give the fade/leap/walk-off their seconds; the other boards keep moving meanwhile.) **Orchestrate the closes yourself, as part of the demo** — no automatic timer. Keep each solved board's window up for **at least 10 seconds** after its win (enough to see the fade, leap, and walk-off begin), then close it when the flow reaches that beat (`browser tabs close --browser Vivaldi --window-id <id> --url <sessionId>`). When the third solved board's window closes, **resize the one remaining window to full screen** right away (`browser open Vivaldi --agent --json --window-id <id> --x 0% --y 0% --width 100% --height 100%`) — the undo finish plays there.
+- **Do not solve the final level.** The last board is left a few moves short of solved (about three moves remaining). Inside its final five moves, slow the pace down deliberately; then stop, pause, and deliver the ending in The Summation as one passage. Undo several moves only — not back to the start.
+
+The alternation driver is committed as [`tests/demo.js`](./tests/demo.js) (§0): it spawns `bin/client-cli` once per move, updates each session's token from each response, and logs progress, so no new programming is needed per run — pass `--levels` to change which boards are used. The demo's credibility is that every visible move went through the real CLI.
+
+# The Summation
+
+Say this during the demo, as the boards fall. As each of the first three levels' `--status` confirms solved, say exactly one beat of it — no "Level one" lead-in; the audience can see which board just finished. The fourth board is never solved: its beats come as it nears the end and you stop it short. Together the beats tell the whole story to a general audience, in plain words, while the evidence is still moving on screen:
+
+**First board falls:**
+
+> "Underneath all four windows sits one small piece of logic that knows Sokoban — how crates push, what a wall is, when a board is done. It has no screen, no keyboard, and no network. It just takes a board and a move, and answers with the new board. That is the functional core. And notice: Sokoban is only the example — a small game, easy to show you. The idea to take home is not the game. It is this shape underneath it."
+
+**Second board falls:**
+
+> "Because that core is headless, a surrounding shell can hold it as a live, running game — remembering the board, applying moves in order, and announcing what changed. The daemon is just a host for several of those live games at once, one per session. Nothing about the rules had to be rewritten to run four of them side by side. Scale that up and it becomes an enterprise-grade app — more rules, more users, many more sessions — but the shape is identical: a headless core, a live shell around it, and interfaces attached at the edges."
+
+**Third board falls:**
+
+> "And because the running game announces its changes instead of owning a screen, any interface can attach to it. Your browser window is one: it watches the announcements and draws the tiles you recognize. Out here, I am another: I send one move at a time and read back plain structured answers. Same game, two very different seats. And that clean split is what makes agentic operations sane: the agent is not impersonating a person at the keyboard, and it is not reaching inside the human's program. It has its own proper surface, issuing the same commands, getting the same answers, leaving the same track. That clean separation of concerns is the real prize."
+
+**Fourth board, nearly done:**
+
+> "That is the whole idea — and Sokoban was small on purpose, just to make it easy to present. Build the logic once, as a headless core wrapped in a small shell, and then let everyone connect the way that suits them. You get the familiar picture, with arrows under your fingers. An agent gets the precise, machine-readable surface it prefers. The agent is not reaching into the human's game from outside — it is playing in the same running session, in plain sight."
+
+**A few moves from the end — pause, do not finish it:**
+
+*(Stage direction: over this board's final five moves, slow the pace down deliberately — roughly half a second between moves. Stop with about three moves left, board unsolved. Pause once, then say, as one passage:)*
+
+> "I was just about to solve this board, but stopped. This is to show you a feature that the architecture gives us: undo. It was there for the taking. No extra effort required. Watch as I undo several moves."
+
+*(Stage direction, not spoken: by now the three solved boards' windows have closed (each left up at least 10s after its win) and this remaining window has been resized full-screen. Undo several moves (about eight) through the intermittent CLI, one `--undo` per call carrying each fresh token — not back to the start. Its browser window mirrors every step in reverse.)*
+
+> "And that is the demonstration. The final board is still live, playable — it's yours to finish if you like."
+
+Then stop talking. Leave the remaining window up.
+
+## 5. Leave it, or clean up
+
+Preferred ending: leave the daemon and the four windows running so the audience (or the Director) can click around in the very sessions you drove — the browsers are still attached, and a human move in a window and a CLI move from the terminal land in the same game.
+
+To shut down instead:
+
+```sh
+./bin/daemon-admin --agent stop --daemon http://127.0.0.1:4327
+```
+
+Sessions are in-memory only; stopping the daemon discards them. The static server on `8080` can be left or stopped separately.
+
+## Troubleshooting
+
+- **Window opens but shows an error / wrong level.** Check the URL: daemon backend needs both `sessionId` and `apiKey`, and the embedded backend refuses daemon parameters. The app never silently falls back to embedded — a bare or broken URL is a visible error, not a wrong game.
+- **`concurrency-mismatch`.** Something else (usually a human in the browser) moved first. The response includes the current snapshot and fresh token; reconsider, don't blind-retry.
+- **Port already in use.** Pick another port for the daemon and use it consistently in `--daemon`, the session creation, and every browser URL.
+- **A session shows only one client in `inspect`.** The browser hasn't attached yet — reload its tab and re-check before driving.

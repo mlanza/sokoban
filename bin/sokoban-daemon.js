@@ -125,7 +125,7 @@ function sourceOf(body) {
   if (from < 1 || (to != null && (to < 1 || to < from)) || (source.level != null && source.level < 1)) {
     return { error: errorEnvelope(400, "invalid-level-selection", "The requested range or starting level is invalid.") };
   }
-  return { source: { file: source.file ?? "./level-data/levels.sok", from: source.from ?? null, to: source.to ?? null, level: source.level ?? null } };
+  return { source: { file: source.file ?? "./level-data/boxxle.sok", from: source.from ?? null, to: source.to ?? null, level: source.level ?? null } };
 }
 
 async function createSession(registry, daemonId, endpoint, body = {}, now = () => Date.now()) {

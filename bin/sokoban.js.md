@@ -32,7 +32,7 @@ Undo/redo are intentionally not exposed by this CLI. Each invocation restores a 
 ## Command/query separation
 
 Commands change state and return the resulting world, even when an accepted operation makes no change.
-Queries return JSON facts, not a replacement world. The current query surface includes `status`, `moves`, `reachable`, `path`, `pushes`, `deadlocks`, and `solve`.
+Queries return JSON facts, not a replacement world. The current query surface includes `status`, `moves`, `reachable`, `path`, `pushes`, `deadlocks`, and `solve`. The `solve` query replays a cached solution carried in the level data (a `:: Solution:` attribute in the `.sok` source, arriving on the board as `attributes.solution`, or `attributes.solved`) when that replay ends solved — returning `cached: true` with `explored: 0` — and searches otherwise; `--cache-bust` ignores the cache and always searches. Harder levels may need a larger heap and a little longer to search (e.g. `deno run --v8-flags=--max-old-space-size=12288 bin/sokoban.js query solve`), which is what baking a discovered solution into the `.sok` file avoids next time.
 Queries inspect the active board through pure core functions. A query may return command descriptions without executing them.
 The top-level `legend` query explains source-map tokens. `--agent` / `-a` marks agent invocation and exposes the agent-only `compact` command; it does not expose undo/redo.
 
