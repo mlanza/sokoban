@@ -86,6 +86,8 @@ Deno.test("TUI shell redraws on arrow moves and typed commands, pins input at th
     { type: "undo" },
   ], "Arrow key and typed line issue the same commands as the browser.");
   assert(frames[0].includes("\x1b[?1049h"), "Shell enters the alternate screen.");
+  assert(frames.some(frame => frame.includes("\x1b[7m")), "Entry line renders a visible block cursor.");
+  assert(frames.every(frame => !frame.includes("\x1b[?25l")), "Shell never hides the terminal cursor.");
   assert(frames.some(frame => stripAnsi(frame).includes("> undo")), "Typed input renders on the entry line.");
   assert(frames.some(frame => stripAnsi(frame).includes("moves 3")), "State change from a command rerenders views.");
   assert(frames.every(frame => !frame.includes("\x1b[2K")), "Frames must never erase whole lines after writing them (that blanks the screen).");

@@ -82,7 +82,8 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
     const state = client.getState();
     const lines = views.flatMap(view => view(state));
     if (notice !== "") lines.push(notice);
-    const input = `> ${buffer}`;
+    const atCursor = buffer[cursor] ?? " ";
+    const input = `> ${buffer.slice(0, cursor)}\x1b[7m${atCursor}\x1b[0m${buffer.slice(cursor + 1)}`;
     const body = [...lines, input];
     const rows = size()?.rows;
     if (rows != null && rows > body.length) {
@@ -101,7 +102,7 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
     });
   }
 
-  out(ALT_ON + ansi.cursorHide().toString());
+  out(ALT_ON);
   const unsubscribe = client.onChange(schedule);
   render();
   try {
