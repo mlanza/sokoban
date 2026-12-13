@@ -1,3 +1,5 @@
+import _ from "../libs/atomic_/core.js";
+import { connect, configFromSearch } from "../browser-client.js";
 import { moves } from "../sokoban/core.js";
 
 const dec = new TextDecoder();
@@ -6,6 +8,14 @@ function assert(condition, message) {
   if (!condition) {
     throw new Error(message);
   }
+}
+
+async function waitFor(condition, message) {
+  for (let i = 0; i < 200; i++) {
+    if (condition()) return;
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+  throw new Error(message);
 }
 
 function clientCommand(port, args = ["--new"]) {
@@ -153,6 +163,24 @@ try {
   assert(redone.code === 0 && JSON.stringify(JSON.parse(redone.stdout).state.board) === JSON.stringify(current.state.board), "Redo must restore the moved board.");
   console.log("PASS: source selection, silent ping, and undo/redo snapshots agree with the shell");
 
+  const browser = await connect(configFromSearch(`?daemon=${first.endpoint}&sessionId=${first.sessionId}&apiKey=${first.apiKey}`));
+  assert(browser.backend === "daemon" && browser.capabilities.includes("move"), "Browser adapter must attach as a writable daemon client.");
+  assert(JSON.stringify(_.deref(browser).board) === JSON.stringify(current.state.board), "Browser mirror must start at the existing session snapshot.");
+  const cliMove = moves(current.state.board).find(command => command.type === "move");
+  const cliMoved = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--move", cliMove.details.direction, "--concurrency", current.concurrency]);
+  assert(cliMoved.code === 0, `CLI move for browser proof failed: ${cliMoved.stderr}`);
+  const cliEvents = JSON.parse(cliMoved.stdout);
+  await waitFor(() => _.deref(browser).events.at(-1)?.eventId === cliEvents.events[0].eventId, "Browser mirror did not receive the CLI move over SSE.");
+  const browserMove = moves(_.deref(browser).board).find(command => command.type === "move");
+  await _.act(browser, browserMove);
+  const afterBrowserMove = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--snapshot"]);
+  assert(afterBrowserMove.code === 0, `Snapshot after browser move failed: ${afterBrowserMove.stderr}`);
+  assert(JSON.stringify(JSON.parse(afterBrowserMove.stdout).state.board) === JSON.stringify(_.deref(browser).board), "Browser write must land in the daemon shell.");
+  const untouchedAgain = await runClient(port, ["--session", other.sessionId, "--api-key", other.apiKey, "--snapshot"]);
+  assert(untouchedAgain.code === 0 && JSON.stringify(JSON.parse(untouchedAgain.stdout).state) === JSON.stringify(other.state), "Browser activity must not disturb the other session.");
+  await browser.close();
+  console.log("PASS: browser adapter mirrors CLI moves over SSE and its own writes reach the daemon; other session unchanged");
+
   const extra = await runClient(port, ["--session", first.sessionId]);
   assert(extra.code === 0, `Extra join failed: ${extra.stderr}`);
   const extraData = JSON.parse(extra.stdout);
@@ -176,13 +204,17 @@ try {
     }
     assert(stopped.code === 0, `Admin stop failed: ${dec.decode(stopped.stderr)}`);
     assert(stopped.stdout.length === 0, "Successful stop must be silent.");
-    let running = false;
-    try {
-      const response = await fetch(`http://127.0.0.1:${port}/health`);
-      await response.body?.cancel();
-      running = response.ok;
-    } catch {
-      // Connection refused proves the daemon has closed its listener.
+    // Graceful shutdown can take a moment to drain pooled fetch connections; poll until the listener refuses.
+    let running = true;
+    for (let i = 0; i < 20 && running; i++) {
+      try {
+        const response = await fetch(`http://127.0.0.1:${port}/health`);
+        await response.body?.cancel();
+        running = response.ok;
+      } catch {
+        running = false;
+      }
+      if (running) await new Promise(resolve => setTimeout(resolve, 100));
     }
     assert(!running, "Admin stop must make the daemon endpoint unreachable.");
     console.log("PASS: admin stop succeeded; daemon endpoint is no longer reachable");

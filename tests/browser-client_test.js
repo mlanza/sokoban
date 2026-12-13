@@ -120,6 +120,10 @@ Deno.test("daemon adapter mints a browser identity and mirrors snapshot, event, 
       assert(body.kind === "browser" && body.mode === "interactive", "Join declares the distinct browser identity.");
       return { ok: true, status: 200, json: async function () { return { error: null, data: { endpoint: "http://127.0.0.1:4317", daemonId: "d1", sessionId: "s1", clientId: "cb1", apiKey: "ak_browser", kind: "browser", mode: "interactive", state: world, concurrency: "tok0" } }; } };
     }
+    if (String(url).endsWith("/disconnect")) {
+      disconnectedWith = init.headers.authorization;
+      return { ok: true, status: 204, json: async function () { return {}; } };
+    }
     if (String(url).endsWith("/stream")) {
       assert(init.headers.authorization === "Bearer ak_browser", "Stream uses the minted browser key.");
       const body = new ReadableStream({
@@ -135,6 +139,7 @@ Deno.test("daemon adapter mints a browser identity and mirrors snapshot, event, 
   };
   const client = await connect(configFromSearch("?sessionId=s1&apiKey=k1"), { fetcher });
   assert(calls.length === 2, "Adapter mints then streams.");
+  let disconnectedWith = null;
   equalWorlds(_.deref(client), world, "Adapter attaches at the session snapshot without loading a local game.");
   assert(client.capabilities.includes("move"), "Real transport advertises remote writes.");
   const command = moves(world.board).find(command => command.type === "move");
@@ -157,6 +162,7 @@ Deno.test("daemon adapter mints a browser identity and mirrors snapshot, event, 
   await client.close();
   await client.close();
   assert(streamCancelled, "Close cancels the stream exactly through transport cleanup.");
+  assert(disconnectedWith === "Bearer ak_browser", "Close explicitly disconnects the minted browser identity.");
   let closedError;
   try { await _.act(client, command); } catch (error) { closedError = error; }
   assert(closedError != null, "Closed daemon adapter rejects commands.");

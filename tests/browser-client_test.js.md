@@ -12,6 +12,4 @@ The embedded adapter is compared to a directly hosted shell through move, undo/r
 
 ## TODOs
 
-- TODO [#A] Assert real daemon attachment starts from the existing session snapshot without loading or resetting it
-- TODO [#B] Prove a CLI move updates the attached browser mirror while another session remains unchanged
-- TODO [#B] Prove a browser move updates daemon snapshots and admin atom inspection agrees
+- TODO [#B] Prove a browser move and final admin atom inspection agree on the same board

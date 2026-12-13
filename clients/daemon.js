@@ -110,9 +110,19 @@ async function realConnect(daemon, handlers, fetcher) {
       }
       return envelope.data;
     },
-    close() {
+    async close() {
+      // Browser identities are minted per attachment, so closing ends that identity explicitly
+      // (best effort, with keepalive for page unload) before the stream is aborted.
+      try {
+        await fetcher(`${endpoint}${sessionPath}/disconnect`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${identity.apiKey}` },
+          body: "{}",
+          keepalive: true,
+        });
+      } catch {}
       controller.abort();
-      void reader.cancel().catch(() => {});
+      await reader.cancel().catch(() => {});
     },
   };
 }
