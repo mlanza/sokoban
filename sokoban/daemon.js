@@ -167,12 +167,25 @@ function operateSession(registry, sessionId, request, body, action) {
     return errorEnvelope(409, "concurrency-mismatch", "The board has changed.", { events: null, ...snapshot });
   }
   const command = body.command;
-  if (command?.type !== "move" || !["up", "down", "left", "right"].includes(command.details?.direction)) {
-    return errorEnvelope(400, "invalid-arguments", "This slice supports move commands with up, down, left, or right direction.");
+  const known = ["move", "next", "prev", "reset", "undo", "redo"];
+  if (!known.includes(command?.type)
+      || (command.type === "move" && !["up", "down", "left", "right"].includes(command.details?.direction))) {
+    return errorEnvelope(400, "invalid-arguments", "Commands are move (with up, down, left, or right direction), next, prev, reset, undo, or redo.");
   }
   // Synchronous compare and dispatch: no request can intervene between them.
   const before = _.deref(session.game).events.length;
-  $.dispatch(session.game, command);
+  try {
+    $.dispatch(session.game, command);
+  } catch (err) {
+    if (err instanceof RangeError) {
+      return errorEnvelope(200, "no-change", "The operation made no change.");
+    }
+    return errorEnvelope(400, "invalid-arguments", err.message);
+  }
+  // Meta commands (undo/redo/reset) move the Journal cursor or flush it; they return a snapshot, not events.
+  if (["undo", "redo", "reset"].includes(command.type)) {
+    return makeEnvelope(snapshotOf(session.game));
+  }
   const events = _.deref(session.game).events.slice(before);
   if (events.length === 0) {
     return errorEnvelope(200, "no-change", "The operation made no change.");

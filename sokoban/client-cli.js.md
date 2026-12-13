@@ -12,9 +12,9 @@ Launch through [bin/client-cli](../bin/client-cli.md) or its Windows sibling. Re
 - `--session <id>` without a key: attach a new intermittent CLI identity
 - `--session <id> --api-key <key>`: reuse the same retained identity; invalid keys never create a replacement client
 - Add `--snapshot`: authenticated shell snapshot and concurrency token
-- Add `--move up|down|left|right --concurrency <token>`: authenticated move, returning shell events and new token
+- Add a command with `--concurrency <token>`: `--move up|down|left|right`, `--next`, `--prev`, `--reset`, `--undo`, `--redo`. Moves/navigation return shell events and new token; undo/redo/reset return state and token; boundary or unavailable-history operations return the informational `no-change` diagnostic on stderr with empty stdout and exit 0
 
-Move/snapshot require session and API key and are mutually exclusive. Credentials travel in `Authorization: Bearer <key>`. A stale command fails without mutation; its compensating state/token go to stdout and the error object goes to stderr. No-op moves emit informational JSON stderr, empty stdout, and exit 0. Session/operation failures emit JSON diagnostics and exit 1; Cliffy parser errors remain a normalization TODO.
+Snapshot/commands require session and API key and are mutually exclusive (exactly one operation flag). Credentials travel in `Authorization: Bearer <key>`. A stale command fails without mutation; its compensating state/token go to stdout and the error object goes to stderr. No-op moves emit informational JSON stderr, empty stdout, and exit 0. Session/operation failures emit JSON diagnostics and exit 1; Cliffy parser errors remain a normalization TODO.
 
 Game snapshots remove only top-level levels; recorded loaded-event payloads remain complete. `--atom` and `--compact` belong to daemon-admin, not the game CLI.
 
@@ -31,5 +31,5 @@ All CLIs support `--agent --help` without starting a server. Client identities a
 ## TODOs
 
 - TODO Normalize Cliffy parser errors and incompatible-service classifications
-- TODO Extend commands and queries incrementally
+- TODO Extend queries incrementally beyond snapshot
 - TODO Define self-start behavior for explicit local endpoints

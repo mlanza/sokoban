@@ -1,4 +1,4 @@
-import { connectSession, ensureDaemonHealth, fetchDaemonHealth, healthUrl, launchIntentOf, normalizeDaemonUrl } from "../sokoban/client-cli.js";
+import { commandOf, connectSession, ensureDaemonHealth, fetchDaemonHealth, healthUrl, launchIntentOf, normalizeDaemonUrl, operateSession } from "../sokoban/client-cli.js";
 
 function assert(condition, message) {
   if (!condition) {
@@ -103,6 +103,33 @@ Deno.test("client CLI carries --new source choices and rejects them on join", fu
     error = caught;
   }
   assert(error != null && error.message.includes("require --new"), "Expected source choices to require --new.");
+});
+
+Deno.test("client CLI selects exactly one operation and sends meta commands", async function () {
+  assert(commandOf({}) === null, "No operation flag means connect-only.");
+  assert(JSON.stringify(commandOf({ session: "s1", apiKey: "k", undo: true })) === JSON.stringify({ type: "undo" }), "Expected undo command.");
+  assert(JSON.stringify(commandOf({ session: "s1", apiKey: "k", move: "up" })) === JSON.stringify({ type: "move", details: { direction: "up" } }), "Expected move command.");
+  for (const options of [
+    { session: "s1", apiKey: "k", snapshot: true, undo: true },
+    { session: "s1", apiKey: "k", move: "up", next: true },
+    { session: "s1", undo: true },
+    { new: true, undo: true },
+  ]) {
+    let error = null;
+    try {
+      commandOf(options);
+    } catch (caught) {
+      error = caught;
+    }
+    assert(error != null, `Expected rejection for ${JSON.stringify(options)}.`);
+  }
+  let sent = null;
+  await operateSession("http://example.test:4317", { session: "s1", apiKey: "k", redo: true, concurrency: "abc123" }, async function (url, init) {
+    sent = { url: String(url), init };
+    return { ok: true, json: async function () { return { error: null, data: {} }; } };
+  });
+  assert(sent.url === "http://example.test:4317/sessions/s1/commands" && sent.init.method === "POST", "Expected meta command POST.");
+  assert(sent.init.body === JSON.stringify({ concurrency: "abc123", command: { type: "redo" } }), "Expected redo body with concurrency.");
 });
 
 Deno.test("client CLI sends source choices in the new-session request body", async function () {

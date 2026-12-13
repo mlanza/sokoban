@@ -96,6 +96,53 @@ Deno.test("daemon honors client source selection and rejects invalid ranges with
   assert((await request("/sessions")).data.sessionCount === 2, "Failed creations leave no session or client behind.");
 });
 
+Deno.test("daemon meta commands undo/redo/reset return snapshots; navigation returns selected events", async () => {
+  const handler = requestHandler("127.0.0.1", 4317, "test-daemon");
+  async function request(path, method = "GET", key = null, body = null) {
+    const response = await handler(new Request(`http://127.0.0.1:4317${path}`, {
+      method,
+      headers: { "content-type": "application/json", ...(key == null ? {} : { authorization: `Bearer ${key}` }) },
+      ...(body == null ? {} : { body: JSON.stringify(body) }),
+    }));
+    return { status: response.status, ...await response.json() };
+  }
+  const a = (await request("/sessions", "POST")).data;
+  const path = `/sessions/${a.sessionId}/commands`;
+  async function send(command, concurrency) {
+    return await request(path, "POST", a.apiKey, { concurrency, command });
+  }
+  const move = moves(a.state.board).find(command => command.type === "move");
+  const moved = await send(move, a.concurrency);
+  assert(moved.status === 200 && moved.data.events.length === 1, "Setup move must succeed.");
+  const staleUndo = await send({ type: "undo" }, a.concurrency);
+  assert(staleUndo.status === 409 && staleUndo.error.code === "concurrency-mismatch" && staleUndo.data.state.board.worker !== a.state.board.worker, "Stale undo is rejected with compensating state.");
+  const undone = await send({ type: "undo" }, moved.data.concurrency);
+  assert(undone.status === 200 && !("events" in undone.data), "Undo returns a snapshot, not events.");
+  assert(JSON.stringify(undone.data.state.board) === JSON.stringify(a.state.board), "Undo restores the initial board.");
+  assert(undone.data.concurrency === a.concurrency, "Undo restores the initial token.");
+  const redone = await send({ type: "redo" }, undone.data.concurrency);
+  assert(redone.status === 200 && !("events" in redone.data), "Redo returns a snapshot, not events.");
+  assert(redone.data.concurrency === moved.data.concurrency, "Redo restores the moved token.");
+  const reset = await send({ type: "reset" }, redone.data.concurrency);
+  assert(reset.status === 200 && !("events" in reset.data), "Reset returns a snapshot, not events.");
+  assert(JSON.stringify(reset.data.state.board) === JSON.stringify(a.state.board), "Reset restores the level-entry board.");
+  assert(reset.data.state.events.length === 1, "Reset restores the checkpoint event record.");
+  const redoAfterReset = await send({ type: "redo" }, reset.data.concurrency);
+  assert(redoAfterReset.status === 200 && redoAfterReset.error.code === "no-change" && redoAfterReset.data === null, "Reset flushes redo history.");
+  const undoAtBoundary = await send({ type: "undo" }, reset.data.concurrency);
+  assert(undoAtBoundary.status === 200 && undoAtBoundary.error.code === "no-change", "Undo at the loaded boundary is an accepted no-op.");
+  const next = await send({ type: "next" }, reset.data.concurrency);
+  assert(next.status === 200 && next.data.events.length === 1 && next.data.events[0].type === "selected", "Next returns the selected event.");
+  const selected = (await request(`/sessions/${a.sessionId}`, "GET", a.apiKey)).data;
+  assert(selected.state.level === 1, "Next selects level 2 (stored 1-based level minus one).");
+  const prev = await send({ type: "prev" }, selected.concurrency);
+  assert(prev.status === 200 && prev.data.events[0].type === "selected", "Prev returns the selected event.");
+  const prevAtStart = await send({ type: "prev" }, prev.data.concurrency);
+  assert(prevAtStart.status === 200 && prevAtStart.error.code === "no-change" && prevAtStart.data === null, "Prev at the first level is an accepted no-op.");
+  const bad = await send({ type: "explode" }, prev.data.concurrency);
+  assert(bad.status === 400 && bad.error.code === "invalid-arguments", "Unknown commands are rejected.");
+});
+
 Deno.test("snapshot SHA depends only on board and does not leak or modify top-level levels", () => {
   const seed = init();
   seed.levels = [{ internal: true }];

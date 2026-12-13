@@ -145,15 +145,33 @@ export async function connectSession(url, intent, fetcher = fetch) {
   return envelope.data;
 }
 
+export function commandOf(options = {}) {
+  const operations = [
+    ...(options.snapshot ? ["snapshot"] : []),
+    ...(options.move != null ? ["move"] : []),
+    ...["reset", "next", "prev", "undo", "redo"].filter(type => options[type]),
+  ];
+  if (operations.length > 1) {
+    throw new CliError("Use exactly one operation: --snapshot, --move, --reset, --next, --prev, --undo, or --redo.");
+  }
+  if (operations.length === 0) return null;
+  if (options.new || options.session == null || options.apiKey == null) {
+    throw new CliError("Operations require --session and --api-key.");
+  }
+  const type = operations[0];
+  return type === "snapshot" ? { type }
+    : type === "move" ? { type, details: { direction: options.move } }
+    : { type };
+}
+
 export async function operateSession(url, options, fetcher = fetch) {
-  const route = `/sessions/${encodeURIComponent(options.session)}${options.move == null ? "" : "/commands"}`;
+  const command = commandOf(options);
+  const isCommand = command != null && command.type !== "snapshot";
+  const route = `/sessions/${encodeURIComponent(options.session)}${isCommand ? "/commands" : ""}`;
   const response = await fetcher(new URL(route, url), {
-    method: options.move == null ? "GET" : "POST",
+    method: isCommand ? "POST" : "GET",
     headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
-    ...(options.move == null ? {} : { body: JSON.stringify({
-      concurrency: options.concurrency,
-      command: { type: "move", details: { direction: options.move } },
-    }) }),
+    ...(isCommand ? { body: JSON.stringify({ concurrency: options.concurrency, command }) } : {}),
   });
   return await parseEnvelope(response, "The endpoint is not a compatible Sokoban daemon.");
 }
@@ -177,9 +195,10 @@ TRACER BULLET: now opens or joins a session and prints the unwrapped JSON data.
 --new opens a fresh session; --session <id> joins an existing one. The daemonId,
 sessionId, clientId, apiKey, state, and concurrency travel in the success payload.
 Each session owns an independent shell loaded from ./level-data/levels.sok on the daemon unless --new supplies --file, --from, --to, or --level (1-based). Source choices require --new.
-Use --snapshot to inspect state, or --move with the previous --concurrency token.
-These operations require --session and --api-key. Moves return events and a token;
-snapshots return state and a token. The CLI is intermittent and uses no SSE.
+Use exactly one operation with --session and --api-key: --snapshot, or a command
+(--move, --next, --prev, --reset, --undo, --redo) with the previous --concurrency token.
+Moves/navigation return events and a token; snapshots, undo/redo, and reset return state and a token.
+The CLI is intermittent and uses no SSE.
 
 Without --daemon, reuse the local host/port or start a daemon there if absent.
 An explicitly supplied --daemon currently requires an already running daemon.
@@ -201,7 +220,12 @@ Local startup may retry readiness for up to five seconds.`)
     .option("--api-key <key:string>", "Retained client identity token for a joined session.")
     .option("--snapshot", "Return the authenticated session state and concurrency token.")
     .option("--move <direction:string>", "Move up, down, left, or right; returns shell events and token.")
-    .option("--concurrency <sha:string>", "Last board token; required for --move.")
+    .option("--concurrency <sha:string>", "Last board token; required for commands (--move/--reset/--next/--prev/--undo/--redo).")
+    .option("--reset", "Restart the current attempt; returns state and token.")
+    .option("--next", "Select the next level; returns shell events and token.")
+    .option("--prev", "Select the previous level; returns shell events and token.")
+    .option("--undo", "Undo within the current attempt; returns state and token.")
+    .option("--redo", "Redo within the current attempt; returns state and token.")
     .option("--file <path:string>", "With --new, source file path resolved by the daemon.")
     .option("--from <from:number>", "With --new, first level of the requested range (1-based, inclusive).")
     .option("--to <to:number>", "With --new, last level of the requested range (1-based, inclusive).")
@@ -209,10 +233,7 @@ Local startup may retry readiness for up to five seconds.`)
     .action(async options => {
       try {
         const intent = launchIntentOf(options);
-        const operation = options.snapshot || options.move != null;
-        if (operation && (options.new || options.apiKey == null || (options.snapshot && options.move != null))) {
-          throw new CliError("Use either --snapshot or --move with --session and --api-key.");
-        }
+        const operation = commandOf(options) != null;
         const daemonUrl = options.daemon != null ? normalizeDaemonUrl(options.daemon) : daemonUrlOf(options.host, options.port);
         if (options.daemon == null) {
           await ensureDaemonHealth({ host: options.host, port: options.port, daemon: null }, { fetcher: fetch });

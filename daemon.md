@@ -1175,7 +1175,7 @@ The daemon hosts one independent `shell.js` component per session ID. Creation s
 
 `client-cli --new` creates and attaches in one operation. `--session <id>` without credentials creates another client attachment; adding `--api-key <key>` reuses the existing permanently bound intermittent CLI identity. Invalid or wrong-session keys fail without creating replacement clients. HTTP credentials use `Authorization: Bearer <key>`.
 
-`client-cli --session <id> --api-key <key> --snapshot` returns the actual dereferenced shell state (only top-level levels removed) and concurrency. Adding `--move <direction> --concurrency <token>` instead dispatches one move and returns actual shell events plus the new token. Compare and dispatch are atomic relative to other requests. Missing/stale tokens and invalid keys are rejected without mutation. Stale-token responses include the unchanged current snapshot for reconsideration, never automatic retry. Intermittent clients use no SSE.
+`client-cli --session <id> --api-key <key> --snapshot` returns the actual dereferenced shell state (only top-level levels removed) and concurrency. Adding a command with `--concurrency <token>` dispatches it: `--move/--next/--prev` return actual shell events plus the new token, while `--undo/--redo/--reset` return a full snapshot plus token; unavailable history and boundary navigation are informational `no-change`. Compare and dispatch are atomic relative to other requests. Missing/stale tokens and invalid keys are rejected without mutation. Stale-token responses include the unchanged current snapshot for reconsideration, never automatic retry. Intermittent clients use no SSE.
 
 Concurrency is six hexadecimal characters from SHA-256 over the board's JSON representation, including a token for a null board. This short POC token has collision risk and is not an integrity/security guarantee.
 
@@ -1213,7 +1213,7 @@ The next work is the browser client seam, driven in the order below. Each tracer
 - TODO [#A] Browser tracer 4: demonstrate browser moves, CLI snapshots, and final admin atom inspection agreeing on the same board, then play level 1 end to end and verify embedded play still works
 - TODO [#B] Browser follow-up: extend daemon reset, navigation, undo/redo, and solved-level progression only as their remote operations are supported; keep unavailable controls explicitly disabled or rejected
 - TODO [#B] Browser follow-up: implement recovery/resync, presence, and disconnect lifecycle without confusing transport closure with session closure
-- TODO [#B] Extend command/query operations beyond move and snapshot
+- TODO [#B] Extend queries beyond snapshot
 - TODO [#C] Add a local daemon registry and verify daemon-admin list against two live daemons
 - TODO [#C] Define undo/redo edge cases when those operations become the next implementation step
 - TODO Define the close-session request flow
