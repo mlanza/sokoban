@@ -1,0 +1,701 @@
+# Sokoban
+
+## Level 1
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko001.txt
+
+``` text
+ ######
+##  . #
+# * # #
+# .$  #
+#  #$##
+## @ # 
+ ##### 
+```
+
+## Level 2
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko002.txt
+
+``` text
+#######
+#  .@ #
+# #.# #
+#   $ #
+#.$$ ##
+#  ### 
+####   
+```
+
+## Level 3
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko003.txt
+
+``` text
+   ####
+#### @#
+#  *$ #
+#     #
+## .###
+ #$ #  
+ # .#  
+ ####  
+```
+
+## Level 4
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko004.txt
+
+``` text
+### ###
+#.###.#
+# #  .#
+# $$ @#
+#  $  #
+#  #  #
+#  ####
+####   
+```
+
+## Level 5
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko005.txt
+
+``` text
+   #### 
+   # @##
+####   #
+#. #$$ #
+#     ##
+#.  $## 
+##.  #  
+ #####  
+```
+
+## Level 6
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko006.txt
+
+``` text
+#####   
+# ..####
+# $    #
+#  #$# #
+# @ .$ #
+########
+```
+
+## Level 7
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko007.txt
+
+``` text
+  #####
+###  .#
+# $ # #
+# *$  #
+# .#@ #
+#    ##
+#   ## 
+#####  
+```
+
+## Level 8
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko008.txt
+
+``` text
+####### 
+#.  @.# 
+#  $# ##
+# # $. #
+#   $# #
+####   #
+   #####
+```
+
+## Level 9
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko009.txt
+
+``` text
+#####  
+#. .###
+#.#$$ #
+#   @ #
+# $#  #
+##   ##
+ ##### 
+```
+
+## Level 10
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko010.txt
+
+``` text
+#####  
+#.  ###
+# #   #
+# . # #
+# $*$ #
+##@ ###
+ #  #  
+ ####  
+```
+
+## Level 11
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko011.txt
+
+``` text
+########
+#.   . #
+# # #  #
+#@$  $.#
+##### $#
+    #  #
+    ####
+```
+
+## Level 12
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko012.txt
+
+``` text
+####    
+#  #    
+#  #####
+# .*   #
+##$    #
+ # #$###
+ #. @#  
+ #####  
+```
+
+## Level 13
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko013.txt
+
+``` text
+ #####  
+ # @ ###
+## .   #
+#. $.$ #
+##$# ###
+ #   #  
+ #####  
+```
+
+## Level 14
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko014.txt
+
+``` text
+ ##### 
+##   # 
+# $# # 
+# . @##
+# *   #
+## #$ #
+ #.  ##
+ ##### 
+```
+
+## Level 15
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko015.txt
+
+``` text
+ ####   
+##  ####
+#..$  .#
+# #$ $ #
+#@  #  #
+#####  #
+    ####
+```
+
+## Level 16
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko016.txt
+
+``` text
+ ###### 
+ #  .@##
+ #   $.#
+ ###*# #
+##     #
+#  $  ##
+#   ### 
+#####   
+```
+
+## Level 17
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko017.txt
+
+``` text
+ ####   
+ #@ #   
+ #  #   
+##. ####
+# $$. .#
+#  $ ###
+###  #  
+  ####  
+```
+
+## Level 18
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko018.txt
+
+``` text
+#####  
+#.  #  
+# # ###
+# *$  #
+#  $. #
+#  @###
+#####  
+```
+
+## Level 19
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko019.txt
+
+``` text
+  #####
+  #   #
+  # #.#
+###  .#
+#@ $$ #
+#  .$ #
+#######
+```
+
+## Level 20
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko020.txt
+
+``` text
+######  
+#   @#  
+# $# ###
+# * $  #
+#   ## #
+##.  . #
+ ##   ##
+  ##### 
+```
+
+## Level 21
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko021.txt
+
+``` text
+###### 
+#   @##
+#  #  #
+#.  $ #
+# $$#.#
+###  .#
+  #####
+```
+
+## Level 22
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko022.txt
+
+``` text
+  ####  
+###. #  
+# .  ###
+#   $$ #
+## . $@#
+ #######
+```
+
+## Level 23
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko023.txt
+
+``` text
+ ###### 
+##@.  # 
+# $$* # 
+#  #  ##
+#  #  .#
+#### # #
+   #   #
+   #####
+```
+
+## Level 24
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko024.txt
+
+``` text
+    ####
+    #  #
+  ###$.#
+  #  . #
+###  #.#
+# $  $ #
+#   #@ #
+########
+```
+
+## Level 25
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko025.txt
+
+``` text
+#####   
+#  .### 
+# $.. # 
+#  ##$##
+##  #  #
+ #$   @#
+ #  ####
+ ####   
+```
+
+## Level 26
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko026.txt
+
+``` text
+  ####  
+  #  #  
+  #  ###
+### .. #
+#  $#  #
+#  .$$ #
+#### @ #
+   #####
+```
+
+## Level 27
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko027.txt
+
+``` text
+#####   
+#   ### 
+# # *@##
+#  *   #
+###$   #
+  #   .#
+  ######
+```
+
+## Level 28
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko028.txt
+
+``` text
+  ######
+### .  #
+# $@#. #
+#  $# ##
+#  *  # 
+##  # # 
+ ##   # 
+  ##### 
+```
+
+## Level 29
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko029.txt
+
+``` text
+ ####   
+##  ### 
+#     ##
+#  #$$@#
+#  . *.#
+########
+```
+
+## Level 30
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko030.txt
+
+``` text
+ #######
+##@    #
+#. #   #
+# $$$.##
+# .#  # 
+#  #### 
+####    
+```
+
+## Level 31
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko031.txt
+
+``` text
+########
+#      #
+# # ##*#
+# #@ $ #
+#.$ .  #
+#####  #
+    #  #
+    ####
+```
+
+## Level 32
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko032.txt
+
+``` text
+ ###### 
+ #@   ##
+ ##$   #
+### .  #
+# $ #$##
+# .  .# 
+####  # 
+   #### 
+```
+
+## Level 33
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko033.txt
+
+``` text
+#####  
+#   ###
+#  $  #
+##$$ .#
+ #@ . #
+ ## # #
+  #  .#
+  #####
+```
+
+## Level 34
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko034.txt
+
+``` text
+#####   
+#   ####
+# $$   #
+# .#.  #
+#  ## ##
+#  ##$# 
+# @  .# 
+####### 
+```
+
+## Level 35
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko035.txt
+
+``` text
+######  
+# .  #  
+# .# ###
+# @$$  #
+# $.   #
+########
+```
+
+## Level 36
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko036.txt
+
+``` text
+########
+# @.#  #
+# .$ . #
+#  #$  #
+#  $  ##
+###  ## 
+  #  #  
+  ####  
+```
+
+## Level 37
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko037.txt
+
+``` text
+########
+#    . #
+# $  $@#
+#.$.####
+#  ##   
+#  #    
+#  #    
+####    
+```
+
+## Level 38
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko038.txt
+
+``` text
+###### 
+# .  # 
+#  #@# 
+#  $ ##
+##$#  #
+#   # #
+#. *  #
+#######
+```
+
+## Level 39
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko039.txt
+
+``` text
+   #####
+#### . #
+# *@ . #
+# $ #  #
+# #  $ #
+#   ####
+#####   
+```
+
+## Level 40
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko040.txt
+
+``` text
+  ####  
+###  ###
+# .. $.#
+#  $$ @#
+####   #
+   #####
+```
+
+## Level 41
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko041.txt
+
+``` text
+    ####
+    #@ #
+##### .#
+# $ $ $#
+#   .  #
+### .  #
+  ######
+```
+
+## Level 42
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko042.txt
+
+``` text
+########
+#   #  #
+# #.$ $#
+#   $  #
+#####. #
+  #   @#
+  #   .#
+  ######
+```
+
+## Level 43
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko043.txt
+
+``` text
+   #### 
+  ##@ ##
+ ##  ..#
+## $#$##
+#   $. #
+#  #   #
+#    ###
+######  
+```
+
+## Level 44
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko044.txt
+
+``` text
+######  
+#   @#  
+# $$####
+# $ .  #
+## #.# #
+#.   # #
+#      #
+########
+```
+
+## Level 45
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko045.txt
+
+``` text
+   #### 
+   #  # 
+#### $##
+# @$.  #
+# ##   #
+#   ## #
+#   * .#
+########
+```
+
+## Level 46
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko046.txt
+
+``` text
+   #####
+   # @ #
+ ###   #
+ # $ $##
+## $  # 
+#.  # # 
+#..   # 
+####### 
+```
+
+## Level 47
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko047.txt
+
+``` text
+   #####
+####. @#
+#  .$  #
+# #  ###
+# $ $ .#
+####   #
+   #####
+```
+
+## Level 48
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko048.txt
+
+``` text
+########
+#  .# @#
+# # $  #
+# $.#$ #
+## .   #
+ #  ####
+ ####   
+```
+
+## Level 49
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko049.txt
+
+``` text
+#######
+#     #
+#.## .#
+#*  $@#
+#  #$ #
+#  #  #
+#######
+```
+
+## Level 50
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko050.txt
+
+``` text
+####    
+#. #    
+# $#    
+#  #####
+# .$ @ #
+# .$ # #
+###    #
+  ######
+```
+
+## Level 51
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko051.txt
+
+``` text
+########
+#      #
+# #$   #
+# $ @#.#
+##$#.  #
+ #    .#
+ #######
+```
+
+## Level 52
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko052.txt
+
+``` text
+######  
+#  . #  
+#    ###
+# #$$. #
+#.  ## #
+#@$ ## #
+###    #
+  ######
+```

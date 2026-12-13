@@ -179,10 +179,32 @@ $.sub($s, function([curr, prior]){
     }
   });
 
+  // Floor outside the walls is not drawn: ground fixtures that are
+  // not orthogonally connected to the worker (sealed void pockets
+  // left as spaces by conversion) render as void, not floor. The
+  // play area is the worker-connected component over ground/dest
+  // fixtures (crates sit on ground/dest fixtures, so rooms joined
+  // only through a crate still count as connected).
+  const enclosed = new Set([`${x},${y}`]);
+  const stack = [[x, y]];
+  while (stack.length > 0) {
+    const [cx, cy] = stack.pop();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      const next = fixtures[ny]?.[nx];
+      const key = `${nx},${ny}`;
+      if ((next === " " || next === ".") && !enclosed.has(key)) {
+        enclosed.add(key);
+        stack.push([nx, ny]);
+      }
+    }
+  }
+
   const lay = _.chain(fixtures, s.contents, _.mapa(function({ what, coords }){
     const [x, y] = coords;
     return div({
-      "data-what": s.tile(what, fixtures, coords),
+      "data-what": what === " " && !enclosed.has(`${x},${y}`) ? "void" : s.tile(what, fixtures, coords),
       "data-x": x,
       "data-y": y
     });
