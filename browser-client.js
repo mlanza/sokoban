@@ -42,6 +42,10 @@ export function configFromSearch(search = "", storage = null) {
       endpoint: params.get("daemon") ?? "http://127.0.0.1:4317",
       sessionId,
       apiKey,
+      // The browser host declares its identity kind; other hosts (the
+      // interactive CLI) construct config with kind "cli" instead.
+      kind: "browser",
+      mode: "interactive",
     },
   };
   if (backend === "daemon" && (!config.daemon.sessionId || !config.daemon.apiKey)) {
@@ -65,7 +69,7 @@ export async function connect(config, dependencies = {}) {
   const module = config.backend === "embedded"
     ? await import("./clients/embedded.js")
     : config.backend === "daemon"
-      ? await import("./clients/daemon.js")
+      ? await import("./clients/daemon-client.js")
       : null;
   if (module == null) throw new Error("Choose embedded or daemon backend.");
   return await module.connect(config, dependencies);

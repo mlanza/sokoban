@@ -1,13 +1,13 @@
 # Browser Client Adapters
 
-Interchangeable browser-facing clients selected by [browser-client.js](../browser-client.js.md). They adapt state ownership and communication without changing the game core or shell.
+Interchangeable interactive clients: the facade and daemon transport are host-generic (browser page and interactive CLI), selected for the browser by [browser-client.js](../browser-client.js.md). They adapt state ownership and communication without changing the game core or shell. Each host configures its own identity kind (`browser` or `cli`) at connect time.
 
 ## Contents
 
-- `client.js` — common Atomic protocol facade, capabilities, and subscription cleanup
+- `interactive-client.js` — common Atomic protocol facade, capabilities, and subscription cleanup
 - `embedded.js` — browser-owned shell, loaded before connect resolves
-- `daemon.js` — read-only mirror of daemon-owned state over HTTP snapshot plus SSE; fixture injection retained for tests
-- [Client adapters](./client.js.md) — implementation contracts, validation, and remaining work
+- `daemon-client.js` — mirror of daemon-owned state over HTTP snapshot plus SSE, with tracked-concurrency writes; fixture injection retained for tests
+- [Client adapters](./interactive-client.js.md) — implementation contracts, validation, and remaining work
 
 ## Try embedded play
 

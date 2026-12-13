@@ -1,7 +1,7 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import { actuateWorld } from "../sokoban/core.js";
-import { browserClient } from "./client.js";
+import { interactiveClient } from "./interactive-client.js";
 
 function parseEnvelope(response, fallback) {
   return response.json().catch(() => { throw new Error(fallback); });
@@ -192,7 +192,7 @@ export async function connect(config = {}, dependencies = {}) {
   const pingTimer = connection.ping == null ? null : setInterval(() => { void connection.ping().catch(() => {}); }, 30000);
   pingTimer?.unref?.();
   // The daemon shell is authoritative; this mirror only ever replays its records or adopts its snapshots.
-  return browserClient({
+  return interactiveClient({
     backend: "daemon",
     capabilities: connection.sendCommand == null ? [] : ["move", "next", "prev", "reset", "undo", "redo"],
     read: () => _.deref(state),

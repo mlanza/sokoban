@@ -2,7 +2,7 @@ import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import { IActor } from "../libs/atomic/core.js";
 
-class BrowserClient {
+class InteractiveClient {
   constructor({ backend, capabilities, read, subscribe, act, close = () => {} }) {
     this.backend = backend;
     this.capabilities = Object.freeze([...capabilities]);
@@ -24,7 +24,7 @@ class BrowserClient {
 }
 
 function requireOpen(self) {
-  if (self.closed) throw new Error("Browser client is closed.");
+  if (self.closed) throw new Error("Interactive client is closed.");
 }
 
 async function act(self, command) {
@@ -49,12 +49,16 @@ function sub(self, observer) {
   return unsubscribe;
 }
 
-$.doto(BrowserClient,
+$.doto(InteractiveClient,
   _.implement(_.IDeref, { deref(self) { return self.read(); } }),
   _.implement(IActor, { act }),
   _.implement($.IDispatch, { dispatch: act }),
   _.implement($.ISubscribe, { sub }));
 
-export function browserClient(options) {
-  return new BrowserClient(options);
+export function interactiveClient(options) {
+  return new InteractiveClient(options);
 }
+
+// Former browser-only name, retained as an alias: the facade is host-generic
+// (browser page and interactive CLI both wrap transports with it).
+export const browserClient = interactiveClient;

@@ -1,4 +1,4 @@
-import { connect } from "../clients/daemon.js";
+import { connect } from "../clients/daemon-client.js";
 import { parseCommandLine, runTui } from "../sokoban/tui.js";
 import { boardView, eventView, statusView } from "../sokoban/tui-views.js";
 

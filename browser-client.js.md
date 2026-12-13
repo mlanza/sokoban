@@ -2,7 +2,7 @@
 
 ## Responsibilities
 
-Composition boundary used by [main.js](./main.js). Select an embedded or daemon browser client through explicit dynamic imports. No DOM, game rules, or daemon process management. [Adapter implementations](./clients/client.js.md) share the contract below; [daemon.md](./daemon.md) owns the broader browser tracer plan.
+Composition boundary used by [main.js](./main.js). Select an embedded or daemon browser client through explicit dynamic imports. No DOM, game rules, or daemon process management. [Adapter implementations](./clients/interactive-client.js.md) share the contract below; [daemon.md](./daemon.md) owns the broader browser tracer plan.
 
 ## Shared contract
 
@@ -14,7 +14,7 @@ Both modules export `async connect(config, dependencies)` and resolve to a clien
 - `client.backend` identifies the implementation, not the game's rules
 - `await client.close()` releases subscriptions and implementation resources, idempotently; closed clients reject commands/subscriptions
 
-Config has `backend`, `embedded: { file, level, from, to }`, and `daemon: { endpoint, sessionId, apiKey }` sections. Only the selected implementation uses its backend-specific settings. Implementations must not load a new local game in place of a remote session.
+Config has `backend`, `embedded: { file, level, from, to }`, and `daemon: { endpoint, sessionId, apiKey, kind, mode }` sections. The host declares `kind`/`mode` (`browser`/`interactive` here; the interactive CLI uses `cli`/`interactive` with the same shared client). Only the selected implementation uses its backend-specific settings. Implementations must not load a new local game in place of a remote session.
 
 ## URL selection
 
