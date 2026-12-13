@@ -1189,7 +1189,7 @@ Concurrency is six hexadecimal characters from SHA-256 over the board's JSON rep
 
 ### Browser adapter seam
 
-The first browser seam is implemented through [Browser Client Selection](./browser-client.js.md) and [Client Adapters](./clients/client.js.md). `main.js` uses a common ready-state factory and Atomic protocols rather than creating its own shell. Explicit `?backend=embedded` and the default browser URL both use the existing embedded game. Daemon selection currently reports not-yet-implemented real attachment; an injected read-only fixture validates its common shape without claiming full daemon support. Contract tests and a real headless browser check pass; the next gate is the Director's hands-on embedded-play confirmation before tracer 2.
+The first browser seam is implemented through [Browser Client Selection](./browser-client.js.md) and [Client Adapters](./clients/client.js.md). `main.js` uses a common ready-state factory and Atomic protocols rather than creating its own shell. Explicit `?backend=embedded` and the default browser URL both use the existing embedded game. The daemon now serves authenticated SSE streams (race-safe initial snapshot, appended-event frames, snapshot fallback for history operations), mints distinct browser/interactive identities on declared joins authorized by a valid session key, and answers local CORS preflight. The browser daemon adapter is next; until it lands, normal daemon selection still reports not-yet-implemented attachment rather than falling back.
 
 ### Validation and component ownership
 
@@ -1203,8 +1203,7 @@ Local daemon listing remains priority C; it will cover locally registered daemon
 
 The next work is interactive daemon-backed browser play, driven in the order below. Each step ends with focused checks and a small checkpoint; component TODO lists own implementation detail, while this list owns cross-program order and acceptance evidence. Embedded selection remains the default and daemon failures never fall back silently. A selectable daemon implementation is not a claim of complete interactive support until its live stream and writes are proved.
 
-- DOING [#A] Add daemon SSE streaming with a race-safe initial snapshot and authenticated fetch-compatible delivery
-- TODO [#A] Attach the browser daemon adapter to a real session as a distinct browser/interactive identity
+- DOING [#A] Attach the browser daemon adapter to a real session as a distinct browser/interactive identity
 - TODO [#A] Apply live daemon events to the browser mirror without reload or local authoritative play
 - TODO [#A] Remove apiKey from the visible URL after browser configuration is read
 - TODO [#B] Enable browser moves and supported operations through authenticated HTTP with stale-state handling

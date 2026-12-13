@@ -10,8 +10,9 @@ Launch through the [platform wrappers](../bin/sokoban-daemon.md) or client self-
 
 - `GET /health` and `/`: endpoint, daemonId, listening status
 - `POST /sessions`: create a shell with `core.init`, load the requested source through the existing adapter, register only after successful loading, and return connection data plus snapshot. Optional body `source: { file, from, to, level }` uses 1-based human numbering, resolved on the daemon relative to its working directory; `file` defaults to `./level-data/levels.sok`, omitted `from` starts at level 1, omitted `to` runs to the last level, and omitted `level` starts at `from`. Non-integer values are `400 invalid-arguments`; out-of-collection ranges or a starting level outside the range are `400 invalid-level-selection`; a missing file is `404 source-not-found`. Failed creation leaves no session or client behind and never silently adjusts values
-- `POST /sessions/:id/join`: no key creates another client; `Authorization: Bearer <key>` reuses the existing permanently bound client. Invalid or wrong-session keys return 401 without creating a client
+- `POST /sessions/:id/join`: no key creates another client; `Authorization: Bearer <key>` with no kind/mode declaration reuses the existing permanently bound client; the same valid key with a `{ kind, mode }` declaration mints a new distinct declared identity authorized by that key (used for browser attachment). Invalid or wrong-session keys return 401 without creating a client
 - `GET /sessions/:id`: authenticated snapshot of that shell
+- `GET /sessions/:id/stream`: authenticated SSE stream for interactive clients. First frame is `{ kind: "snapshot", sessionId, state, concurrency }` (normal snapshot projection); appended shell records follow as `{ kind: "event", sessionId, event }` with the event's `eventId` intact; history operations that do not append records (undo/redo/reset) send a fresh snapshot frame instead. Snapshot capture and subscription happen with no await between them, so no dispatch can slip between them. Authentication uses the `Authorization: Bearer <key>` header, so browsers consume the stream with fetch rather than EventSource
 - `POST /sessions/:id/commands`: authenticated `{ concurrency, command }` with types `move` (details up/down/left/right), `next`, `prev`, `reset`, `undo`, `redo`. Moves/navigation return actual new shell events plus token (empty slice = informational `no-change`); undo/redo/reset return a full snapshot plus token, since they move or flush the Journal rather than recording events. Unavailable undo/redo (shell `RangeError`) is also informational `no-change`. Unknown types/directions are `400 invalid-arguments`
 - `GET /sessions`: minimal administrative summaries without API keys or game state
 - `GET /sessions?atom=true`: summaries plus each shell's dereferenced world under `atom`, its concurrency token, and `compact: false`
@@ -21,7 +22,7 @@ Launch through the [platform wrappers](../bin/sokoban-daemon.md) or client self-
 - `POST /sessions/:id/close` with `{ mode: "soft" | "hard" }` (default soft): authenticated; soft is `409 session-in-use` listing other attached (non-disconnected) clients as `{ clientId, status }` excluding the requester; hard closes regardless. Success removes the session, invalidates every attached key, and returns empty 204. Unknown modes are `400 invalid-arguments`
 - `POST /shutdown`: empty 204 followed by graceful server shutdown; all in-memory sessions are lost
 
-HTTP uses `{ error, data }` envelopes with actual HTTP error statuses. Health, admin inspection, and shutdown remain unauthenticated POC controls; do not expose this service to untrusted networks.
+HTTP uses `{ error, data }` envelopes with actual HTTP error statuses. All responses carry permissive CORS headers (`Access-Control-Allow-Origin: *`, methods GET/POST/OPTIONS, headers authorization/content-type) and `OPTIONS` preflight returns empty 204, so the local browser page on another loopback port can attach. These are local POC controls, not a security boundary; do not expose this service to untrusted networks.
 
 ## State and command contracts
 
@@ -33,18 +34,14 @@ Presence is daemon-stamped: any authenticated activity (snapshot, command, retai
 
 API-key validation precedes concurrency checks. Missing tokens return 400; stale tokens return 409 with the unchanged current snapshot and token. Compare and move dispatch are synchronous, with no await between them. Successful moves return the actual new shell events and token, not replacement snapshots. No-op moves return informational 200 / `no-change`, with null data.
 
-Requested sources resolve relative to the daemon's working directory. Create/join may declare `{ kind, mode }` with kind `cli|browser` and mode `intermittent|interactive` (defaults `cli`/`intermittent`); other values are `400 invalid-arguments` and create nothing. The declaration is recorded on the new client; retained-key joins keep the identity's original binding. Interactive transport/SSE is still not implemented — the label records the declared model only.
+Requested sources resolve relative to the daemon's working directory. Create/join may declare `{ kind, mode }` with kind `cli|browser` and mode `intermittent|interactive` (defaults `cli`/`intermittent`); other values are `400 invalid-arguments` and create nothing. On an unauthenticated join the declaration labels the new client; on a key-authorized declared join it mints a new distinct identity; key-only joins retain the existing binding.
 
 ## Validation
 
-[Handler tests](../tests/daemon_test.js), [shell integration tests](../tests/daemon-shell_test.js), and [real-wrapper checks](../tests/check-client-cli.js) prove loading and source selection, retained identity, independent sessions, moves/snapshots/meta commands, stale-key/token rejection, presence/idle transitions (fake clock), kind/mode declaration validation, disconnect/soft+hard close lifecycles, and nonmutating admin atom/compact inspection. Normal cleanup uses admin stop.
+[Handler tests](../tests/daemon_test.js), [shell integration tests](../tests/daemon-shell_test.js), and [real-wrapper checks](../tests/check-client-cli.js) prove loading and source selection, retained identity, independent sessions, moves/snapshots/meta commands, stale-key/token rejection, presence/idle transitions (fake clock), kind/mode declaration validation, browser identity minting, CORS preflight, SSE snapshot/event/fallback frames, disconnect/soft+hard close lifecycles, and nonmutating admin atom/compact inspection. A real spawned-daemon smoke over HTTP verified minting, preflight, the initial snapshot frame, and a live event frame after a move. Normal cleanup uses admin stop.
 
 A full level-1 wrapper demo verifies the end-to-end game path: create a session, execute all 21 moves from the level's supplied solution using successive concurrency tokens, and confirm both crates occupy destinations. Final admin `inspect --atom --compact` agrees with the game snapshot, retains the complete board and all 21 move records, and omits only level collections. The exploratory script and JSON receipts live in ignored `.work/`; this demo supplements, rather than replaces, the checked-in tests.
 
 ## TODOs
 
-- TODO [#A] Add an authenticated SSE stream endpoint for interactive session clients
-- TODO [#A] Send a race-safe initial snapshot followed by appended-event or snapshot-fallback frames
-- TODO [#A] Mint a distinct browser identity when a valid session key joins with a browser/interactive declaration
-- TODO [#A] Allow local cross-origin browser requests including authenticated preflight
 - TODO [#C] Add local daemon registration and discovery listing

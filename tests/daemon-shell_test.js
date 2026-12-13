@@ -232,8 +232,8 @@ Deno.test("daemon validates client kind/mode declarations and binds retained ide
   assert(badJoin.status === 400 && badJoin.error.code === "invalid-arguments", "Unknown modes are rejected without creating a client.");
   const summary = (await request("/sessions")).data;
   assert(summary.sessionCount === 1 && summary.sessions[0].clientCount === 2, "Rejected declarations leave no client behind.");
-  const retained = await request(`/sessions/${browser.data.sessionId}/join`, "POST", browser.data.apiKey, { kind: "cli", mode: "intermittent" });
-  assert(retained.status === 200 && retained.data.clientId === browser.data.clientId && retained.data.kind === "browser", "Retained identity keeps its original binding.");
+  const retained = await request(`/sessions/${browser.data.sessionId}/join`, "POST", browser.data.apiKey);
+  assert(retained.status === 200 && retained.data.clientId === browser.data.clientId && retained.data.kind === "browser", "Key-only retained join keeps its original binding.");
 });
 
 Deno.test("daemon status query returns board facts without a concurrency token", async () => {
@@ -257,6 +257,76 @@ Deno.test("daemon status query returns board facts without a concurrency token",
   assert(JSON.stringify(status.data.worker) === JSON.stringify(a.state.board.worker), "Status worker matches the board.");
   assert(status.data.crates === a.state.board.crates.length && status.data.dests === a.state.board.dests.length, "Status counts match the board.");
   assert(!("concurrency" in status.data) && !("state" in status.data), "Non-snapshot queries omit concurrency and state.");
+});
+
+Deno.test("daemon mints browser identities, answers CORS preflight, and streams SSE snapshots and events", async () => {
+  const handler = requestHandler("127.0.0.1", 4317, "test-daemon");
+  async function request(path, method = "GET", key = null, body = null) {
+    const response = await handler(new Request(`http://127.0.0.1:4317${path}`, {
+      method,
+      headers: { "content-type": "application/json", ...(key == null ? {} : { authorization: `Bearer ${key}` }) },
+      ...(body == null ? {} : { body: JSON.stringify(body) }),
+    }));
+    return { response, status: response.status, ...(response.status === 204 ? {} : await response.json()) };
+  }
+  const created = await request("/sessions", "POST");
+  assert(created.response.headers.get("access-control-allow-origin") === "*", "Actual responses carry CORS headers.");
+  const a = created.data;
+  const preflight = await handler(new Request(`http://127.0.0.1:4317/sessions/${a.sessionId}/stream`, {
+    method: "OPTIONS",
+    headers: { origin: "http://localhost:8080", "access-control-request-method": "GET", "access-control-request-headers": "authorization" },
+  }));
+  assert(preflight.status === 204 && preflight.headers.get("access-control-allow-origin") === "*", "Preflight succeeds for cross-origin browser streaming.");
+  assert(preflight.headers.get("access-control-allow-headers")?.includes("authorization"), "Preflight allows the Authorization header.");
+  const minted = await request(`/sessions/${a.sessionId}/join`, "POST", a.apiKey, { kind: "browser", mode: "interactive" });
+  assert(minted.status === 200 && minted.data.clientId !== a.clientId, "Declared join with a valid key mints a distinct identity.");
+  assert(minted.data.kind === "browser" && minted.data.mode === "interactive", "Minted identity records the browser declaration.");
+  const retained = await request(`/sessions/${a.sessionId}/join`, "POST", minted.data.apiKey);
+  assert(retained.data.clientId === minted.data.clientId, "Minted key without a declaration retains its identity.");
+  assert((await request(`/sessions/${a.sessionId}/join`, "POST", "bad-key", { kind: "browser", mode: "interactive" })).status === 401, "Minting requires a valid session key.");
+  const summary = (await request("/sessions")).data;
+  assert(summary.sessions[0].clientCount === 2, "Failed minting created no client.");
+
+  const streamPath = `/sessions/${a.sessionId}/stream`;
+  assert((await request(streamPath, "GET", "bad-key")).status === 401, "Streaming requires a valid key.");
+  const opening = await handler(new Request(`http://127.0.0.1:4317${streamPath}`, {
+    headers: { authorization: `Bearer ${minted.data.apiKey}` },
+  }));
+  assert(opening.status === 200 && opening.headers.get("content-type")?.includes("text/event-stream"), "Stream opens as SSE.");
+  const reader = opening.body.getReader();
+  const decoder = new TextDecoder();
+  let buffered = "";
+  async function nextFrame(kind) {
+    const deadline = Date.now() + 2000;
+    while (Date.now() < deadline) {
+      const split = buffered.indexOf("\n\n");
+      if (split >= 0) {
+        const text = buffered.slice(0, split);
+        buffered = buffered.slice(split + 2);
+        const data = text.split("\n").find(line => line.startsWith("data:"))?.slice(5).trim();
+        const frame = JSON.parse(data);
+        if (frame.kind === kind) return frame;
+        continue;
+      }
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffered += decoder.decode(value, { stream: true });
+    }
+    throw new Error(`Timed out waiting for ${kind} frame; buffered=${JSON.stringify(buffered)}`);
+  }
+  const initial = await nextFrame("snapshot");
+  assert(initial.sessionId === a.sessionId && initial.concurrency === a.concurrency, "First frame is the current snapshot.");
+  assert(JSON.stringify(initial.state.board) === JSON.stringify(a.state.board), "Stream snapshot matches the session snapshot.");
+  const move = moves(a.state.board).find(command => command.type === "move");
+  const moved = await request(`/sessions/${a.sessionId}/commands`, "POST", a.apiKey, { concurrency: a.concurrency, command: move });
+  assert(moved.status === 200 && moved.data.events.length === 1, "Setup move succeeds.");
+  const eventFrame = await nextFrame("event");
+  assert(eventFrame.event.type === "moved" && eventFrame.event.eventId === moved.data.events[0].eventId, "Stream broadcasts the recorded event with its eventId.");
+  const undone = await request(`/sessions/${a.sessionId}/commands`, "POST", a.apiKey, { concurrency: moved.data.concurrency, command: { type: "undo" } });
+  assert(undone.status === 200, "Undo succeeds.");
+  const fallback = await nextFrame("snapshot");
+  assert(fallback.concurrency === a.concurrency, "Undo uses a snapshot fallback frame with the restored token.");
+  await reader.cancel();
 });
 
 Deno.test("snapshot SHA depends only on board and does not leak or modify top-level levels", () => {

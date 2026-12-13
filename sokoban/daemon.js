@@ -169,7 +169,14 @@ function joinSession(registry, sessionId, daemonId, endpoint, apiKey = null, now
       return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
     }
     touch(client, now());
-    return makeEnvelope(sessionData(session, client, daemonId, endpoint));
+    // A declared join authorized by a valid session key mints a new distinct identity;
+    // a key with no declaration retains the existing permanently bound identity.
+    if (body?.kind == null && body?.mode == null) {
+      return makeEnvelope(sessionData(session, client, daemonId, endpoint));
+    }
+    const fresh = newClient(now(), declaration);
+    session.clients.push(fresh);
+    return makeEnvelope(sessionData(session, fresh, daemonId, endpoint));
   }
   if (session == null) {
     return errorEnvelope(404, "session-not-found", "The session was not found.");
@@ -310,6 +317,72 @@ function inspectData(host, port, daemonId, registry, options, now = () => Date.n
   };
 }
 
+const corsHeaders = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, POST, OPTIONS",
+  "access-control-allow-headers": "authorization, content-type",
+};
+
+function withCors(response) {
+  for (const [name, value] of Object.entries(corsHeaders)) {
+    response.headers.set(name, value);
+  }
+  return response;
+}
+
+function streamSession(registry, sessionId, request, now = () => Date.now()) {
+  const { session, client } = clientOf(registry, sessionId, request);
+  if (client == null) {
+    return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
+  }
+  touch(client, now());
+  const encoder = new TextEncoder();
+  let unsubscribe = null;
+  let closed = false;
+  function send(controller, data) {
+    if (closed) return;
+    try {
+      controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+    } catch {
+      closed = true;
+    }
+  }
+  const stream = new ReadableStream({
+    start(controller) {
+      // Snapshot and subscribe with no await between them, so no dispatch can slip between the two.
+      const initial = snapshotOf(session.game);
+      unsubscribe = $.sub(session.game, ([curr, prior]) => {
+        if (prior == null || closed) return;
+        const before = prior.events ?? [];
+        const after = curr.events ?? [];
+        const appended = after.length > before.length
+          && before.every((event, index) => after[index] === event || (event.eventId != null && after[index].eventId === event.eventId));
+        if (appended) {
+          for (const event of after.slice(before.length)) {
+            send(controller, { kind: "event", sessionId, event });
+          }
+        } else {
+          send(controller, { kind: "snapshot", sessionId, ...snapshotOf(session.game) });
+        }
+      });
+      send(controller, { kind: "snapshot", sessionId, ...initial });
+    },
+    cancel() {
+      closed = true;
+      unsubscribe?.();
+      unsubscribe = null;
+    },
+  });
+  return new Response(stream, {
+    headers: {
+      "content-type": "text/event-stream",
+      "cache-control": "no-cache",
+      connection: "keep-alive",
+      ...corsHeaders,
+    },
+  });
+}
+
 function routePath(pathname) {
   return pathname.split("/").filter(Boolean);
 }
@@ -322,7 +395,7 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
   }
   registry ??= makeRegistry();
 
-  return async function (request) {
+  async function handle(request) {
     const { pathname, searchParams } = new URL(request.url);
     const endpoint = endpointOf(host, port);
     const [root, sessionId, action] = routePath(pathname);
@@ -392,6 +465,13 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
       return Response.json(envelope, { status: envelope.error.status });
     }
 
+    if (request.method === "GET" && root === "sessions" && sessionId != null && action === "stream") {
+      const result = streamSession(registry, sessionId, request, now);
+      return result instanceof Response
+        ? result
+        : Response.json(result, { status: result.error.status });
+    }
+
     if (root === "sessions" && sessionId != null
         && ((request.method === "GET" && action == null) || (request.method === "POST" && ["commands", "queries"].includes(action)))) {
       let body = {};
@@ -415,6 +495,13 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
     }
 
     return Response.json(errorEnvelope(404, "not-found", "Not found."), { status: 404 });
+  }
+
+  return async function (request) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders });
+    }
+    return withCors(await handle(request));
   };
 }
 
@@ -436,7 +523,7 @@ if (import.meta.main) {
     .name("sokoban-daemon")
     .description(`Long-running Sokoban HTTP daemon; client and admin CLIs exit after requests.
 
-TRACER BULLET: starts with zero sessions and exposes health metadata, session inspection, and administrative shutdown. Game session management is still intentionally small.
+TRACER BULLET: starts with zero sessions and exposes health metadata, session inspection, interactive SSE session streams, and administrative shutdown. Game session management is still intentionally small.
 
 Defaults to loopback port 4317. Use different ports for multiple daemons.
 Startup diagnostics go to stderr. Stop with daemon-admin stop --daemon <url>.
