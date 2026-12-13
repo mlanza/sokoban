@@ -18,7 +18,7 @@ Config has `backend`, `embedded: { file, level, from, to }`, and `daemon: { endp
 
 ## URL selection
 
-`configFromSearch` keeps embedded as the default. `?backend=embedded` explicitly selects it. Existing 1-based `level` and range query parameters preserve their prior behavior.
+`configFromSearch` keeps embedded as the default. `?backend=embedded` explicitly selects it. Existing 1-based `level` and range query parameters preserve their prior behavior. `?skin=alt` selects the alternate `images/tileset-alt.png` / `images/dudeset-alt.png` artwork (same cell positions as the standard sheets) via a `skin-alt` body class; any other skin value keeps the standard artwork.
 
 `?backend=daemon&sessionId=<id>&apiKey=<key>` selects daemon, as do session/credential parameters without an explicit backend. `daemon=<url>` chooses its endpoint, defaulting to loopback port 4317. Partial or conflicting config is rejected. Only explicit module paths are imported; user input cannot select arbitrary code.
 

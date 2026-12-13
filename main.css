@@ -340,6 +340,12 @@ h1 {
   margin-left: -1px;
   overflow: visible;
 }
+body.skin-alt [data-what] {
+  background-image: url(./images/tileset-alt.png);
+}
+body.skin-alt #worker {
+  background-image: url(./images/dudeset-alt.png);
+}
 #worker[data-facing="left"] {
   transform: scaleX(-1);
   margin-left: -2px;

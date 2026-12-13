@@ -18,6 +18,7 @@ const moveCount = dom.sel1("#move-count", el);
 let $s;
 try {
   const config = configFromSearch(location.search);
+  if (config.skin === "alt") dom.addClass(document.body, "skin-alt");
   $s = await connect(config);
 } catch (error) {
   const notice = document.createElement("p");
