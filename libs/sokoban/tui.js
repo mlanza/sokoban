@@ -81,7 +81,7 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
   const keyStream = keys ?? stdinKeys();
   let buffer = "";
   let cursor = 0;
-  const hintText = () => `${COMMAND_HINT}${kbd ? " · arrow keys move" : ""} · Ctrl-Z undo · Ctrl-Y redo · Ctrl-C quits`;
+  const hintText = () => `${COMMAND_HINT}${kbd ? " · arrow keys move · Ctrl-Z undo · Ctrl-Y redo" : ""} · Ctrl-C quits`;
   let notice = hintText();
   let scheduled = false;
   let cursorVisible = true;
@@ -162,7 +162,7 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
       const key = event.key === "return" ? "enter" : event.key === "space" ? " " : event.key ?? event.char ?? "";
       if (ctrl && (key === "c" || (key === "d" && buffer === ""))) break;
       const lowered = key.toLowerCase();
-      if ((ctrl || meta) && (lowered === "z" || lowered === "y") && (lowered === "z" || !event.shiftKey)) {
+      if (kbd && (ctrl || meta) && (lowered === "z" || lowered === "y") && (lowered === "z" || !event.shiftKey)) {
         notice = "";
         try {
           await client.act({ type: lowered === "z" && !event.shiftKey ? "undo" : "redo" });

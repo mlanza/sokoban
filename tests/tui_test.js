@@ -127,6 +127,7 @@ Deno.test("TUI shell redraws on arrow moves and typed commands, pins input at th
     { type: "undo" },
   ], "Arrow key and typed line issue the same commands as the browser.");
   assert(frames[0].includes("\x1b[?1049h"), "Shell enters the alternate screen.");
+  assert(frames.some(frame => stripAnsi(frame).includes("arrow keys move")) && frames.some(frame => stripAnsi(frame).includes("Ctrl-Z undo")), "--kbd hint advertises keypress driving.");
   assert(frames.some(frame => frame.includes("\x1b[7m")), "Entry line renders a visible block cursor.");
   assert(frames.every(frame => !frame.includes("\x1b[?25l")), "Shell never hides the terminal cursor.");
   assert(frames.some(frame => stripAnsi(frame).includes("> undo")), "Typed input renders on the entry line.");
@@ -142,7 +143,7 @@ Deno.test("TUI shell redraws on arrow moves and typed commands, pins input at th
   assert(frames.at(-1).includes("\x1b[?1049l"), "Shell leaves the alternate screen on quit.");
 });
 
-Deno.test("TUI shell is command-driven by default and ignores arrow keys until --kbd", async () => {
+Deno.test("TUI shell is command-driven by default and ignores arrow and history keys until --kbd", async () => {
   const acted = [];
   const client = {
     getState: () => fixtureState,
@@ -151,13 +152,19 @@ Deno.test("TUI shell is command-driven by default and ignores arrow keys until -
   };
   async function* keys() {
     yield { key: "up" };
+    yield { key: "z", ctrlKey: true };
+    yield { key: "y", ctrlKey: true };
     for (const ch of "move up") yield { key: ch };
+    yield { key: "enter" };
+    for (const ch of "undo") yield { key: ch };
     yield { key: "enter" };
     for (const ch of "quit") yield { key: ch };
     yield { key: "enter" };
   }
-  await runTui({ client, keys: keys(), write: () => {}, size: () => ({ columns: 80, rows: 8 }) });
-  equal(acted, [{ type: "move", details: { direction: "up" } }], "Only the typed command acts; the arrow key is ignored without kbd.");
+  const frames = [];
+  await runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 110, rows: 8 }) });
+  equal(acted, [{ type: "move", details: { direction: "up" } }, { type: "undo" }], "Only typed commands act; arrow and Ctrl-Z/Ctrl-Y keys are ignored without kbd.");
+  assert(frames.some(frame => stripAnsi(frame).includes("Ctrl-C quits")) && !frames.some(frame => stripAnsi(frame).includes("Ctrl-Z")), "Default hint advertises command entry only, with no keypress driving.");
 });
 
 Deno.test("TUI renders external updates while a command is in flight and keeps the typed buffer", async () => {
@@ -213,7 +220,7 @@ Deno.test("TUI entry cursor blinks by toggling its block rendering", async () =>
   assert(frames.some(frame => frame.includes(">") && !frame.includes("\x1b[7m")), "Cursor block disappears in the off phase.");
 });
 
-Deno.test("TUI shell maps Ctrl-Z/Ctrl-Y history keys like the browser", async () => {
+Deno.test("TUI shell maps Ctrl-Z/Ctrl-Y history keys under --kbd like the browser", async () => {
   const acted = [];
   const client = {
     getState: () => fixtureState,
@@ -227,7 +234,7 @@ Deno.test("TUI shell maps Ctrl-Z/Ctrl-Y history keys like the browser", async ()
     for (const ch of "quit") yield { key: ch };
     yield { key: "enter" };
   }
-  await runTui({ client, keys: keys(), write: () => {}, size: () => ({ columns: 80, rows: 8 }) });
+  await runTui({ client, keys: keys(), write: () => {}, size: () => ({ columns: 80, rows: 8 }), kbd: true });
   equal(acted.map(command => command.type), ["undo", "redo", "redo"], "Ctrl-Z undoes; Ctrl-Y and Ctrl-Shift-Z redo, matching browser-controls.");
 });
 
