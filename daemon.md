@@ -1203,8 +1203,7 @@ Local daemon listing remains priority C; it will cover locally registered daemon
 
 The next work is interactive daemon-backed browser play, driven in the order below. Each step ends with focused checks and a small checkpoint; component TODO lists own implementation detail, while this list owns cross-program order and acceptance evidence. Embedded selection remains the default and daemon failures never fall back silently. A selectable daemon implementation is not a claim of complete interactive support until its live stream and writes are proved.
 
-- DOING [#A] Stamp newly recorded shell events with eventIds while preserving replayed eventIds
-- TODO [#A] Add daemon SSE streaming with a race-safe initial snapshot and authenticated fetch-compatible delivery
+- DOING [#A] Add daemon SSE streaming with a race-safe initial snapshot and authenticated fetch-compatible delivery
 - TODO [#A] Attach the browser daemon adapter to a real session as a distinct browser/interactive identity
 - TODO [#A] Apply live daemon events to the browser mirror without reload or local authoritative play
 - TODO [#A] Remove apiKey from the visible URL after browser configuration is read

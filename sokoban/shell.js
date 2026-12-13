@@ -1,6 +1,6 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { IActor, ICompactible, IRevertible } from "../libs/atomic/core.js";
+import { IActor, ICompactible, IRevertible, uid } from "../libs/atomic/core.js";
 import { up, down, right, left, actuate as applyEvent, actuateWorld, selection, solved, checkpointWorld } from "./core.js";
 
 const moveByDirection = { up, down, right, left };
@@ -32,9 +32,10 @@ function trigger(self, key, options) {
 }
 
 function applyWorldEvent(self, event) {
+  const recorded = event.eventId == null ? { eventId: String(uid()), ...event } : event;
   $.swap(self.$state, journal => {
-    const revised = _.fmap(journal, state => actuateWorld(state, event));
-    return ["loaded", "selected"].includes(event.type) ? _.flush(revised) : revised;
+    const revised = _.fmap(journal, state => actuateWorld(state, recorded));
+    return ["loaded", "selected"].includes(recorded.type) ? _.flush(revised) : revised;
   });
   return deref(self);
 }

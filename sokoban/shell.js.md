@@ -6,7 +6,7 @@ One-session headless component owning mutable world state, command coordination,
 
 ## Commands and events
 
-`load` reads/structures levels through its adapter and actuates one `loaded` event that also installs the active board. `next`/`prev` record `selected` and establish the chosen level's starting board. Moves record `moved`; compaction records `compacted`. No-op moves/navigation/compaction add no revisions or events. Rejected operations leave state/history unchanged.
+`load` reads/structures levels through its adapter and actuates one `loaded` event that also installs the active board. `next`/`prev` record `selected` and establish the chosen level's starting board. Moves record `moved`; compaction records `compacted`. No-op moves/navigation/compaction add no revisions or events. Rejected operations leave state/history unchanged. The shell's single world-event funnel stamps each newly recorded event with a five-character string `eventId` from Atomic's `uid` helper; an event that already carries an ID, such as during replay or transported-world reconstruction, keeps that ID.
 
 Recorded events reproduce their world transitions without file access. Worlds retain the loaded collections inside event payloads, even after top-level compaction. There is no separate `initial` board or boot step. Lifecycle notifications are distinct from recorded events.
 
@@ -38,7 +38,7 @@ Browser reset plays CSS death/hold/fade-out, invokes reset while hidden, waits f
 
 - [Journal tests](../tests/journal_test.js) verify within-level undo/redo, exact checkpoint reset, both histories flushed, pristine reset, compaction restoration, transported-state recovery, and plain subscriptions
 - [Boundary tests](../tests/undo-boundary_test.js) verify load/reload/selection baselines and preserved game records without policy decorations
-- [Replay tests](../tests/replay_test.js) verify complete worlds and restored checkpoint records without file I/O
+- [Replay tests](../tests/replay_test.js) verify complete worlds, restored checkpoint records, short eventIds on newly recorded events, and ID preservation during replay without file I/O
 - [Browser adapter tests](../tests/browser-client_test.js) compare embedded behavior to the same shell
 - Real headless Chrome checks CSS reset, inability to undo/redo reset, new-level boundaries, ordinary history, complete level-1 play, and automatic progression; receipts live in ignored `.work/`
 
@@ -46,7 +46,5 @@ Run `deno task test` and `deno task check-client-cli` from the repo root. The fu
 
 ## TODOs
 
-- DOING [#A] Stamp each newly recorded shell event with a short opaque eventId
-- TODO Preserve existing eventIds during replay and transported-world reconstruction
 - TODO Decide what the shell should expose for event/history inspection
 - TODO Revisit browser-wrapper requirements only when single-session needs justify shell changes

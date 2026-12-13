@@ -11,6 +11,12 @@ function assert(value, message) {
 function equal(a, b, message) {
   assert(JSON.stringify(a) === JSON.stringify(b), message);
 }
+function withoutEventIds(value) {
+  return JSON.stringify(value, (key, entry) => key === "eventId" ? undefined : entry);
+}
+function equalWorlds(a, b, message) {
+  assert(withoutEventIds(a) === withoutEventIds(b), message);
+}
 
 Deno.test("browser config defaults preserve embedded level/file/range settings and reject ambiguous backends", () => {
   assert(configFromSearch().backend === "embedded", "Embedded remains default.");
@@ -38,7 +44,7 @@ Deno.test("embedded adapter preserves shell state, history, navigation, reset, a
   const client = await connect(config);
   const game = sokoban(init(config.embedded), load);
   await _.act(game, { type: "load" });
-  equal(_.deref(client), _.deref(game), "connect returns a loaded world identical to the shell.");
+  equalWorlds(_.deref(client), _.deref(game), "connect returns a loaded world identical to the shell apart from per-shell eventIds.");
   const seen = [];
   const unsubscribe = $.sub(client, pair => seen.push(pair));
   assert(seen.length === 1 && seen[0][0].board != null, "Late subscribers must immediately receive the initial loaded world.");
@@ -49,7 +55,7 @@ Deno.test("embedded adapter preserves shell state, history, navigation, reset, a
     assert(pending instanceof Promise, "Client commands have async completion.");
     await pending;
     await _.act(game, operation);
-    equal(_.deref(client), _.deref(game), `Adapter preserves ${operation.type}.`);
+    equalWorlds(_.deref(client), _.deref(game), `Adapter preserves ${operation.type} apart from per-shell eventIds.`);
     assert(seen.at(-1)[1] === previous, "Subscriptions preserve current/prior identity for animation.");
   }
   unsubscribe();
