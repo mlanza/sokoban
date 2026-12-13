@@ -93,8 +93,8 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
     const rowsLimit = viewport?.rows ?? Infinity;
     const callView = view => view(state, viewport);
     // Layout by declared minimums: keep dropping optional views (right
-    // column first, then the notice, then secondary main views) until the
-    // stack fits; the first main view (the board) is never dropped.
+    // column first, then the notice, then non-essential main views) until
+    // the stack fits; essential views (the board) are never dropped.
     let activeMain = views.filter(view => view.placement !== "right");
     let activeRight = views.filter(view => view.placement === "right");
     let showNotice = notice !== "";
@@ -108,8 +108,11 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
     while (widthNeed() > columns || heightNeed() > rowsLimit) {
       if (activeRight.length > 0) activeRight.pop();
       else if (showNotice) showNotice = false;
-      else if (activeMain.length > 1) activeMain.pop();
-      else break;
+      else {
+        const droppable = activeMain.map((view, index) => [view, index]).filter(([view]) => !view.essential).at(-1);
+        if (droppable == null) break;
+        activeMain.splice(droppable[1], 1);
+      }
     }
     const leftLines = activeMain.flatMap(callView);
     const rightLines = activeRight.flatMap(callView);

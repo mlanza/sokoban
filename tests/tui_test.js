@@ -29,7 +29,7 @@ const fixtureState = {
 
 Deno.test("TUI views render the .sok ASCII legend, status facts, and the last event without animation", () => {
   equal(boardView(fixtureState).map(stripAnsi), ["###", "#*#", "#@#"], "Board view uses the .sok legend: # wall, * crate on destination, @ worker.");
-  assert(interactiveViews().length === 3 && interactiveViews()[0] === boardView, "Standard stack is board, status, and event views.");
+  assert(interactiveViews().length === 3 && interactiveViews()[0] === statusView && interactiveViews()[1] === boardView, "Standard stack puts stats above the board, event list docked right.");
   equal(boardView({ board: null }), ["(no board loaded)"], "Missing board renders a placeholder.");
   const status = statusView(fixtureState)[0];
   assert(status.includes("Level 1") && status.includes("moves 2") && status.includes("worker (1,2)"), "Status view reports level, moves, and worker.");
@@ -48,6 +48,7 @@ Deno.test("event list view shows the most recent events that fit with a displaye
   assert(fitted[0] === "events 3/30", "Viewport height shrinks the list to what fits around the board.");
   equal(eventListView({ events: [] }), ["events 0/0"], "Empty history still shows the count.");
   assert(interactiveViews()[2] === eventListView, "Standard stack docks the event list instead of a last-event line.");
+  assert(boardView.essential === true, "Board view is essential and never dropped by layout.");
 });
 
 Deno.test("views declare their minimum size from state", () => {
@@ -131,7 +132,7 @@ Deno.test("TUI shell redraws on arrow moves and typed commands, pins input at th
   assert(frames.some(frame => stripAnsi(frame).includes("> undo")), "Typed input renders on the entry line.");
   assert(frames.some(frame => stripAnsi(frame).includes("moves 3")), "State change from a command rerenders views.");
   const strippedFrames = frames.map(stripAnsi);
-  assert(strippedFrames.some(frame => frame.split("\r\n").some(line => /^###\s+events \d+\/\d+$/.test(line))), "Event list header docks on the right of the board rows.");
+  assert(strippedFrames.some(frame => frame.split("\r\n").some(line => line.startsWith("Level 1") && /events \d+\/\d+$/.test(line))), "Stats render above the board with the event header docked right.");
   assert(strippedFrames.some(frame => frame.includes("3. moved")), "Right column lists events beside the board.");
   assert(frames.every(frame => !frame.includes("\x1b[2K")), "Frames must never erase whole lines after writing them (that blanks the screen).");
   assert(frames.some(frame => /moves 3[^\x1b]*\x1b\[0K/.test(frame)), "Lines end with erase-to-end-of-line after their text.");

@@ -64,6 +64,7 @@ export function boardView(state) {
   return lines;
 }
 
+boardView.essential = true;
 boardView.minimum = state => state?.board == null
   ? { width: "(no board loaded)".length, height: 1 }
   : { width: state.board.fixtures?.[0]?.length ?? 0, height: state.board.fixtures?.length ?? 0 };
@@ -126,12 +127,12 @@ eventListView.minimum = state => {
   return { width: Math.max(header.length, lastEntry.length), height: events.length === 0 ? 1 : 2 };
 };
 
-export const defaultViews = Object.freeze([boardView, statusView, eventListView]);
+export const defaultViews = Object.freeze([statusView, boardView, eventListView]);
 
 // The standard view stack for an interactive host. Plug in another view by
 // inserting its function into this array — order is top-to-bottom on screen
 // (views with placement "right" dock in the right column instead), and the
 // shell redraws the whole stack on every state change.
 export function interactiveViews() {
-  return [boardView, statusView, eventListView];
+  return [statusView, boardView, eventListView];
 }
