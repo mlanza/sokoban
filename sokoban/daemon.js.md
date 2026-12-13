@@ -36,7 +36,7 @@ Requested sources resolve relative to the daemon's working directory. Create/joi
 
 ## Validation
 
-[Handler tests](../tests/daemon_test.js), [shell integration tests](../tests/daemon-shell_test.js), and [real-wrapper checks](../tests/check-client-cli.js) prove loading, retained identity, independent sessions, moves/snapshots, stale-key/token rejection, and nonmutating admin atom/compact inspection. Normal cleanup uses admin stop.
+[Handler tests](../tests/daemon_test.js), [shell integration tests](../tests/daemon-shell_test.js), and [real-wrapper checks](../tests/check-client-cli.js) prove loading and source selection, retained identity, independent sessions, moves/snapshots/meta commands, stale-key/token rejection, presence/idle transitions (fake clock), kind/mode declaration validation, disconnect/soft+hard close lifecycles, and nonmutating admin atom/compact inspection. Normal cleanup uses admin stop.
 
 A full level-1 wrapper demo verifies the end-to-end game path: create a session, execute all 21 moves from the level's supplied solution using successive concurrency tokens, and confirm both crates occupy destinations. Final admin `inspect --atom --compact` agrees with the game snapshot, retains the complete board and all 21 move records, and omits only level collections. The exploratory script and JSON receipts live in ignored `.work/`; this demo supplements, rather than replaces, the checked-in tests.
 

@@ -8,7 +8,7 @@ Create two sessions backed by independent shells. Perform two legal moves in the
 
 Reject a wrong-session API key without creating a new client. Verify minimal admin inspection, full `--atom`, diagnostic `--atom --compact`, and that inspection does not mutate game history. Startup, retained reuse, and minimal admin inspection are checked below one second, with a two-second client kill guard.
 
-Cleanup uses daemon-admin stop and proves the endpoint unreachable. OS killing is emergency fallback only and still fails the check.
+Then exercise the added lifecycle surface over the wrappers: source-selected creation (`--from/--to/--level`) and its soft close, silent `--ping`, `--undo`/`--redo` snapshots matching the shell, a soft close blocked by an extra joined client (blockers listed on stdout, `session-in-use` on stderr), `--disconnect` invalidating the extra key, and a successful silent soft close. Cleanup uses daemon-admin stop and proves the endpoint unreachable. OS killing is emergency fallback only and still fails the check.
 
 ## Validation
 
@@ -17,4 +17,4 @@ Cleanup uses daemon-admin stop and proves the endpoint unreachable. OS killing i
 ## TODOs
 
 - TODO Exercise local daemon listing with two daemons at priority C
-- TODO Extend checks as command/query operations are added
+- TODO Extend checks as query operations are added

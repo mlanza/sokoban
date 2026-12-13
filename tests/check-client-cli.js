@@ -131,6 +131,41 @@ try {
   const afterInspection = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--snapshot"]);
   assert(JSON.stringify(JSON.parse(afterInspection.stdout)) === JSON.stringify(current), "Admin compaction must leave the shell and its events unchanged.");
   console.log("PASS: admin --atom / --compact expose shell state without mutating it");
+
+  const sourced = await runClient(port, ["--new", "--from", "2", "--to", "3", "--level", "3"]);
+  assert(sourced.code === 0, `Source-selected session failed: ${sourced.stderr}`);
+  const sourcedData = JSON.parse(sourced.stdout);
+  assert(sourcedData.state.level === 2 && sourcedData.state.from === 2 && sourcedData.state.to === 3, "Wrapper --from/--to/--level must select the requested window and starting level.");
+  const sourcedClose = await runClient(port, ["--session", sourcedData.sessionId, "--api-key", sourcedData.apiKey, "--close", "soft"]);
+  assert(sourcedClose.code === 0 && sourcedClose.stdout === "" && sourcedClose.stderr === "", "Soft close of a lone client must be silent success.");
+  const sourcedGhost = await runClient(port, ["--session", sourcedData.sessionId, "--api-key", sourcedData.apiKey, "--snapshot"]);
+  assert(sourcedGhost.code === 1 && JSON.parse(sourcedGhost.stderr).code === "invalid-api-key", "Closed session keys must be invalid.");
+
+  const pinged = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--ping"]);
+  assert(pinged.code === 0 && pinged.stdout === "" && pinged.stderr === "", "Ping must be silent success.");
+  const undone = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--undo", "--concurrency", current.concurrency]);
+  assert(undone.code === 0, `Undo failed: ${undone.stderr}`);
+  const undoneData = JSON.parse(undone.stdout);
+  assert(JSON.stringify(undoneData.state.board) !== JSON.stringify(current.state.board), "Undo must move the board back.");
+  const afterUndo = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--snapshot"]);
+  assert(JSON.stringify(JSON.parse(afterUndo.stdout)) === JSON.stringify(undoneData), "Undo snapshot must match the shell snapshot.");
+  const redone = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--redo", "--concurrency", undoneData.concurrency]);
+  assert(redone.code === 0 && JSON.stringify(JSON.parse(redone.stdout).state.board) === JSON.stringify(current.state.board), "Redo must restore the moved board.");
+  console.log("PASS: source selection, silent ping, and undo/redo snapshots agree with the shell");
+
+  const extra = await runClient(port, ["--session", first.sessionId]);
+  assert(extra.code === 0, `Extra join failed: ${extra.stderr}`);
+  const extraData = JSON.parse(extra.stdout);
+  const blockedClose = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--close", "soft"]);
+  assert(blockedClose.code === 1 && JSON.parse(blockedClose.stderr).code === "session-in-use", "Soft close must be blocked by the extra attached client.");
+  assert(JSON.parse(blockedClose.stdout).clients.length === 1 && JSON.parse(blockedClose.stdout).clients[0].clientId === extraData.clientId, "Blocked close must list the blocking client.");
+  const extraDisc = await runClient(port, ["--session", first.sessionId, "--api-key", extraData.apiKey, "--disconnect"]);
+  assert(extraDisc.code === 0 && extraDisc.stdout === "" && extraDisc.stderr === "", "Disconnect must be silent success.");
+  const extraGhost = await runClient(port, ["--session", first.sessionId, "--api-key", extraData.apiKey, "--snapshot"]);
+  assert(extraGhost.code === 1 && JSON.parse(extraGhost.stderr).code === "invalid-api-key", "Disconnected key must be invalid.");
+  const firstClose = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--close", "soft"]);
+  assert(firstClose.code === 0 && firstClose.stdout === "", "Soft close must succeed after the blocker disconnects.");
+  console.log("PASS: blocked soft close lists blockers; disconnect unblocks; close is silent");
   console.log(`PASS: client new ${created.elapsed.toFixed(0)}ms; retained-identity join ${joined.elapsed.toFixed(0)}ms; admin inspect ${elapsed.toFixed(0)}ms; same daemonId ${first.daemonId}`);
 } finally {
   if (daemonPid != null) {
