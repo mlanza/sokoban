@@ -170,6 +170,24 @@ Deno.test("TUI entry cursor blinks by toggling its block rendering", async () =>
   assert(frames.some(frame => frame.includes(">") && !frame.includes("\x1b[7m")), "Cursor block disappears in the off phase.");
 });
 
+Deno.test("TUI shell maps Ctrl-Z/Ctrl-Y history keys like the browser", async () => {
+  const acted = [];
+  const client = {
+    getState: () => fixtureState,
+    onChange: () => () => {},
+    async act(command) { acted.push(command); },
+  };
+  async function* keys() {
+    yield { key: "z", ctrlKey: true };
+    yield { key: "y", ctrlKey: true };
+    yield { key: "Z", ctrlKey: true, shiftKey: true };
+    for (const ch of "quit") yield { key: ch };
+    yield { key: "enter" };
+  }
+  await runTui({ client, keys: keys(), write: () => {}, size: () => ({ columns: 24, rows: 8 }) });
+  equal(acted.map(command => command.type), ["undo", "redo", "redo"], "Ctrl-Z undoes; Ctrl-Y and Ctrl-Shift-Z redo, matching browser-controls.");
+});
+
 Deno.test("shared daemon client mints a cli/interactive identity when asked", async () => {
   const world = { level: 0, moves: 0, board: { fixtures: [[" "]], worker: [0, 0], crates: [], dests: [] }, events: [] };
   let joinBody = null;

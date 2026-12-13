@@ -54,7 +54,7 @@ async function* stdinKeys() {
       const { value, done } = await reader.read();
       if (done) break;
       for (const parsed of parseKeyCode(decoder.decode(value, { stream: true }))) {
-        yield { key: parsed.name, char: parsed.char, ctrlKey: parsed.ctrl, metaKey: parsed.meta };
+        yield { key: parsed.name, char: parsed.char, ctrlKey: parsed.ctrl, metaKey: parsed.meta, shiftKey: parsed.shift };
       }
     }
   } finally {
@@ -77,7 +77,8 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
   const keyStream = keys ?? stdinKeys();
   let buffer = "";
   let cursor = 0;
-  let notice = `${COMMAND_HINT}${kbd ? " · arrow keys move" : ""} · Ctrl-C quits`;
+  const hintText = () => `${COMMAND_HINT}${kbd ? " · arrow keys move" : ""} · Ctrl-Z undo · Ctrl-Y redo · Ctrl-C quits`;
+  let notice = hintText();
   let scheduled = false;
   let cursorVisible = true;
 
@@ -120,6 +121,17 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
       const meta = event.metaKey ?? event.meta ?? false;
       const key = event.key === "return" ? "enter" : event.key === "space" ? " " : event.key ?? event.char ?? "";
       if (ctrl && (key === "c" || (key === "d" && buffer === ""))) break;
+      const lowered = key.toLowerCase();
+      if ((ctrl || meta) && (lowered === "z" || lowered === "y") && (lowered === "z" || !event.shiftKey)) {
+        notice = "";
+        try {
+          await client.act({ type: lowered === "z" && !event.shiftKey ? "undo" : "redo" });
+        } catch (error) {
+          notice = error.message;
+        }
+        render();
+        continue;
+      }
       if (kbd && key in directions && !ctrl && !meta) {
         notice = "";
         try {
@@ -148,7 +160,7 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
         }
         if (command.type === "quit") break;
         if (command.type === "help") {
-          notice = `${COMMAND_HINT}${kbd ? " · arrow keys move" : ""} · Ctrl-C quits`;
+          notice = hintText();
           render();
           continue;
         }
