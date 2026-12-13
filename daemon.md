@@ -1203,8 +1203,7 @@ Local daemon listing remains priority C; it will cover locally registered daemon
 
 The next work is interactive daemon-backed browser play, driven in the order below. Each step ends with focused checks and a small checkpoint; component TODO lists own implementation detail, while this list owns cross-program order and acceptance evidence. Embedded selection remains the default and daemon failures never fall back silently. A selectable daemon implementation is not a claim of complete interactive support until its live stream and writes are proved.
 
-- DOING [#A] Remove apiKey from the visible URL after browser configuration is read
-- TODO [#B] Enable browser moves and supported operations through authenticated HTTP with stale-state handling
+- DOING [#B] Enable browser moves and supported operations through authenticated HTTP with stale-state handling
 - TODO [#B] Prove CLI-to-browser updates, browser-to-daemon writes, and isolation of another session
 - TODO [#B] Add browser stream recovery, presence refresh, and explicit disconnect lifecycle
 - TODO [#B] Obtain the Director's hands-on confirmation of embedded and daemon-backed play through the same main.js UI

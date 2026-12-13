@@ -32,6 +32,16 @@ export function configFromSearch(search = "") {
   return config;
 }
 
+// Returns the search string without apiKey (or null when there was none), so the
+// composition edge can remove the credential from the visible URL via replaceState.
+export function stripApiKey(search = "") {
+  const params = new URLSearchParams(search);
+  if (!params.has("apiKey")) return null;
+  params.delete("apiKey");
+  const text = params.toString();
+  return text === "" ? "" : `?${text}`;
+}
+
 export async function connect(config, dependencies = {}) {
   // Explicit paths only; query parameters cannot choose arbitrary modules.
   const module = config.backend === "embedded"

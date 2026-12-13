@@ -1,6 +1,6 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { connect, configFromSearch } from "../browser-client.js";
+import { connect, configFromSearch, stripApiKey } from "../browser-client.js";
 import { init, moves } from "../sokoban/core.js";
 import { sokoban } from "../sokoban/shell.js";
 import load from "../sokoban/load.js";
@@ -30,6 +30,9 @@ Deno.test("browser config defaults preserve embedded level/file/range settings a
   assert(configFromSearch("?skin=cave").skin === "cave", "skin=cave selects the cave tileset/dudeset images.");
   assert(configFromSearch("?skin=auto52").skin === "auto52", "skin=auto52 selects the auto52 tileset/dudeset images.");
   assert(configFromSearch("?skin=bogus").skin === null, "Unknown skin is ignored.");
+  assert(stripApiKey("?sessionId=s1&apiKey=k1&skin=cave") === "?sessionId=s1&skin=cave", "Stripping removes only apiKey.");
+  assert(stripApiKey("?apiKey=k1") === "", "Stripping the sole parameter yields an empty search.");
+  assert(stripApiKey("?level=1") === null, "No apiKey means no URL rewrite.");
   const remote = configFromSearch("?sessionId=s1&apiKey=k1");
   assert(remote.backend === "daemon" && remote.daemon.endpoint === "http://127.0.0.1:4317", "Connection params select daemon backend.");
   for (const search of ["?backend=arbitrary-module", "?sessionId=s1", "?apiKey=k1", "?backend=embedded&sessionId=s1&apiKey=k1"]) {

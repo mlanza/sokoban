@@ -3,7 +3,7 @@ import $ from "./libs/atomic_/shell.js";
 import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
 import * as s from "./sokoban/core.js";
-import { connect, configFromSearch } from "./browser-client.js";
+import { connect, configFromSearch, stripApiKey } from "./browser-client.js";
 import { historyCommand } from "./browser-controls.js";
 import { levelTransition, resetTransition } from "./browser-reset.js";
 
@@ -19,6 +19,10 @@ let $s;
 let requestedSkin = null;
 try {
   const config = configFromSearch(location.search);
+  const strippedSearch = stripApiKey(location.search);
+  if (strippedSearch != null) {
+    history.replaceState(history.state, "", `${location.pathname}${strippedSearch}${location.hash}`);
+  }
   requestedSkin = config.skin;
   if (config.skin === "cave") dom.addClass(document.body, "skin-cave");
   if (config.skin === "auto52") dom.addClass(document.body, "skin-auto52");
