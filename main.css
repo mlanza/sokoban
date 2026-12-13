@@ -346,6 +346,12 @@ body.skin-cave [data-what] {
 body.skin-cave #worker {
   background-image: url(./images/cave/dudeset.png);
 }
+body.skin-auto52 [data-what] {
+  background-image: url(./images/auto52/tileset.png);
+}
+body.skin-auto52 #worker {
+  background-image: url(./images/auto52/dudeset.png);
+}
 #worker[data-facing="left"] {
   transform: scaleX(-1);
   margin-left: -2px;

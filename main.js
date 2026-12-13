@@ -21,6 +21,7 @@ try {
   const config = configFromSearch(location.search);
   requestedSkin = config.skin;
   if (config.skin === "cave") dom.addClass(document.body, "skin-cave");
+  if (config.skin === "auto52") dom.addClass(document.body, "skin-auto52");
   $s = await connect(config);
 } catch (error) {
   const notice = document.createElement("p");
@@ -111,8 +112,10 @@ function syncStatus(state) {
   dom.toggleClass(document.body, "final-level", isSolved && next == null);
   // A level's Skin attribute (from the .sok file's top-level :: Skin:,
   // propagated by structureSok) overrides the ?skin= query choice.
-  const fileSkin = gameBoard?.skin === "cave" || gameBoard?.skin === "hazmat" ? gameBoard.skin : null;
-  dom.toggleClass(document.body, "skin-cave", (fileSkin ?? requestedSkin) === "cave");
+  const knownSkin = (s) => s === "cave" || s === "auto52" || s === "hazmat" ? s : null;
+  const skin = knownSkin(gameBoard?.skin) ?? requestedSkin ?? "hazmat";
+  dom.toggleClass(document.body, "skin-cave", skin === "cave");
+  dom.toggleClass(document.body, "skin-auto52", skin === "auto52");
   setSolvedLabel(isSolved && next == null ? "You win!" : "Solved!");
 
   if (isSolved && next != null && historyOperation == null && $s.capabilities.includes("next")) {

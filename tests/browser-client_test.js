@@ -22,6 +22,7 @@ Deno.test("browser config defaults preserve embedded level/file/range settings a
   assert(configFromSearch().skin === null, "Unset skin leaves the choice to the .sok file, then hazmat.");
   assert(configFromSearch("?skin=hazmat").skin === "hazmat", "skin=hazmat selects the hazmat tileset/dudeset images.");
   assert(configFromSearch("?skin=cave").skin === "cave", "skin=cave selects the cave tileset/dudeset images.");
+  assert(configFromSearch("?skin=auto52").skin === "auto52", "skin=auto52 selects the auto52 tileset/dudeset images.");
   assert(configFromSearch("?skin=bogus").skin === null, "Unknown skin is ignored.");
   const remote = configFromSearch("?sessionId=s1&apiKey=k1");
   assert(remote.backend === "daemon" && remote.daemon.endpoint === "http://127.0.0.1:4317", "Connection params select daemon backend.");
