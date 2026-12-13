@@ -24,7 +24,21 @@ export function healthData(host, port, daemonId) {
   };
 }
 
-export function sessionSummary(session) {
+export const IDLE_MS = 45000;
+
+export function statusOf(client, at = Date.now()) {
+  if (client.disconnected) return "disconnected";
+  if (client.lastActivityAt == null) return client.status ?? "connected";
+  return at - client.lastActivityAt > IDLE_MS ? "idle" : "connected";
+}
+
+function touch(client, at, ping = false) {
+  client.lastActivityAt = at;
+  if (ping) client.lastPingAt = at;
+}
+
+export function sessionSummary(session, now = () => Date.now()) {
+  const at = typeof now === "number" ? now : now();
   return {
     sessionId: session.sessionId,
     clientCount: session.clients.length,
@@ -32,7 +46,7 @@ export function sessionSummary(session) {
       clientId: client.clientId,
       kind: client.kind,
       mode: client.mode,
-      status: client.status,
+      status: statusOf(client, at),
     })),
   };
 }
@@ -71,13 +85,16 @@ function sessionData(session, client, daemonId, endpoint) {
   };
 }
 
-function newClient() {
+function newClient(at = Date.now()) {
   return {
     clientId: shortId("c"),
     apiKey: shortId("ak_"),
     kind: "cli",
     mode: "intermittent",
-    status: "connected",
+    disconnected: false,
+    lastActivityAt: at,
+    lastPingAt: null,
+    lastDisconnectAt: null,
   };
 }
 
@@ -102,7 +119,7 @@ function sourceOf(body) {
   return { source: { file: source.file ?? "./level-data/levels.sok", from: source.from ?? null, to: source.to ?? null, level: source.level ?? null } };
 }
 
-async function createSession(registry, daemonId, endpoint, body = {}) {
+async function createSession(registry, daemonId, endpoint, body = {}, now = () => Date.now()) {
   const { source, error } = sourceOf(body);
   if (error != null) return error;
   // Load before registration: a failed load leaves no session or client behind.
@@ -125,26 +142,26 @@ async function createSession(registry, daemonId, endpoint, body = {}) {
   if (from > count || to > count || level < from || level > to) {
     return errorEnvelope(400, "invalid-level-selection", "The requested range or starting level is invalid.");
   }
-  const client = newClient();
+  const client = newClient(now());
   const session = { sessionId: shortId("s"), game, clients: [client] };
   registry.sessions.set(session.sessionId, session);
   return makeEnvelope(sessionData(session, client, daemonId, endpoint));
 }
 
-function joinSession(registry, sessionId, daemonId, endpoint, apiKey = null) {
+function joinSession(registry, sessionId, daemonId, endpoint, apiKey = null, now = () => Date.now()) {
   const session = registry.sessions.get(sessionId);
   if (apiKey != null) {
-    const client = session?.clients.find(entry => entry.apiKey === apiKey);
+    const client = session?.clients.find(entry => entry.apiKey != null && entry.apiKey === apiKey);
     if (client == null) {
       return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
     }
-    client.status = "connected";
+    touch(client, now());
     return makeEnvelope(sessionData(session, client, daemonId, endpoint));
   }
   if (session == null) {
     return errorEnvelope(404, "session-not-found", "The session was not found.");
   }
-  const client = newClient();
+  const client = newClient(now());
   session.clients.push(client);
   return makeEnvelope(sessionData(session, client, daemonId, endpoint));
 }
@@ -156,17 +173,27 @@ function clientOf(registry, sessionId, request) {
   return client == null ? {} : { session, client };
 }
 
-function disconnectSession(registry, sessionId, request) {
+function disconnectSession(registry, sessionId, request, now = () => Date.now()) {
   const { client } = clientOf(registry, sessionId, request);
   if (client == null) {
     return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
   }
   client.apiKey = null;
-  client.status = "disconnected";
+  client.disconnected = true;
+  client.lastDisconnectAt = now();
   return null;
 }
 
-function closeSession(registry, sessionId, request, body) {
+function pingSession(registry, sessionId, request, now = () => Date.now()) {
+  const { client } = clientOf(registry, sessionId, request);
+  if (client == null) {
+    return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
+  }
+  touch(client, now(), true);
+  return null;
+}
+
+function closeSession(registry, sessionId, request, body, now = () => Date.now()) {
   const { session, client } = clientOf(registry, sessionId, request);
   if (client == null) {
     return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
@@ -176,10 +203,11 @@ function closeSession(registry, sessionId, request, body) {
     return errorEnvelope(400, "invalid-arguments", "Close mode must be soft or hard.");
   }
   if (mode === "soft") {
-    const blockers = session.clients.filter(entry => entry !== client && entry.status !== "disconnected");
+    const blockers = session.clients.filter(entry => entry !== client && !entry.disconnected);
     if (blockers.length > 0) {
+      const at = now();
       return errorEnvelope(409, "session-in-use", "Other clients are still attached.", {
-        clients: blockers.map(entry => ({ clientId: entry.clientId, status: entry.status })),
+        clients: blockers.map(entry => ({ clientId: entry.clientId, status: statusOf(entry, at) })),
       });
     }
   }
@@ -187,11 +215,12 @@ function closeSession(registry, sessionId, request, body) {
   return null;
 }
 
-function operateSession(registry, sessionId, request, body, action) {
+function operateSession(registry, sessionId, request, body, action, now = () => Date.now()) {
   const { session, client } = clientOf(registry, sessionId, request);
   if (client == null) {
     return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
   }
+  touch(client, now());
   const snapshot = snapshotOf(session.game);
   if (action === "snapshot") {
     return makeEnvelope(snapshot);
@@ -237,12 +266,12 @@ function compactAtom(value) {
     .map(([key, child]) => [key, compactAtom(child)]));
 }
 
-function inspectData(host, port, daemonId, registry, options) {
+function inspectData(host, port, daemonId, registry, options, now = () => Date.now()) {
   return {
     ...healthData(host, port, daemonId),
     sessionCount: registry.sessions.size,
     sessions: Array.from(registry.sessions.values(), session => ({
-      ...sessionSummary(session),
+      ...sessionSummary(session, now),
       ...(options.atom ? {
         atom: options.compact ? compactAtom(_.deref(session.game)) : _.deref(session.game),
         compact: options.compact,
@@ -256,7 +285,7 @@ function routePath(pathname) {
   return pathname.split("/").filter(Boolean);
 }
 
-export function requestHandler(host, port, daemonId, registryOrShutdown = null, shutdown = null) {
+export function requestHandler(host, port, daemonId, registryOrShutdown = null, shutdown = null, now = () => Date.now()) {
   let registry = registryOrShutdown;
   if (typeof registryOrShutdown === "function") {
     shutdown = registryOrShutdown;
@@ -278,7 +307,7 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
       if (options.compact && !options.atom) {
         return Response.json(errorEnvelope(400, "invalid-arguments", "--compact requires --atom."), { status: 400 });
       }
-      return Response.json(makeEnvelope(inspectData(host, port, daemonId, registry, options)));
+      return Response.json(makeEnvelope(inspectData(host, port, daemonId, registry, options, now)));
     }
 
     if (request.method === "POST" && pathname === "/sessions") {
@@ -291,15 +320,21 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
           return Response.json(errorEnvelope(400, "invalid-arguments", "Supply a JSON object."), { status: 400 });
         }
       }
-      const envelope = await createSession(registry, daemonId, endpoint, body);
+      const envelope = await createSession(registry, daemonId, endpoint, body, now);
       return Response.json(envelope, { status: envelope.error?.status ?? 200 });
     }
 
     if (request.method === "POST" && root === "sessions" && sessionId != null && action === "join") {
       const authorization = request.headers.get("authorization");
       const envelope = joinSession(registry, sessionId, daemonId, endpoint,
-        authorization == null ? null : authorization.replace(/^Bearer /, ""));
+        authorization == null ? null : authorization.replace(/^Bearer /, ""), now);
       return Response.json(envelope, { status: envelope.error?.status ?? 200 });
+    }
+
+    if (request.method === "POST" && root === "sessions" && sessionId != null && action === "ping") {
+      const envelope = pingSession(registry, sessionId, request, now);
+      if (envelope == null) return new Response(null, { status: 204 });
+      return Response.json(envelope, { status: envelope.error.status });
     }
 
     if (request.method === "POST" && root === "sessions" && sessionId != null && ["disconnect", "close"].includes(action)) {
@@ -313,8 +348,8 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
         }
       }
       const envelope = action === "disconnect"
-        ? disconnectSession(registry, sessionId, request)
-        : closeSession(registry, sessionId, request, body ?? {});
+        ? disconnectSession(registry, sessionId, request, now)
+        : closeSession(registry, sessionId, request, body ?? {}, now);
       if (envelope == null) return new Response(null, { status: 204 });
       return Response.json(envelope, { status: envelope.error.status });
     }
@@ -330,7 +365,7 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
           return Response.json(errorEnvelope(400, "invalid-arguments", "Supply a JSON command object."), { status: 400 });
         }
       }
-      const envelope = operateSession(registry, sessionId, request, body, action ?? "snapshot");
+      const envelope = operateSession(registry, sessionId, request, body, action ?? "snapshot", now);
       return Response.json(envelope, { status: envelope.error?.status ?? 200 });
     }
 

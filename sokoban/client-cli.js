@@ -152,11 +152,11 @@ export function commandOf(options = {}) {
   const operations = [
     ...(options.snapshot ? ["snapshot"] : []),
     ...(options.move != null ? ["move"] : []),
-    ...["reset", "next", "prev", "undo", "redo", "disconnect"].filter(type => options[type]),
+    ...["reset", "next", "prev", "undo", "redo", "disconnect", "ping"].filter(type => options[type]),
     ...(options.close != null ? ["close"] : []),
   ];
   if (operations.length > 1) {
-    throw new CliError("Use exactly one operation: --snapshot, --move, --reset, --next, --prev, --undo, --redo, --disconnect, or --close.");
+    throw new CliError("Use exactly one operation: --snapshot, --move, --reset, --next, --prev, --undo, --redo, --disconnect, --ping, or --close.");
   }
   if (operations.length === 0) return null;
   if (options.new || options.session == null || options.apiKey == null) {
@@ -173,14 +173,14 @@ export async function operateSession(url, options, fetcher = fetch) {
   const command = commandOf(options);
   const isCommand = command != null && command.type !== "snapshot";
   const suffix = !isCommand ? ""
-    : ["disconnect", "close"].includes(command.type) ? `/${command.type}`
+    : ["disconnect", "close", "ping"].includes(command.type) ? `/${command.type}`
     : "/commands";
   const route = `/sessions/${encodeURIComponent(options.session)}${suffix}`;
   const response = await fetcher(new URL(route, url), {
     method: isCommand ? "POST" : "GET",
     headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
     ...(isCommand ? { body: JSON.stringify(command.type === "close" ? { mode: command.mode }
-      : command.type === "disconnect" ? {}
+      : ["disconnect", "ping"].includes(command.type) ? {}
       : { concurrency: options.concurrency, command }) } : {}),
   });
   if (response.status === 204) return { error: null, data: null };
@@ -239,6 +239,7 @@ Local startup may retry readiness for up to five seconds.`)
     .option("--undo", "Undo within the current attempt; returns state and token.")
     .option("--redo", "Redo within the current attempt; returns state and token.")
     .option("--disconnect", "Explicitly disconnect this client and invalidate its API key; silent on success.")
+    .option("--ping", "Refresh this client's presence; silent on success. The daemon stamps receipt.")
     .option("--close <mode:string>", "Close the session (soft|hard); silent on success. Soft fails while other clients remain attached.")
     .option("--file <path:string>", "With --new, source file path resolved by the daemon.")
     .option("--from <from:number>", "With --new, first level of the requested range (1-based, inclusive).")

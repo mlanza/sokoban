@@ -28,6 +28,8 @@ Normal game snapshots dereference the shell and remove **only top-level `levels`
 
 Concurrency is the first six hexadecimal characters of SHA-256 over `JSON.stringify(world.board ?? null)`. It is board-based, independent of level metadata, client identity, or event history. This short POC token has collision risk; it is not a cryptographic integrity guarantee.
 
+Presence is daemon-stamped: any authenticated activity (snapshot, command, retained join, ping) refreshes `lastActivityAt`; pings also set `lastPingAt`. Status is derived at read time — `disconnected` if explicitly disconnected, else `idle` when the latest activity is over 45s old (`IDLE_MS`), else `connected`. Idle never detaches or reclaims a client. `POST /sessions/:id/ping` is authenticated, body ignored, empty 204 on success.
+
 API-key validation precedes concurrency checks. Missing tokens return 400; stale tokens return 409 with the unchanged current snapshot and token. Compare and move dispatch are synchronous, with no await between them. Successful moves return the actual new shell events and token, not replacement snapshots. No-op moves return informational 200 / `no-change`, with null data.
 
 Requested sources resolve relative to the daemon's working directory. Clients are currently labeled `kind: "cli"`, `mode: "intermittent"`; interactive handling and SSE are not implemented.
@@ -41,6 +43,5 @@ A full level-1 wrapper demo verifies the end-to-end game path: create a session,
 ## TODOs
 
 - TODO Extend commands and queries incrementally beyond move and snapshot
-- TODO Implement presence timestamps and idle status
 - TODO Accept and validate client kind/model declarations when additional clients arrive
 - TODO Add local daemon registration and discovery listing at priority C

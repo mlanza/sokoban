@@ -1,4 +1,4 @@
-import { requestHandler, snapshotOf } from "../sokoban/daemon.js";
+import { requestHandler, snapshotOf, statusOf } from "../sokoban/daemon.js";
 import { moves, init } from "../sokoban/core.js";
 import { sokoban } from "../sokoban/shell.js";
 
@@ -178,6 +178,38 @@ Deno.test("daemon disconnect invalidates keys and soft/hard close ends sessions"
   assert(d.clientId !== c.clientId, "Second setup has two clients.");
   assert((await request(`/sessions/${c.sessionId}/close`, "POST", c.apiKey, { mode: "hard" })).status === 204, "Hard close ignores other attached clients.");
   assert((await request(`/sessions/${c.sessionId}`, "GET", d.apiKey)).status === 401, "Hard close invalidates every key.");
+});
+
+Deno.test("daemon presence derives idle status from daemon-stamped activity and ping", async () => {
+  assert(statusOf({ lastActivityAt: 0 }, 45000) === "connected", "Exactly 45s is not yet idle.");
+  assert(statusOf({ lastActivityAt: 0 }, 45001) === "idle", "Over 45s of silence is idle.");
+  assert(statusOf({ lastActivityAt: 0, disconnected: true }, 1) === "disconnected", "Disconnected wins over presence.");
+  let at = 1000000;
+  const handler = requestHandler("127.0.0.1", 4317, "test-daemon", null, null, () => at);
+  async function request(path, method = "GET", key = null) {
+    const response = await handler(new Request(`http://127.0.0.1:4317${path}`, {
+      method,
+      headers: { "content-type": "application/json", ...(key == null ? {} : { authorization: `Bearer ${key}` }) },
+    }));
+    return { status: response.status, ...(response.status === 204 ? {} : await response.json()) };
+  }
+  async function status() {
+    return (await request("/sessions")).data.sessions[0].clients[0].status;
+  }
+  const a = (await request("/sessions", "POST")).data;
+  assert(await status() === "connected", "Fresh client is connected.");
+  at += 46000;
+  assert(await status() === "idle", "Silent client becomes idle without disconnecting.");
+  assert((await request(`/sessions/${a.sessionId}`, "GET", a.apiKey)).status === 200, "Idle client can still act.");
+  assert(await status() === "connected", "Activity reactivates an idle client.");
+  at += 46000;
+  assert(await status() === "idle", "Client goes idle again.");
+  assert((await request(`/sessions/${a.sessionId}/ping`, "POST", "bad-key")).status === 401, "Ping requires a valid key.");
+  assert((await request(`/sessions/${a.sessionId}/ping`, "POST", a.apiKey)).status === 204, "Ping succeeds silently.");
+  assert(await status() === "connected", "Ping refreshes presence.");
+  assert((await request(`/sessions/${a.sessionId}/disconnect`, "POST", a.apiKey)).status === 204, "Disconnect succeeds.");
+  at += 46000;
+  assert(await status() === "disconnected", "Disconnected clients stay disconnected, never idle.");
 });
 
 Deno.test("snapshot SHA depends only on board and does not leak or modify top-level levels", () => {

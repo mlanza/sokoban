@@ -150,8 +150,10 @@ Deno.test("client CLI sends disconnect and close operations and treats 204 as si
   const closed = await operateSession("http://example.test:4317", { session: "s1", apiKey: "k", close: "soft" }, fetcher);
   assert(JSON.stringify(closed) === JSON.stringify({ error: null, data: null }), "Expected silent-success envelope for 204.");
   assert(calls[0].url === "http://example.test:4317/sessions/s1/close" && calls[0].init.body === JSON.stringify({ mode: "soft" }), "Expected soft-close request.");
+  await operateSession("http://example.test:4317", { session: "s1", apiKey: "k", ping: true }, fetcher);
+  assert(calls[1].url === "http://example.test:4317/sessions/s1/ping" && calls[1].init.body === "{}", "Expected ping request.");
   await operateSession("http://example.test:4317", { session: "s1", apiKey: "k", disconnect: true }, fetcher);
-  assert(calls[1].url === "http://example.test:4317/sessions/s1/disconnect" && calls[1].init.body === "{}", "Expected disconnect request.");
+  assert(calls[2].url === "http://example.test:4317/sessions/s1/disconnect" && calls[2].init.body === "{}", "Expected disconnect request.");
 });
 
 Deno.test("client CLI sends source choices in the new-session request body", async function () {
