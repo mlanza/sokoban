@@ -32,7 +32,7 @@ Presence is daemon-stamped: any authenticated activity (snapshot, command, retai
 
 API-key validation precedes concurrency checks. Missing tokens return 400; stale tokens return 409 with the unchanged current snapshot and token. Compare and move dispatch are synchronous, with no await between them. Successful moves return the actual new shell events and token, not replacement snapshots. No-op moves return informational 200 / `no-change`, with null data.
 
-Requested sources resolve relative to the daemon's working directory. Clients are currently labeled `kind: "cli"`, `mode: "intermittent"`; interactive handling and SSE are not implemented.
+Requested sources resolve relative to the daemon's working directory. Create/join may declare `{ kind, mode }` with kind `cli|browser` and mode `intermittent|interactive` (defaults `cli`/`intermittent`); other values are `400 invalid-arguments` and create nothing. The declaration is recorded on the new client; retained-key joins keep the identity's original binding. Interactive transport/SSE is still not implemented — the label records the declared model only.
 
 ## Validation
 
@@ -43,5 +43,4 @@ A full level-1 wrapper demo verifies the end-to-end game path: create a session,
 ## TODOs
 
 - TODO Extend commands and queries incrementally beyond move and snapshot
-- TODO Accept and validate client kind/model declarations when additional clients arrive
 - TODO Add local daemon registration and discovery listing at priority C

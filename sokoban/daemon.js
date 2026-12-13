@@ -85,12 +85,21 @@ function sessionData(session, client, daemonId, endpoint) {
   };
 }
 
-function newClient(at = Date.now()) {
+function declarationOf(body) {
+  const kind = body?.kind ?? "cli";
+  const mode = body?.mode ?? "intermittent";
+  if (!["cli", "browser"].includes(kind) || !["intermittent", "interactive"].includes(mode)) {
+    return { error: errorEnvelope(400, "invalid-arguments", "Client kind must be cli or browser; mode must be intermittent or interactive.") };
+  }
+  return { kind, mode };
+}
+
+function newClient(at = Date.now(), declaration = {}) {
   return {
     clientId: shortId("c"),
     apiKey: shortId("ak_"),
-    kind: "cli",
-    mode: "intermittent",
+    kind: declaration.kind ?? "cli",
+    mode: declaration.mode ?? "intermittent",
     disconnected: false,
     lastActivityAt: at,
     lastPingAt: null,
@@ -122,6 +131,8 @@ function sourceOf(body) {
 async function createSession(registry, daemonId, endpoint, body = {}, now = () => Date.now()) {
   const { source, error } = sourceOf(body);
   if (error != null) return error;
+  const declaration = declarationOf(body);
+  if (declaration.error != null) return declaration.error;
   // Load before registration: a failed load leaves no session or client behind.
   const game = sokoban(init({
     file: source.file,
@@ -142,13 +153,15 @@ async function createSession(registry, daemonId, endpoint, body = {}, now = () =
   if (from > count || to > count || level < from || level > to) {
     return errorEnvelope(400, "invalid-level-selection", "The requested range or starting level is invalid.");
   }
-  const client = newClient(now());
+  const client = newClient(now(), declaration);
   const session = { sessionId: shortId("s"), game, clients: [client] };
   registry.sessions.set(session.sessionId, session);
   return makeEnvelope(sessionData(session, client, daemonId, endpoint));
 }
 
-function joinSession(registry, sessionId, daemonId, endpoint, apiKey = null, now = () => Date.now()) {
+function joinSession(registry, sessionId, daemonId, endpoint, apiKey = null, now = () => Date.now(), body = {}) {
+  const declaration = declarationOf(body);
+  if (declaration.error != null) return declaration.error;
   const session = registry.sessions.get(sessionId);
   if (apiKey != null) {
     const client = session?.clients.find(entry => entry.apiKey != null && entry.apiKey === apiKey);
@@ -161,7 +174,7 @@ function joinSession(registry, sessionId, daemonId, endpoint, apiKey = null, now
   if (session == null) {
     return errorEnvelope(404, "session-not-found", "The session was not found.");
   }
-  const client = newClient(now());
+  const client = newClient(now(), declaration);
   session.clients.push(client);
   return makeEnvelope(sessionData(session, client, daemonId, endpoint));
 }
@@ -326,8 +339,17 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
 
     if (request.method === "POST" && root === "sessions" && sessionId != null && action === "join") {
       const authorization = request.headers.get("authorization");
+      let body = {};
+      const text = await request.text();
+      if (text !== "") {
+        try {
+          body = JSON.parse(text) ?? {};
+        } catch {
+          return Response.json(errorEnvelope(400, "invalid-arguments", "Supply a JSON object."), { status: 400 });
+        }
+      }
       const envelope = joinSession(registry, sessionId, daemonId, endpoint,
-        authorization == null ? null : authorization.replace(/^Bearer /, ""), now);
+        authorization == null ? null : authorization.replace(/^Bearer /, ""), now, body);
       return Response.json(envelope, { status: envelope.error?.status ?? 200 });
     }
 

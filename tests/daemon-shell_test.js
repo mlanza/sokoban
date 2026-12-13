@@ -212,6 +212,30 @@ Deno.test("daemon presence derives idle status from daemon-stamped activity and 
   assert(await status() === "disconnected", "Disconnected clients stay disconnected, never idle.");
 });
 
+Deno.test("daemon validates client kind/mode declarations and binds retained identities", async () => {
+  const handler = requestHandler("127.0.0.1", 4317, "test-daemon");
+  async function request(path, method = "GET", key = null, body = null) {
+    const response = await handler(new Request(`http://127.0.0.1:4317${path}`, {
+      method,
+      headers: { "content-type": "application/json", ...(key == null ? {} : { authorization: `Bearer ${key}` }) },
+      ...(body == null ? {} : { body: JSON.stringify(body) }),
+    }));
+    return { status: response.status, ...await response.json() };
+  }
+  const browser = await request("/sessions", "POST", null, { kind: "browser", mode: "intermittent" });
+  assert(browser.status === 200 && browser.data.kind === "browser" && browser.data.mode === "intermittent", "Declared kind/mode are recorded.");
+  const badCreate = await request("/sessions", "POST", null, { kind: "robot" });
+  assert(badCreate.status === 400 && badCreate.error.code === "invalid-arguments", "Unknown kinds are rejected.");
+  const interactive = await request(`/sessions/${browser.data.sessionId}/join`, "POST", null, { kind: "browser", mode: "interactive" });
+  assert(interactive.status === 200 && interactive.data.mode === "interactive", "Join declarations label the new client.");
+  const badJoin = await request(`/sessions/${browser.data.sessionId}/join`, "POST", null, { mode: "telepathic" });
+  assert(badJoin.status === 400 && badJoin.error.code === "invalid-arguments", "Unknown modes are rejected without creating a client.");
+  const summary = (await request("/sessions")).data;
+  assert(summary.sessionCount === 1 && summary.sessions[0].clientCount === 2, "Rejected declarations leave no client behind.");
+  const retained = await request(`/sessions/${browser.data.sessionId}/join`, "POST", browser.data.apiKey, { kind: "cli", mode: "intermittent" });
+  assert(retained.status === 200 && retained.data.clientId === browser.data.clientId && retained.data.kind === "browser", "Retained identity keeps its original binding.");
+});
+
 Deno.test("snapshot SHA depends only on board and does not leak or modify top-level levels", () => {
   const seed = init();
   seed.levels = [{ internal: true }];
