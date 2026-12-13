@@ -1171,7 +1171,7 @@ We are starting with a thin CLI-led slice:
 
 ## Current tracer bullet
 
-The daemon hosts one independent `shell.js` component per session ID. Creation seeds and loads the default `./level-data/levels.sok` on the daemon's machine before registering the session. Source selection flags remain the next source-handling slice. The shell and core are unchanged.
+The daemon hosts one independent `shell.js` component per session ID. Creation seeds and loads the client-requested source on the daemon's machine before registering the session: `--new --file/--from/--to/--level` (1-based) with defaults `./level-data/levels.sok`, whole file, and range start. Out-of-range requests fail with `invalid-level-selection` (missing file: `source-not-found`) and leave nothing registered. The shell and core are unchanged.
 
 `client-cli --new` creates and attaches in one operation. `--session <id>` without credentials creates another client attachment; adding `--api-key <key>` reuses the existing permanently bound intermittent CLI identity. Invalid or wrong-session keys fail without creating replacement clients. HTTP credentials use `Authorization: Bearer <key>`.
 
@@ -1214,15 +1214,12 @@ The next work is the browser client seam, driven in the order below. Each tracer
 - TODO [#B] Browser follow-up: extend daemon reset, navigation, undo/redo, and solved-level progression only as their remote operations are supported; keep unavailable controls explicitly disabled or rejected
 - TODO [#B] Browser follow-up: implement recovery/resync, presence, and disconnect lifecycle without confusing transport closure with session closure
 - TODO [#B] Extend command/query operations beyond move and snapshot
-- TODO [#B] Define remaining client-cli startup flags and source-selection defaults
 - TODO [#C] Add a local daemon registry and verify daemon-admin list against two live daemons
 - TODO [#C] Define undo/redo edge cases when those operations become the next implementation step
 - TODO Define the close-session request flow
 - TODO Define the client-cli intermittent run-and-exit protocol for command/query requests so each invocation emits JSON and exits within a second
-- TODO What are the exact CLI flags and defaults for source selection, starting level, and daemon launch?
 - TODO What is the explicit client disconnect endpoint?
 - TODO How is debug inspection authenticated without limiting an authorized full snapshot?
-- TODO What defaults and validation apply to session source inputs?
 - TODO [#C] When multiple source files exist, define the daemon files API for listing available source choices, including its endpoint, discovery scope, and response format
 - TODO [#C] Add `-i` interactive mode to [sokoban/client-cli.js](./sokoban/client-cli.js)
 - TODO [#C] Decide whether an omitted source file should return an error when multiple source files exist

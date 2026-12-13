@@ -81,14 +81,49 @@ function newClient() {
   };
 }
 
-async function createSession(registry, daemonId, endpoint) {
+function sourceOf(body) {
+  const source = body?.source ?? {};
+  if (source == null || typeof source !== "object" || Array.isArray(source)) {
+    return { error: errorEnvelope(400, "invalid-arguments", "Source must be an object with file, from, to, and level fields.") };
+  }
+  for (const key of ["from", "to", "level"]) {
+    if (source[key] != null && !Number.isInteger(source[key])) {
+      return { error: errorEnvelope(400, "invalid-arguments", `Source ${key} must be a whole number.`) };
+    }
+  }
+  if (source.file != null && (typeof source.file !== "string" || source.file === "")) {
+    return { error: errorEnvelope(400, "invalid-arguments", "Source file must be a non-empty path.") };
+  }
+  const from = source.from ?? 1;
+  const to = source.to;
+  if (from < 1 || (to != null && (to < 1 || to < from)) || (source.level != null && source.level < 1)) {
+    return { error: errorEnvelope(400, "invalid-level-selection", "The requested range or starting level is invalid.") };
+  }
+  return { source: { file: source.file ?? "./level-data/levels.sok", from: source.from ?? null, to: source.to ?? null, level: source.level ?? null } };
+}
+
+async function createSession(registry, daemonId, endpoint, body = {}) {
+  const { source, error } = sourceOf(body);
+  if (error != null) return error;
   // Load before registration: a failed load leaves no session or client behind.
-  const game = sokoban(init({ file: "./level-data/levels.sok" }), load);
+  const game = sokoban(init({
+    file: source.file,
+    from: source.from,
+    to: source.to,
+    level: (source.level ?? source.from ?? 1) - 1,
+  }), load);
   try {
     await $.dispatch(game, { type: "load" });
-  } catch (error) {
-    return errorEnvelope(error instanceof Deno.errors.NotFound ? 404 : 400,
-      error instanceof Deno.errors.NotFound ? "source-not-found" : "invalid-level-selection", error.message);
+  } catch (err) {
+    return errorEnvelope(err instanceof Deno.errors.NotFound ? 404 : 400,
+      err instanceof Deno.errors.NotFound ? "source-not-found" : "invalid-level-selection", err.message);
+  }
+  const count = _.deref(game).levels?.length ?? 0;
+  const from = source.from ?? 1;
+  const to = source.to ?? count;
+  const level = source.level ?? from;
+  if (from > count || to > count || level < from || level > to) {
+    return errorEnvelope(400, "invalid-level-selection", "The requested range or starting level is invalid.");
   }
   const client = newClient();
   const session = { sessionId: shortId("s"), game, clients: [client] };
@@ -198,7 +233,16 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
     }
 
     if (request.method === "POST" && pathname === "/sessions") {
-      const envelope = await createSession(registry, daemonId, endpoint);
+      let body = {};
+      const text = await request.text();
+      if (text !== "") {
+        try {
+          body = JSON.parse(text);
+        } catch {
+          return Response.json(errorEnvelope(400, "invalid-arguments", "Supply a JSON object."), { status: 400 });
+        }
+      }
+      const envelope = await createSession(registry, daemonId, endpoint, body);
       return Response.json(envelope, { status: envelope.error?.status ?? 200 });
     }
 

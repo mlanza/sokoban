@@ -9,7 +9,7 @@ Long-running Deno/Cliffy process managing **one independent [Shell](./shell.js.m
 Launch through the [platform wrappers](../bin/sokoban-daemon.md) or client self-start. Defaults: host `127.0.0.1`, port `4317`. Starts with zero sessions. Requires network and read permissions.
 
 - `GET /health` and `/`: endpoint, daemonId, listening status
-- `POST /sessions`: create a shell with `core.init`, load `./level-data/levels.sok` through the existing adapter, register only after successful loading, and return connection data plus snapshot
+- `POST /sessions`: create a shell with `core.init`, load the requested source through the existing adapter, register only after successful loading, and return connection data plus snapshot. Optional body `source: { file, from, to, level }` uses 1-based human numbering, resolved on the daemon relative to its working directory; `file` defaults to `./level-data/levels.sok`, omitted `from` starts at level 1, omitted `to` runs to the last level, and omitted `level` starts at `from`. Non-integer values are `400 invalid-arguments`; out-of-collection ranges or a starting level outside the range are `400 invalid-level-selection`; a missing file is `404 source-not-found`. Failed creation leaves no session or client behind and never silently adjusts values
 - `POST /sessions/:id/join`: no key creates another client; `Authorization: Bearer <key>` reuses the existing permanently bound client. Invalid or wrong-session keys return 401 without creating a client
 - `GET /sessions/:id`: authenticated snapshot of that shell
 - `POST /sessions/:id/commands`: authenticated `{ concurrency, command: { type: "move", details: { direction } } }`; only up/down/left/right moves are exposed in this slice
@@ -28,7 +28,7 @@ Concurrency is the first six hexadecimal characters of SHA-256 over `JSON.string
 
 API-key validation precedes concurrency checks. Missing tokens return 400; stale tokens return 409 with the unchanged current snapshot and token. Compare and move dispatch are synchronous, with no await between them. Successful moves return the actual new shell events and token, not replacement snapshots. No-op moves return informational 200 / `no-change`, with null data.
 
-The default source resolves relative to the daemon's working directory. Source flags and range selection remain deferred. Clients are currently labeled `kind: "cli"`, `mode: "intermittent"`; interactive handling and SSE are not implemented.
+Requested sources resolve relative to the daemon's working directory. Clients are currently labeled `kind: "cli"`, `mode: "intermittent"`; interactive handling and SSE are not implemented.
 
 ## Validation
 
@@ -38,7 +38,6 @@ A full level-1 wrapper demo verifies the end-to-end game path: create a session,
 
 ## TODOs
 
-- TODO Add client source selection, starting level, and range validation
 - TODO Extend commands and queries incrementally beyond move and snapshot
 - TODO Implement presence timestamps and idle status
 - TODO Accept and validate client kind/model declarations when additional clients arrive

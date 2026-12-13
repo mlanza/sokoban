@@ -42,9 +42,15 @@ export function launchIntentOf(options = {}) {
   if (hasNew && options.apiKey != null) {
     throw new CliError("Do not combine --new with --api-key.");
   }
+  const source = Object.fromEntries(["file", "from", "to", "level"]
+    .filter(key => options[key] != null)
+    .map(key => [key, key === "file" ? String(options[key]) : options[key]]));
+  if (!hasNew && Object.keys(source).length > 0) {
+    throw new CliError("Source choices (--file, --from, --to, --level) require --new.");
+  }
 
   return hasNew
-    ? { mode: "new" }
+    ? { mode: "new", ...(Object.keys(source).length > 0 ? { source } : {}) }
     : { mode: "join", sessionId: String(options.session), apiKey: options.apiKey != null ? String(options.apiKey) : null };
 }
 
@@ -127,7 +133,7 @@ export async function connectSession(url, intent, fetcher = fetch) {
       "content-type": "application/json",
       ...(intent.apiKey == null ? {} : { authorization: `Bearer ${intent.apiKey}` }),
     },
-    body: "{}",
+    body: JSON.stringify(intent.mode === "new" && intent.source != null ? { source: intent.source } : {}),
   });
   const envelope = await parseEnvelope(response, "The endpoint is not a compatible Sokoban daemon.");
   if (!response.ok || envelope.error != null) {
@@ -170,7 +176,7 @@ if (import.meta.main) {
 TRACER BULLET: now opens or joins a session and prints the unwrapped JSON data.
 --new opens a fresh session; --session <id> joins an existing one. The daemonId,
 sessionId, clientId, apiKey, state, and concurrency travel in the success payload.
-Each session owns an independent shell loaded from ./level-data/levels.sok on the daemon.
+Each session owns an independent shell loaded from ./level-data/levels.sok on the daemon unless --new supplies --file, --from, --to, or --level (1-based). Source choices require --new.
 Use --snapshot to inspect state, or --move with the previous --concurrency token.
 These operations require --session and --api-key. Moves return events and a token;
 snapshots return state and a token. The CLI is intermittent and uses no SSE.
@@ -185,6 +191,7 @@ Local startup may retry readiness for up to five seconds.`)
     .example("Join an existing session", "client-cli --session s7h1q8")
     .example("Choose a local port", "client-cli --new --port 4318")
     .example("Connect to an existing endpoint", "client-cli --new --daemon http://127.0.0.1:4317")
+    .example("Start at level 3 of a range", "client-cli --new --from 2 --to 5 --level 3")
     .globalOption("--agent", "Agent invocation; one JSON result, no prompts or automatic game retries.")
     .option("--daemon <url:string>", "Existing daemon URL; suppress local self-start.")
     .option("--host <host:string>", "Local daemon host.", { default: defaultHost })
@@ -195,6 +202,10 @@ Local startup may retry readiness for up to five seconds.`)
     .option("--snapshot", "Return the authenticated session state and concurrency token.")
     .option("--move <direction:string>", "Move up, down, left, or right; returns shell events and token.")
     .option("--concurrency <sha:string>", "Last board token; required for --move.")
+    .option("--file <path:string>", "With --new, source file path resolved by the daemon.")
+    .option("--from <from:number>", "With --new, first level of the requested range (1-based, inclusive).")
+    .option("--to <to:number>", "With --new, last level of the requested range (1-based, inclusive).")
+    .option("--level <level:number>", "With --new, starting level (1-based) within the requested range.")
     .action(async options => {
       try {
         const intent = launchIntentOf(options);

@@ -66,6 +66,36 @@ Deno.test("daemon shells mutate independently; authentication and concurrency re
   assert((await request("/sessions?compact=true")).status === 400, "--compact requires --atom.");
 });
 
+Deno.test("daemon honors client source selection and rejects invalid ranges without registering sessions", async () => {
+  const handler = requestHandler("127.0.0.1", 4317, "test-daemon");
+  async function request(path, method = "GET", body = null) {
+    const response = await handler(new Request(`http://127.0.0.1:4317${path}`, {
+      method,
+      headers: { "content-type": "application/json" },
+      ...(body == null ? {} : { body: JSON.stringify(body) }),
+    }));
+    return { status: response.status, ...await response.json() };
+  }
+  const created = await request("/sessions", "POST", { source: { file: "./level-data/levels.sok", from: 2, to: 3, level: 3 } });
+  assert(created.status === 200, "Valid source selection must create a session.");
+  assert(created.data.state.level === 2 && created.data.state.from === 2 && created.data.state.to === 3, "Starting level is the selected 1-based level, stored 0-based.");
+  assert(created.data.state.prev === 1 && created.data.state.next === null, "Range bounds limit navigation.");
+  const defaulted = await request("/sessions", "POST", { source: { from: 2 } });
+  assert(defaulted.status === 200 && defaulted.data.state.level === 1 && defaulted.data.state.to === null, "Omitted level starts at from; omitted to stays unbounded.");
+  for (const [body, status, code] of [
+    [{ source: { from: 3, to: 2 } }, 400, "invalid-level-selection"],
+    [{ source: { from: 2, to: 3, level: 4 } }, 400, "invalid-level-selection"],
+    [{ source: { to: 99999 } }, 400, "invalid-level-selection"],
+    [{ source: { from: 0 } }, 400, "invalid-level-selection"],
+    [{ source: { file: "./level-data/nope.sok" } }, 404, "source-not-found"],
+    [{ source: { from: 1.5 } }, 400, "invalid-arguments"],
+  ]) {
+    const rejected = await request("/sessions", "POST", body);
+    assert(rejected.status === status && rejected.error.code === code, `Expected ${code} for ${JSON.stringify(body)}.`);
+  }
+  assert((await request("/sessions")).data.sessionCount === 2, "Failed creations leave no session or client behind.");
+});
+
 Deno.test("snapshot SHA depends only on board and does not leak or modify top-level levels", () => {
   const seed = init();
   seed.levels = [{ internal: true }];

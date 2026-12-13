@@ -94,6 +94,26 @@ Deno.test("client CLI starts a local daemon when the default endpoint is absent"
   }), "Expected the client to retry health after starting the daemon.");
 });
 
+Deno.test("client CLI carries --new source choices and rejects them on join", function () {
+  assert(JSON.stringify(launchIntentOf({ new: true, file: "./x.sok", from: 2, to: 5, level: 3 })) === JSON.stringify({ mode: "new", source: { file: "./x.sok", from: 2, to: 5, level: 3 } }), "Expected source choices on new-session intent.");
+  let error = null;
+  try {
+    launchIntentOf({ session: "s7h1q8", from: 2 });
+  } catch (caught) {
+    error = caught;
+  }
+  assert(error != null && error.message.includes("require --new"), "Expected source choices to require --new.");
+});
+
+Deno.test("client CLI sends source choices in the new-session request body", async function () {
+  let sent = null;
+  await connectSession("http://example.test:4317", { mode: "new", source: { from: 2, level: 3 } }, async function (url, init) {
+    sent = init.body;
+    return { ok: true, json: async function () { return { error: null, data: {} }; } };
+  });
+  assert(sent === JSON.stringify({ source: { from: 2, level: 3 } }), "Expected the source selection in the POST body.");
+});
+
 Deno.test("client CLI sends new and retained-id join requests to the daemon", async function () {
   const calls = [];
   const newData = await connectSession("http://example.test:4317", { mode: "new" }, async function (url, init) {
