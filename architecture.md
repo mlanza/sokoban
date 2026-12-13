@@ -7,22 +7,22 @@ The wrappers should configure and orchestrate lightly; they should not become se
 
 ## What is working well
 
-- `sokoban/core.js` is the brains.
+- `libs/sokoban/core.js` is the brains.
   - It is the domain logic, full stop.
   - It is 100% pure.
   - It owns the rules, transforms, and validation.
   - It is the part I would want to reuse elsewhere.
-- `sokoban/shell.js` is the universal headless component.
+- `libs/sokoban/shell.js` is the universal headless component.
   - It owns live actor state.
   - It applies commands.
   - It emits events.
   - It can run in multiple environments: browser UI, CLI, or future session/service wrappers.
   - It can accept injected behavior without losing its identity.
-- `sokoban/load.js` is the source-loading adapter.
+- `libs/sokoban/load.js` is the source-loading adapter.
   - It reads and parses source, using pure core transforms to structure levels.
   - The shell records those levels in `loaded` and the core establishes the selected board.
   - Later selection and reset use recorded levels, not wrapper-specific lookup.
-- `main.js` and `sokoban/atomic-cli.js` are thin enough to feel like drivers.
+- `main.js` and `bin/sokoban.js` are thin enough to feel like drivers.
   - They wire input/output.
   - They supply configuration.
   - They react to events.
@@ -55,7 +55,7 @@ That separation makes the system easier to read and reason about.
 
 I do not think these are defects, but they are the places I would keep an eye on:
 
-- `sokoban/shell.js` still has a fairly rich lifecycle contract.
+- `libs/sokoban/shell.js` still has a fairly rich lifecycle contract.
   - That is acceptable.
   - But it should stay readable and not accrete more special cases.
 - The CLI has an agent-only compact surface.
@@ -71,7 +71,7 @@ I do not think these are defects, but they are the places I would keep an eye on
 - [`shell.md`](./shell.md) explains the design intent: a portable shell component with a stable API, a distinct pure functional core, and thin wrappers.
 - [`README.md`](./README.md) shows the intended CLI usage and the agent-facing shorthand.
 - [`actor.md`](./actor.md) preserves the memory of the shell/actor shape and the rationale behind the current direction.
-- [`sokoban/shell.js.md`](./sokoban/shell.js.md) documents the current component contract and loading design history.
+- [`libs/sokoban/shell.js.md`](./libs/sokoban/shell.js.md) documents the current component contract and loading design history.
 - [`tests/replay_test.js`](./tests/replay_test.js) verifies the complete recorded progression and seeded replay.
 - [`tests/check-cli-agent.js`](./tests/check-cli-agent.js) is the contract check for the CLI agent shape.
 

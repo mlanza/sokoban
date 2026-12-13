@@ -50,11 +50,11 @@ For every source cell kind, state in writing what it becomes: wall,
 floor, goal, crate variants, worker variants, or true void.
 
 Know how this repo reads boards before choosing (`sok/README.md`,
-`sok/parse.js`, `sokoban/core.js`):
+`sok/parse.js`, `libs/sokoban/core.js`):
 
 - `sok/parse.js` keeps fenced board lines raw, leading/trailing
   spaces included. Do not trim board rows.
-- `structureSok` in `sokoban/core.js` pads short rows and the whole
+- `structureSok` in `libs/sokoban/core.js` pads short rows and the whole
   board with void (`null`), then floods: spaces reachable from
   outside the board become void; enclosed spaces stay floor. Goals
   are not flooded.
@@ -188,7 +188,7 @@ Per collection, `transform.js` in the collection folder:
 - Required checks, every level (simple levels passing proves nothing;
   look hardest at the largest/most irregular):
   1. Load the `.sok` through the repo's own `sok/parse.js` +
-     `sokoban/core.js` (`structureSok`/`levelAt`): every level
+     `libs/sokoban/core.js` (`structureSok`/`levelAt`): every level
      structures without error — worker present, crate count == goal
      count — and structured wall/goal/crate/worker coordinates match
      the source under the documented trim.

@@ -8,7 +8,7 @@ Executable POSIX shell launcher for macOS/Linux. Resolves the JS entry point rel
 
 ## Validation
 
-`deno task check-client-cli` exercises this wrapper on Unix, including fire-and-exit startup and daemon reuse. [Client companion](../sokoban/client-cli.js.md) owns application behavior.
+`deno task check-client-cli` exercises this wrapper on Unix, including fire-and-exit startup and daemon reuse. [Client companion](../bin/client-cli.js.md) owns application behavior.
 
 ## TODOs
 

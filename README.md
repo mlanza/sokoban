@@ -19,7 +19,7 @@ Use URL parameters such as `?level=2&from=1&to=3` to choose a starting level and
 The CLI examples below assume `sokoban` and `sok` are available on your PATH. The tracked `.envrc` adds their folders for environments using direnv. Without that setup, invoke the Deno entry points directly:
 
 ```sh
-deno run --allow-read --allow-net ./sokoban/atomic-cli.js --help
+deno run --allow-read --allow-net ./bin/sokoban.js --help
 deno run --allow-read --allow-net ./sok/cli.js --help
 ```
 
@@ -42,7 +42,7 @@ Undo/redo restore complete game revisions without adding game events. Load and l
 
 ## Sokoban CLI
 
-Run the game via the command line to give agents a useful command surface.  This is an [Atomic CLI](./atomic-cli.md): you supply and keep world state externally; the CLI retains none between invocations. See [Sokoban's implementation](./sokoban/atomic-cli.js.md) and the future multi-session note in [daemon.md](./daemon.md).
+Run the game via the command line to give agents a useful command surface.  This is an [Atomic CLI](./atomic-cli.md): you supply and keep world state externally; the CLI retains none between invocations. See [Sokoban's implementation](./bin/sokoban.js.md) and the future multi-session note in [daemon.md](./daemon.md).
 
 Load a level and make a few moves:
 
@@ -84,9 +84,9 @@ Folder READMEs are entry points: they explain the folder's purpose, map its cont
 
 - [`sok/`](./sok/README.md): parser CLI and `.sok` format
 - [`bin/`](./bin/): OS-independent command wrappers for the CLIs
-- [`clients/`](./clients/README.md): interchangeable embedded and daemon browser adapters
+- [`libs/sokoban/`](./libs/sokoban/README.md): game libraries — core, shell, loaders, TUI, and the interchangeable embedded/daemon interactive clients
 - [Browser UI](./main.js.md) and [Browser Client Selection](./browser-client.js.md): rendering, controls, and client composition
-- [`sokoban/`](./sokoban/): game implementation, with [Core](./sokoban/core.js.md), [Shell](./sokoban/shell.js.md), and [Atomic CLI](./sokoban/atomic-cli.js.md) companions
+- Executables (client CLI, daemon, daemon admin, atomic CLI) live beside their wrappers in [`bin/`](./bin/README.md), with [Core](./libs/sokoban/core.js.md), [Shell](./libs/sokoban/shell.js.md), and [Atomic CLI](./bin/sokoban.js.md) companions
 - [`fonts/`](./fonts/README.md): shared local font assets and license, bundled for offline use
 - [`tests/`](./tests/): automated tests and CLI contract checks
 - [`packaging/neutralino/`](./packaging/neutralino/README.md): desktop packaging workflow

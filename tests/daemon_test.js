@@ -1,4 +1,4 @@
-import { endpointOf, healthData, makeEnvelope, requestHandler, sessionSummary } from "../sokoban/daemon.js";
+import { endpointOf, healthData, makeEnvelope, requestHandler, sessionSummary } from "../bin/sokoban-daemon.js";
 
 function assert(condition, message) {
   if (!condition) {

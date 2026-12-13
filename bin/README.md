@@ -1,6 +1,6 @@
 # bin
 
-OS-independent command wrappers for the Sokoban CLIs.
+Executables for the Sokoban CLIs: each Cliffy program (`*.js`) lives beside its OS-independent wrappers, with its source-file companion. Reusable libraries live in [`libs/sokoban/`](../libs/sokoban/README.md).
 
 ## Contents
 
@@ -8,7 +8,9 @@ OS-independent command wrappers for the Sokoban CLIs.
 - `client-cli.cmd` — Windows wrapper for the client CLI
 - `daemon-admin` / `daemon-admin.cmd` — Unix/Windows admin wrappers
 - `sokoban-daemon` / `sokoban-daemon.cmd` — foreground daemon launchers
-- Wrapper companions describe forwarding and platform validation; application contracts live in [Client CLI](../sokoban/client-cli.js.md) and [Daemon Admin](../sokoban/daemon-admin.js.md)
+- `sokoban` / `sokoban.cmd` — atomic CLI launcher (world state held by the caller)
+- `client-cli.js`, `daemon-admin.js`, `sokoban-daemon.js`, `sokoban.js` — the programs the wrappers run; each has a same-name `.js.md` companion
+- Wrapper companions describe forwarding and platform validation; application contracts live in [Client CLI](../bin/client-cli.js.md) and [Daemon Admin](../bin/daemon-admin.js.md)
 
 ## Usage
 

@@ -34,7 +34,7 @@ sok --file ./level-data/levels.sok
 - not the browser UI
 - not the Sokoban CLI
 
-Those live in `sokoban/`.
+Those live in `libs/sokoban/` (libraries) and `bin/` (executables).
 
 ## SOK file format
 

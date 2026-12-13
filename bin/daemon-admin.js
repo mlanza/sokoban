@@ -1,7 +1,7 @@
 #!/usr/bin/env -S deno run --allow-net
 
 import { Command } from "jsr:@cliffy/command";
-import { fetchDaemonHealth } from "./client-cli.js";
+import { fetchDaemonHealth } from "../libs/sokoban/client-cli-core.js";
 
 async function parseEnvelope(response, message) {
   try {

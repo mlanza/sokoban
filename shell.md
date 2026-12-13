@@ -1,7 +1,7 @@
 # Shell
 
 The idea of a reusable, portable headless component—the brains of the operation—with a stable command/query/event contract and composable wrappers. This is a generic design note, not the specification of one application's commands.
-Sokoban's implementation is [sokoban/shell.js](./sokoban/shell.js), with its concrete contract and development work in [sokoban/shell.js.md](./sokoban/shell.js.md).
+Sokoban's implementation is [libs/sokoban/shell.js](./libs/sokoban/shell.js), with its concrete contract and development work in [libs/sokoban/shell.js.md](./libs/sokoban/shell.js.md).
 
 ## Two meanings of core
 
@@ -56,7 +56,7 @@ The desired result is one reusable engine with multiple compositions, rather tha
 The functional core is the brains of the domain: it owns rules, transformations, validation, and movement or other business logic.
 It should not care whether a browser, CLI, daemon, or session manager is driving the application.
 Its functions receive data and return data; state mutation and I/O belong outside it.
-For the concrete Sokoban domain, see [Core](./sokoban/core.js.md).
+For the concrete Sokoban domain, see [Core](./libs/sokoban/core.js.md).
 
 ## Reusable shell component
 
@@ -72,7 +72,7 @@ Its public contract should not depend on a particular GUI, transport, or harness
 Private implementation details, such as an undo/redo wrapper, need not leak into the public world-state shape.
 
 State acquisition, level/catalog lookup, selection, and navigation must have an explicit owner. Injection can accommodate different backing stores, but it is a means of portability—not a reason to split one logical operation into unnecessary steps.
-The current Sokoban loading and navigation decisions belong in its [Shell companion](./sokoban/shell.js.md), not in a universal list of shell method names.
+The current Sokoban loading and navigation decisions belong in its [Shell companion](./libs/sokoban/shell.js.md), not in a universal list of shell method names.
 
 ## Thin wrappers and composition
 

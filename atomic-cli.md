@@ -106,5 +106,5 @@ A daemon that owns live session state is a different boundary. Its specification
 
 ## Repository implementation
 
-[Sokoban's Atomic CLI](./sokoban/atomic-cli.js.md) implements this pattern in [atomic-cli.js](./sokoban/atomic-cli.js). Its exact commands, arguments, output, validation, and exit codes are documented in that companion.
+[Sokoban's Atomic CLI](./bin/sokoban.js.md) implements this pattern in [atomic-cli.js](./bin/sokoban.js). Its exact commands, arguments, output, validation, and exit codes are documented in that companion.
 The generic concept does not require other CLI clients in this repository to adopt this model.

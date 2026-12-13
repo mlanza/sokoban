@@ -1,11 +1,11 @@
 # Atomic CLI
 
-Responsibilities, specification, design decisions, validation, and remaining development work for Sokoban's implementation in [atomic-cli.js](./atomic-cli.js). The generic pattern and its defining requirements are documented in [Atomic CLI](../atomic-cli.md).
+Responsibilities, specification, design decisions, validation, and remaining development work for Sokoban's implementation in [sokoban.js](./sokoban.js). The generic pattern and its defining requirements are documented in [Atomic CLI](../atomic-cli.md).
 
 ## Responsibilities and boundaries
 
 The CLI is a Cliffy-based Deno program. It parses arguments, reads world-state JSON from stdin, invokes the headless component and pure queries, prints results, and reports process errors.
-Game rules and queries belong in [Core](./core.js.md). Mutable game state, recorded events, and private Journal history belong in [Shell](./shell.js.md). File loading belongs in the injected [load adapter](./load.js).
+Game rules and queries belong in [Core](../libs/sokoban/core.js.md). Mutable game state, recorded events, and private Journal history belong in [Shell](../libs/sokoban/shell.js.md). File loading belongs in the injected [load adapter](../libs/sokoban/load.js).
 The CLI has no GUI and writes no game state to disk. The caller decides how to capture or persist its output.
 
 This CLI retains no world state between invocations: the caller supplies, captures, and keeps the world externally.
@@ -20,9 +20,9 @@ Subsequent commands read state JSON from stdin, restore the component, apply the
 For example, from the repository root:
 
 ```sh
-deno run --allow-read --allow-net sokoban/atomic-cli.js init 1 --file ./level-data/levels.sok > seed.json
-deno run --allow-read --allow-net sokoban/atomic-cli.js command load < seed.json > world.json
-deno run --allow-read --allow-net sokoban/atomic-cli.js command move up < world.json
+deno run --allow-read --allow-net bin/sokoban.js init 1 --file ./level-data/levels.sok > seed.json
+deno run --allow-read --allow-net bin/sokoban.js command load < seed.json > world.json
+deno run --allow-read --allow-net bin/sokoban.js command move up < world.json
 ```
 
 `move <direction...>` accepts one or more directions. Other ordinary state-changing operations include `reset`, `next`, and `prev`.

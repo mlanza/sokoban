@@ -1,4 +1,4 @@
-import { commandOf, connectSession, ensureDaemonHealth, fetchDaemonHealth, healthUrl, interactiveIntentOf, launchIntentOf, normalizeDaemonUrl, operateSession } from "../sokoban/client-cli.js";
+import { commandOf, connectSession, ensureDaemonHealth, fetchDaemonHealth, healthUrl, interactiveIntentOf, launchIntentOf, normalizeDaemonUrl, operateSession } from "../libs/sokoban/client-cli-core.js";
 
 function assert(condition, message) {
   if (!condition) {

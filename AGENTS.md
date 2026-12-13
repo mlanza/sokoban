@@ -3,7 +3,7 @@
 This repo uses an FC/IS split.
 
 ## Functional core
-- `sokoban/core.js` is the core.
+- `libs/sokoban/core.js` is the core.
 - It contains only pure functions.
 - No DOM.
 - No shell I/O.
@@ -14,9 +14,9 @@ This repo uses an FC/IS split.
 - Examples: parsing-shaped transforms, map structure, tile logic, movement rules, validation.
 
 ## Imperative shell
-- `sokoban/shell.js` is the one-session headless shell; it depends on the core, never the other way around.
+- `libs/sokoban/shell.js` is the one-session headless shell; it depends on the core, never the other way around.
 - Keep GUI and daemon concerns outside it.
-- See the generic [Shell contract](./shell.md) for portability and stable-API design; [Sokoban Shell](./sokoban/shell.js.md) owns concrete responsibilities, state/event contracts, Journal history, validation, and development work.
+- See the generic [Shell contract](./shell.md) for portability and stable-API design; [Sokoban Shell](./libs/sokoban/shell.js.md) owns concrete responsibilities, state/event contracts, Journal history, validation, and development work.
 
 ## Outer app
 - `main.js` is the UI shell.
@@ -24,9 +24,10 @@ This repo uses an FC/IS split.
 - It can import the `.sok` file as text and hand parsed data to the core.
 
 ## CLI
-- `sokoban/atomic-cli.js` implements the [Atomic CLI](./atomic-cli.md) pattern: callers hold world state externally; the CLI retains none between invocations.
+- Executables live in `bin/` beside their wrappers; reusable libraries they import live in `libs/sokoban/`.
+- `bin/sokoban.js` implements the [Atomic CLI](./atomic-cli.md) pattern: callers hold world state externally; the CLI retains none between invocations.
 - Preserve command/query separation and keep process I/O outside the core.
-- See [Sokoban Atomic CLI](./sokoban/atomic-cli.js.md) for responsibilities, state-piping behavior, output/error contracts, and development work.
+- See [Sokoban Atomic CLI](./bin/sokoban.js.md) for responsibilities, state-piping behavior, output/error contracts, and development work.
 
 ## Boundary rules
 - Core code must stay pure.
@@ -45,7 +46,7 @@ This repo uses an FC/IS split.
 
 ## Development documentation
 - Use a folder's `README.md` as its entry point: purpose, contents/TOC, common commands, and links to detailed docs. Keep component specifications in their authoritative companions rather than duplicating them in READMEs.
-- Use source-file companion names such as `sokoban/core.js.md` and `sokoban/shell.js.md`, beside the source they describe.
+- Use source-file companion names such as `libs/sokoban/core.js.md` and `libs/sokoban/shell.js.md`, beside the source they describe.
 - Title a companion document for the component, such as `Core` or `Shell`, not `TODOs`.
 - Document the whole component: responsibilities, contracts/specification, design decisions, validation, and remaining TODOs.
 - Convert completed TODOs into durable documentation of the resulting behavior, decisions, and checks; do not retain a completed-task ledger as the specification.

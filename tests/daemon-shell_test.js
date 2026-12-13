@@ -1,4 +1,4 @@
-import { requestHandler, snapshotOf, statusOf } from "../sokoban/daemon.js";
+import { requestHandler, snapshotOf, statusOf } from "../bin/sokoban-daemon.js";
 import { moves, init } from "../libs/sokoban/core.js";
 import { sokoban } from "../libs/sokoban/shell.js";
 

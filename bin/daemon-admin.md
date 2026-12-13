@@ -8,7 +8,7 @@ POSIX launcher for Mac/Linux. Resolves the admin source relative to itself, forw
 
 ## Validation
 
-`deno task check-client-cli` invokes this wrapper on Unix. [Admin companion](../sokoban/daemon-admin.js.md) owns command behavior.
+`deno task check-client-cli` invokes this wrapper on Unix. [Admin companion](../bin/daemon-admin.js.md) owns command behavior.
 
 ## TODOs
 

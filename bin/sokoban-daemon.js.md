@@ -2,7 +2,7 @@
 
 ## Responsibilities
 
-Long-running Deno/Cliffy process managing **one independent [Shell](./shell.js.md) component per session ID**, plus HTTP transport and permanently session-bound client identities. The shell remains unchanged and knows nothing about the daemon or other sessions. [daemon.md](../daemon.md) owns the cross-program protocol.
+Long-running Deno/Cliffy process managing **one independent [Shell](../libs/sokoban/shell.js.md) component per session ID**, plus HTTP transport and permanently session-bound client identities. The shell remains unchanged and knows nothing about the daemon or other sessions. [daemon.md](../daemon.md) owns the cross-program protocol.
 
 ## Current contract
 
