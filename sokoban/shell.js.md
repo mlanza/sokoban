@@ -46,5 +46,7 @@ Run `deno task test` and `deno task check-client-cli` from the repo root. The fu
 
 ## TODOs
 
+- DOING [#A] Stamp each newly recorded shell event with a short opaque eventId
+- TODO Preserve existing eventIds during replay and transported-world reconstruction
 - TODO Decide what the shell should expose for event/history inspection
 - TODO Revisit browser-wrapper requirements only when single-session needs justify shell changes

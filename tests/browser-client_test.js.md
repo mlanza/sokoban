@@ -12,4 +12,7 @@ The embedded adapter is compared to a directly hosted shell through move, undo/r
 
 ## TODOs
 
-- TODO Extend transport tests when real daemon attachment and SSE are implemented
+- TODO [#A] Cover daemon SSE frame parsing, event application, eventId deduplication, snapshot replacement, and cleanup with fake fetch
+- TODO [#A] Assert real daemon attachment starts from the existing session snapshot without loading or resetting it
+- TODO [#B] Prove a CLI move updates the attached browser mirror while another session remains unchanged
+- TODO [#B] Prove a browser move updates daemon snapshots and admin atom inspection agrees

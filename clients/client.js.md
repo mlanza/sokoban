@@ -16,6 +16,11 @@ Covers `client.js`, `embedded.js`, and `daemon.js` as one browser-adapter owners
 
 ## TODOs
 
-- TODO Implement real daemon attachment and identity negotiation in tracer 2
-- TODO Add event subscription, lifecycle status, and cleanup for real transport in tracer 3
-- TODO Enable remote writes with the same command contract when supported by the daemon
+- TODO [#A] Replace fixture-only daemon attachment with a real HTTP snapshot transport
+- TODO [#A] Consume daemon SSE frames through fetch streaming without EventSource header limitations
+- TODO [#A] Apply remote events to the local mirror through core world actuation
+- TODO [#A] Deduplicate echoed events by eventId and replace the mirror on snapshot frames
+- TODO [#A] Clean up stream readers, timers, and subscriptions exactly once on close
+- TODO [#B] Enable browser move, navigation, reset, undo, and redo writes with tracked concurrency
+- TODO [#B] Adopt compensating snapshots after stale writes without automatic retry
+- TODO [#B] Refresh browser presence with periodic ping while attached

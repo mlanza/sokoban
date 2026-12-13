@@ -1201,18 +1201,17 @@ Local daemon listing remains priority C; it will cover locally registered daemon
 
 # TODOs
 
-The next work is the browser client seam, driven in the order below. Each tracer bullet ends with checks, visible demo evidence, and a small checkpoint; convert completed tasks into durable component documentation rather than retaining a completion ledger. The first acceptance gate is the Director confirming that embedded play still works. A selectable daemon implementation is not a claim of complete interactive daemon support.
+The next work is interactive daemon-backed browser play, driven in the order below. Each step ends with focused checks and a small checkpoint; component TODO lists own implementation detail, while this list owns cross-program order and acceptance evidence. Embedded selection remains the default and daemon failures never fall back silently. A selectable daemon implementation is not a claim of complete interactive support until its live stream and writes are proved.
 
-- TODO [#A] Browser tracer 1 acceptance: obtain the Director's hands-on confirmation of explicit/default embedded selection, moves, reset, navigation, undo/redo, animation, and solved-level progression before extending remote behavior
-- TODO [#A] Browser tracer 2: select daemon mode from sessionId and apiKey query parameters plus an explicit or documented default endpoint, reject partial configuration, avoid credential logging, and remove the key from the visible URL after reading it
-- TODO [#A] Browser tracer 2: attach the daemon adapter to a real existing session and render its initial snapshot without loading or resetting it; demonstrate the same main.js UI with embedded and daemon-backed clients, marking initial daemon support as read-only until writes and live updates are implemented
-- TODO [#A] Browser tracer 2: define a distinct browser identity with kind browser and mode interactive rather than converting a retained intermittent CLI identity, including how the supplied key authorizes browser attachment and how cross-origin browser requests are supported
-- TODO [#A] Browser tracer 3: implement race-safe snapshot plus SSE subscription, event identity and application, browser-compatible stream authentication, visible connection errors, and cleanup while keeping authoritative shells exclusively in the daemon
-- TODO [#A] Browser tracer 3: demonstrate a CLI move updating an attached browser without reload and prove another daemon session remains unchanged
-- TODO [#A] Browser tracer 4: enable browser moves through authenticated HTTP with explicit async completion and stale-state handling, serialize local submissions, and never automatically retry rejected moves
-- TODO [#A] Browser tracer 4: demonstrate browser moves, CLI snapshots, and final admin atom inspection agreeing on the same board, then play level 1 end to end and verify embedded play still works
-- TODO [#B] Browser follow-up: extend daemon reset, navigation, undo/redo, and solved-level progression only as their remote operations are supported; keep unavailable controls explicitly disabled or rejected
-- TODO [#B] Browser follow-up: implement recovery/resync, presence, and disconnect lifecycle without confusing transport closure with session closure
+- DOING [#A] Stamp newly recorded shell events with eventIds while preserving replayed eventIds
+- TODO [#A] Add daemon SSE streaming with a race-safe initial snapshot and authenticated fetch-compatible delivery
+- TODO [#A] Attach the browser daemon adapter to a real session as a distinct browser/interactive identity
+- TODO [#A] Apply live daemon events to the browser mirror without reload or local authoritative play
+- TODO [#A] Remove apiKey from the visible URL after browser configuration is read
+- TODO [#B] Enable browser moves and supported operations through authenticated HTTP with stale-state handling
+- TODO [#B] Prove CLI-to-browser updates, browser-to-daemon writes, and isolation of another session
+- TODO [#B] Add browser stream recovery, presence refresh, and explicit disconnect lifecycle
+- TODO [#B] Obtain the Director's hands-on confirmation of embedded and daemon-backed play through the same main.js UI
 - TODO [#C] Add a local daemon registry and verify daemon-admin list against two live daemons
 - TODO How is debug inspection authenticated without limiting an authorized full snapshot?
 - TODO [#C] When multiple source files exist, define the daemon files API for listing available source choices, including its endpoint, discovery scope, and response format

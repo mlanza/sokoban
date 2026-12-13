@@ -24,6 +24,6 @@ The client closes on non-cached page exit; pages retained in the back-forward ca
 
 ## TODOs
 
-- TODO Obtain the Director's embedded-play acceptance before extending daemon browser support
-- TODO Display remote connection state and adapt unsupported controls as daemon capabilities arrive
+- TODO [#A] Remove the apiKey query parameter from the visible URL after browser configuration is read
+- TODO [#B] Display remote connection state and adapt unsupported controls as daemon capabilities arrive
 - TODO Revisit page lifecycle cleanup when persistent remote subscriptions exist

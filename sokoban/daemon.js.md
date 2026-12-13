@@ -43,4 +43,8 @@ A full level-1 wrapper demo verifies the end-to-end game path: create a session,
 
 ## TODOs
 
-- TODO Add local daemon registration and discovery listing at priority C
+- TODO [#A] Add an authenticated SSE stream endpoint for interactive session clients
+- TODO [#A] Send a race-safe initial snapshot followed by appended-event or snapshot-fallback frames
+- TODO [#A] Mint a distinct browser identity when a valid session key joins with a browser/interactive declaration
+- TODO [#A] Allow local cross-origin browser requests including authenticated preflight
+- TODO [#C] Add local daemon registration and discovery listing

@@ -12,4 +12,5 @@ Admin full/compact atom projections reveal the same board without mutating canon
 
 ## TODOs
 
-- TODO Add tests for further commands, lifecycle operations, and source selection as exposed
+- TODO [#A] Cover SSE initial snapshot, appended events, snapshot fallback, authentication failure, and stream cleanup
+- TODO [#A] Cover distinct browser identity minting and cross-origin preflight

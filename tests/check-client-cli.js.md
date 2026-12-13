@@ -17,4 +17,5 @@ Then exercise the added lifecycle surface over the wrappers: source-selected cre
 ## TODOs
 
 - TODO Exercise local daemon listing with two daemons at priority C
+- TODO [#B] Add a real-daemon browser-adapter check beside the wrapper checks
 - TODO Extend checks as query operations are added

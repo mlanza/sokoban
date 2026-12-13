@@ -30,7 +30,5 @@ Config has `backend`, `embedded: { file, level, from, to }`, and `daemon: { endp
 
 ## TODOs
 
-- TODO Obtain the Director's hands-on confirmation that embedded selection and play remain correct
-- TODO Attach the daemon adapter to a real session in browser tracer 2
-- TODO Remove API keys from the visible URL and refine credential handling before real daemon attachment
-- TODO Add live state, connection status, and remote writes in later tracers
+- TODO [#B] Obtain the Director's hands-on confirmation that embedded selection and play remain correct
+- TODO [#B] Keep daemon connection failures visible without falling back to embedded play
