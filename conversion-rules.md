@@ -223,6 +223,13 @@ Per collection, `transform.js` in the collection folder:
 - Keep checkers and receipts in ignored `.work/` — evidence for the
   Director, not part of the deliverable. Report what you actually
   ran and its results, plus anything you could not verify.
+- Show breathing: any checker, transformer, download, or other
+  program that can run more than a few seconds must print visible
+  progress as it goes (per file or per level, flushed; stderr for
+  CLIs, stdout for checkers). If the Director cannot tell a program
+  is breathing — some work got done — they do not trust it. Never
+  launch a silent long-running command; bound every flood/queue
+  search to its board rectangle so it cannot wander forever.
 - Solvability/solution checking is out of scope unless asked.
 
 ## 9. Repo hygiene

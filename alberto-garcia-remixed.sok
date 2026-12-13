@@ -1,0 +1,1676 @@
+# Sokoban
+
+## Level 1
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ #### 
+##  # 
+# * ##
+# *$ #
+# .  #
+# # ##
+# @ # 
+##### 
+```
+
+## Level 2
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ #####
+## . #
+#  * #
+# $* #
+#  * #
+###@ #
+  ####
+```
+
+## Level 3
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+   #### 
+  ##  ##
+### $@ #
+#    # #
+# #.** #
+#      #
+########
+```
+
+## Level 4
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  ####    
+### @#####
+# $$$#...#
+# # $    #
+# $ # .  #
+# # #.####
+#     #   
+#######   
+```
+
+## Level 5
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ ##### 
+## @ ##
+#  #  #
+#****.#
+#  #  #
+# $#  #
+#     #
+#######
+```
+
+## Level 6
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  ####   
+  #  #   
+### $####
+#    *  #
+#  $ #  #
+## ###..#
+#  ###  #
+#   @   #
+######  #
+     ####
+```
+
+## Level 7
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+#######  
+#  #  #  
+# $   #  
+#  #.$#  
+## #. #  
+## #.$###
+#   .$. #
+#   #$# #
+### @   #
+  #######
+```
+
+## Level 8
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  ####     
+###..#     
+#  ..#     
+#  ..######
+#@ ####   #
+## $    # #
+# $$ #$   #
+#  ### ## #
+#  # # #  #
+###### #$ #
+    #   $ #
+    #   ###
+    #####  
+```
+
+## Level 9
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  #####   
+  #   ##  
+  #..  #  
+  #..#$#  
+#### # #  
+#    # #  
+#  # # #  
+## @ # ###
+ # ###   #
+ #  # $  #
+ #$  $  ##
+ #  ##### 
+ ####     
+```
+
+## Level 10
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+#####    
+#   #### 
+# ...@ # 
+# $$ #$# 
+###  . # 
+  ## #$##
+   # .  #
+   #$#$ #
+   # .  #
+   ######
+```
+
+## Level 11
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  #####  
+###   ## 
+#   $  # 
+# ##$#.# 
+# # @ .# 
+# #$##.# 
+#  $ #.##
+##      #
+ ####   #
+    #####
+```
+
+## Level 12
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+####   
+# .### 
+# .$ ##
+# .$  #
+# .*  #
+## $$ #
+ ###@ #
+   ####
+```
+
+## Level 13
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+####### 
+#     # 
+# ### ##
+# #..  #
+# $.. @#
+# $## ##
+## #  # 
+## $ ## 
+#  $##  
+#   #   
+#  ##   
+####    
+```
+
+## Level 14
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+#####  
+# . ###
+# .$  #
+# *$$@#
+# .$  #
+# . ###
+#####  
+```
+
+## Level 15
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ ####  
+ #  ## 
+ #@$ # 
+ # $ # 
+ # $ # 
+ # $ # 
+ ### ##
+###...#
+#  ...#
+#  $$ #
+####  #
+   ####
+```
+
+## Level 16
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+####    
+#  #####
+#@$$   #
+#  $.  #
+###*#.##
+ #  . # 
+ #    # 
+ ###### 
+```
+
+## Level 17
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+   ####    
+  ##  ##   
+### $  #   
+#  $ $@#   
+# $   #### 
+### ###  # 
+ #   .   ##
+ #   #.#  #
+ ###   .  #
+   ###  . #
+     ######
+```
+
+## Level 18
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+#####  
+#   ## 
+# $$ # 
+# .# # 
+##.#@##
+# .$$ #
+# .   #
+# # ###
+#   #  
+#####  
+```
+
+## Level 19
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+      ##### 
+  #####   ##
+ ##     #  #
+ #  $## @  #
+ # $$ ###. #
+##$ #    .##
+#  ### ##.# 
+#      ##.# 
+######    # 
+     ###### 
+```
+
+## Level 20
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+   ####    
+  ## .#####
+ ##  $    #
+##  $.# @ #
+#  $ ######
+#.$ ##     
+#  ##      
+#.##       
+###        
+```
+
+## Level 21
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  ####   
+###  ####
+#       #
+#  $$#  #
+## #@$ ##
+#  ### # 
+#  ... # 
+######## 
+```
+
+## Level 22
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+#######
+#     #
+#$$$$ #
+#   #.#
+# #.#.#
+#.#*#.#
+#.#.# #
+#.#   #
+# $$$$#
+# @   #
+#######
+```
+
+## Level 23
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+######       
+#..  ######  
+#.. *  @  #  
+#..  ####$#  
+####    # #  
+   # #  # #  
+   # $$## #  
+ ##### ## #  
+ #   #  # #  
+ #      # ## 
+ #  ##  #  # 
+ ## $ ##  $##
+  #  $ # #  #
+  ##        #
+   ##  ######
+    ####     
+```
+
+## Level 24
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ ####  
+ #  #  
+ # $#  
+ #  #  
+## $#  
+#   ## 
+# #$.# 
+# .$.##
+## #. #
+ # @  #
+ # #  #
+ #   ##
+ ##### 
+```
+
+## Level 25
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ ########
+ #  #   #
+ #  $ $ #
+ #  $   #
+## ######
+#  #..## 
+# $$.  # 
+##  .. # 
+ ## # ## 
+  # @ #  
+  #####  
+```
+
+## Level 26
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ ######
+##  . #
+#  .#.#
+#   . #
+## ## #
+ #$$  #
+ #   ##
+ ###  #
+ # $$ #
+ # @  #
+ ######
+```
+
+## Level 27
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+   #######
+####     #
+#  ... $ #
+#  .  # ##
+# ##### # 
+# #   # # 
+#   $ # # 
+###$# # # 
+#   $   # 
+# @ ##  # 
+######### 
+```
+
+## Level 28
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+   ####  
+   #  #  
+####  #  
+#...  #  
+# ## ##  
+# ##  #  
+#  @ $#  
+## #  ###
+#  ##$  #
+# $     #
+#  ######
+####     
+```
+
+## Level 29
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+###### 
+#    # 
+# ## # 
+# #. # 
+#  . # 
+## *$##
+ # *  #
+ #$*  #
+ # ## #
+ # @  #
+ ######
+```
+
+## Level 30
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  ####        
+###  ####     
+#..     ##    
+#...# #  ###  
+#..## #  $ ## 
+#.   .# $ $ ##
+#. ## #$ $ $@#
+## ## # $ $ ##
+ # ## #  $ ## 
+ #    $   ##  
+ #  #######   
+ ####         
+```
+
+## Level 31
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ #####      
+ #   ##     
+ # $  ##### 
+ #  $ $   ##
+## $ $ $   #
+#  ####### #
+#  ...@... #
+############
+```
+
+## Level 32
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+    ####   
+    #  ####
+    #.    #
+  ###.##  #
+  #  ..# ##
+  #    # # 
+### #### ##
+# $ $@$   #
+#   #$#   #
+#####   ###
+    #####  
+```
+
+## Level 33
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+######## 
+#  .#  # 
+#  .#  # 
+#@ .# $# 
+## .#  # 
+ # ##$ ##
+ #   $  #
+ # ###  #
+ #  ## ##
+ ##$##  #
+ #      #
+ #   #  #
+ ########
+```
+
+## Level 34
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ #######
+ #     #
+ #@$ $ #
+### #$##
+#   # # 
+#   $ # 
+##$## # 
+#   # ##
+# # #  #
+# . $. #
+#.#.#.##
+# .   # 
+####### 
+```
+
+## Level 35
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+####   #####
+#  #####   #
+# $$       #
+#  ###### ##
+## #    # # 
+ # #    # # 
+## ## #.  # 
+# $   #. ## 
+#   # @. #  
+##########  
+```
+
+## Level 36
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+#########
+#       #
+#@$ $ $ #
+#### #  #
+#  #$#$##
+# ...  # 
+# ..*# # 
+##     # 
+ ####### 
+```
+
+## Level 37
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ #####       
+ #   ####    
+##  $ @ #    
+#  $$$# #####
+# $$ $  #   #
+# $  ## #   #
+#   ##  #   #
+######...  ##
+     #.#.  # 
+     #...  # 
+     ####### 
+```
+
+## Level 38
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  ###############  
+### . $  .  $   ###
+#   #   ###   #   #
+# ####$## ##$#### #
+# #  # #   # #  # #
+# #  # #   # #  #.#
+# #### ## ## #### #
+#  # $. ### . ##  #
+#  $ .$. @ .$. $  #
+#  ## . ### .$ #  #
+# #### ## ## #### #
+#.#  # #   # #  # #
+# #  # #   # #  # #
+# ####$## ##$#### #
+#   #   ###   #   #
+###   $  .  $ . ###
+  ###############  
+```
+
+## Level 39
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+###################
+#        *        #
+# #######$####### #
+#   #     #   #   #
+# # # # #$# # # # #
+# # # # # # # # # #
+# # # # # # # # # #
+# # # # #.# # # # #
+# # # # .+.   # # #
+# # # #$#.### # # #
+# # #   # #   # # #
+# # ###$# # ### # #
+# #   # # # #   # #
+# ###   # #   ### #
+# #######$####### #
+#                 #
+###################
+```
+
+## Level 40
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+         ####  
+      ####  #  
+    ### $   #  
+#####     # ## 
+#   #  #$##  # 
+# $   $#     ##
+##$##  ##$##  #
+#  # ##    #  #
+# $### .. @   #
+#  #   . ######
+# $#....##     
+#  #.####      
+# $#.#         
+#    #         
+######         
+```
+
+## Level 41
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ #######    
+##     ##   
+#  # $  #   
+# $ $$# #   
+## # $  ### 
+ #   ## . # 
+ #####  . ##
+     # #.  #
+     #  .  #
+     #  .@ #
+     #######
+```
+
+## Level 42
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  ####          
+  #  #          
+  #  #          
+  #  ###        
+  ##$$ ####     
+  #  #    #     
+  #   $## ######
+ #### $ # #....#
+ #  # #     .  #
+ #     # ## .  #
+##$### # #######
+# $      #      
+#   ## @ #      
+##########      
+```
+
+## Level 43
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ ########### 
+ #         # 
+ #.# $ $ $ # 
+##.####### ##
+# .$ $ $ *  #
+#..      #  #
+##.####### ##
+ #    @    # 
+ ########### 
+```
+
+## Level 44
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+               #######
+    ####### ####  *  #
+    #  *  ###  # .   #
+#####       $* ## # ##
+#     #$#####   # #  #
+# #####   $ # $ #   .#
+# #   # $ # #.###$##.#
+#  $    #   # $ *  #.#
+###$### ### *  .#. #.#
+  #     # ##### @  #.#
+  #######     ########
+```
+
+## Level 45
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+########## 
+#   ##   # 
+#  .....$##
+## $ $ $$ #
+## ####  @#
+#   # #####
+# $ #      
+## .#      
+ #$ ##     
+ # . #     
+ #$  #     
+ # .##     
+ ####      
+```
+
+## Level 46
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+########
+#      #
+# *..###
+#  $$$ #
+#.$... #
+#  $$$ #
+# *..###
+#    $ #
+###$**.#
+#@     #
+########
+```
+
+## Level 47
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+     #####     
+######   #     
+#        #     
+#  $$##$###### 
+## # ## # #  ##
+ # #  @ ###   #
+ # $$##$#. .# #
+ #   # $   .  #
+ ###   ###..# #
+   ##### # .. #
+         ######
+```
+
+## Level 48
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+     ####      
+#### #  #      
+#  ###@ #      
+#   .   #      
+#....# ####    
+#  # #$$  ##   
+#... # $$  ##  
+#    #  $$  ## 
+#.. ###  $$  ##
+##  # ##  $$  #
+ ####  ##     #
+        ##  ###
+         ####  
+```
+
+## Level 49
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+          ####       
+          #  ####### 
+         ##        # 
+         #  #### $ # 
+     #####  . ###$ # 
+     #  ## ## #  $ # 
+     # $  $ # # $$ ##
+#### #  #   # # $   #
+#  ####  #### #     #
+# $      ###. #######
+#  #######  . #      
+## ###    ...##      
+#       # ..##       
+#   # # @ .##        
+#####   ####         
+    #####            
+```
+
+## Level 50
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+   #####    
+ ###   #    
+ # $$$ #### 
+ #        # 
+ ### $$$  # 
+   #   ## # 
+ ##### ## # 
+ #  #.  # # 
+##  ..# # # 
+#    ...# # 
+#   #.  # # 
+###### ## ##
+    #    $ #
+    # @#   #
+    #  #####
+    ####    
+```
+
+## Level 51
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+#####           
+# ..#    #####  
+# .####  #   #  
+##... #### #$###
+#..#$$  ##  $  #
+# .   #$###    #
+#  ## # @ # # ##
+##### # #   # # 
+    # # $  ## ##
+    # # # $ #$ #
+    # $  #     #
+    #    #  ####
+    #########   
+```
+
+## Level 52
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+#####          
+#   ##         
+#  $ ##        
+## $  #        
+ # $$ ####     
+ #  $ #  ##### 
+ ## $  * #   ##
+  ## ##  #    #
+   # ##@###.. #
+   # # *   .. #
+   # #   ##..##
+   # #####   # 
+   #         # 
+   ########### 
+```
+
+## Level 53
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ ########      
+ #  #  .#      
+ #  $*# ###    
+ #  #   * #####
+ #$##   #     #
+ # ####  $*#  #
+## #  #. #   ##
+#  *  ##### @# 
+#   # ##  # ## 
+#####    .# #  
+  #    # *  #  
+  # ##*# #  #  
+  #  #   ####  
+  ##   ###     
+   #####       
+```
+
+## Level 54
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+    #####         
+   ## . ####      
+  ##  .    #####  
+ ##  $.# #$    ###
+ #   ###    # @  #
+ # $ # #  ###$#  #
+##$######### ...##
+#  ##   #    #  # 
+#       #  # # ## 
+##### #### # # #  
+    # ##   # # #  
+   ##$##...# # #  
+   # $    ## # #  
+   # #### ##$# #  
+   #      # $  #  
+   ########    #  
+          ######  
+```
+
+## Level 55
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+##########       
+#   ##...#####   
+# # #   .#   #   
+# $ #$# .    #   
+###   * ### #####
+ #  #######     #
+ #    ####   # @#
+ # ##   *  # # ##
+## # $ ### * $*# 
+# *  #  #  $## # 
+# ## #  #   #  # 
+#       ## ## ## 
+#####  ###    #  
+    #### ######  
+```
+
+## Level 56
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ #####        
+ #   ####     
+ #$# #  ##### 
+ #     ...  # 
+ #$####.##  # 
+## # ... # ###
+# $  ### #   #
+# ##$# # #   #
+#    ###$## ##
+####  *     ##
+  # $ # ###  #
+  # # @ # #$ #
+  #   ### #  #
+  #####   ####
+```
+
+## Level 57
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  ##### ####
+  #   ###  #
+  # .   $* #
+  ## ####  #
+   # # .# ##
+   # #. .  #
+   # # .#  #
+#### ## $ ##
+# @#  #.### 
+# $$  # #   
+#  #  # #   
+# $#### ##  
+#      $ #  
+######   #  
+     #####  
+```
+
+## Level 58
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+        #########
+        #  ##   #
+        #  @  $ #
+#########. # ####
+#   ##  ##.  #   
+#     $  ##  #   
+##$### $  ## ##  
+ #   ## $  #  ## 
+ #  $ ## $     # 
+ ##  $ ##  #...# 
+  ##  $ ####.#.# 
+   ##  $  # ...# 
+    #  ##   #### 
+    #########    
+```
+
+## Level 59
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+#########  
+# ..... #  
+# .#### #  
+##.#  #$## 
+ # #     ##
+ #    #$$ #
+ # #### # #
+ #    # $ #
+ ## #   $ #
+  #   $$# #
+  ##### @ #
+      #####
+```
+
+## Level 60
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+       #### 
+########  ##
+# $   $    #
+#   $ $ $  #
+# $###### ##
+#....+....# 
+######### ##
+ #         #
+ #  $ $ $  #
+ #  ########
+ ####       
+```
+
+## Level 61
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ ####  
+ #  #  
+ #  ###
+ # *  #
+ # *  #
+ # #  #
+## * ##
+# $* # 
+#  + # 
+###### 
+```
+
+## Level 62
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+####      
+# .###    
+# .. ##   
+# *#  ####
+#..## $  #
+##.$  $# #
+#  #$  # #
+# *#  $# #
+# .#$  # #
+# .$  ## #
+#####@#  #
+   #  # ##
+   # $  # 
+   #  ### 
+   ####   
+```
+
+## Level 63
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ ######      
+ #    #      
+ # ## ###### 
+ #$#   # @ # 
+ # $   $ # # 
+## #####$$ # 
+#  #...# # # 
+#   $$.  # # 
+###.... .# # 
+  #.###$## ##
+  #   #     #
+  ### #$##$ #
+    #      ##
+    ######## 
+```
+
+## Level 64
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  #######    
+ ##     #    
+ #  $ $ #####
+ # $ $  #   #
+##### $ #.$ #
+#   ### #.$ #
+# $   @ #.$##
+##$##$# #. ##
+ # # $.. .  #
+ # #  ..##$ #
+## ###  ##  #
+#  ..########
+#  ..$ $ #   
+###..    #   
+  ########   
+```
+
+## Level 65
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ ######       
+ #    ######  
+ # ## $ #  ###
+ # $       $ #
+## # #### ## #
+#  # $  #.#  #
+#  $$## #.#.##
+####  # #.# # 
+##    # # # # 
+# $  # $ .  # 
+#  $ #  $## # 
+#  # ##$ #. ##
+## . ... #.$ #
+ #####  ##.  #
+     ##### @ #
+         #####
+```
+
+## Level 66
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+       ####### 
+      ##     ##
+      #  $$#  #
+  ##### $ $ $ #
+  #   #  #    #
+  #   $ #######
+#####$#$.#  #  
+#   .. $.#$ #  
+# $ #. #    #  
+## *.#..  ###  
+ #  *.# .##    
+ ### *.#.###   
+   #  *  $ #   
+   ##  # @ #   
+    ########   
+```
+
+## Level 67
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+    #######     
+    # .   #     
+#####.+. $###   
+#   ##.#    ### 
+#   $  #*#    ##
+# #$#$##  *#   #
+#   $ ####  *# #
+#   # #  ###   #
+##### #   #  *##
+   ## ##### #  #
+   #      #  * #
+   # **## ##   #
+   ###   *  *###
+    #  #  ## #  
+    #    ##  #  
+    ####    ##  
+       ######   
+```
+
+## Level 68
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+      #####     
+     ##   ####  
+    ##  $    ###
+    #  $ # $   #
+    # $ ### $# #
+#####$###### $ #
+#   # #   .#   #
+# # # # . .## ##
+#   # ## #  #  #
+###  . # +. .  #
+ #  ## # #. #  #
+ # $$  # #. ####
+ #  #    ####   
+ ######  #      
+      ####      
+```
+
+## Level 69
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+####   
+#  ####
+# $$  #
+#.....#
+# $$$ #
+# *+* #
+# $$$ #
+#.....#
+# $$$ #
+###   #
+  #####
+```
+
+## Level 70
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+       ######    
+   #####    #####
+   #   * ##     #
+   # ##  ...# # #
+   #   *###.#  @#
+ ### ##    .   ##
+ # $$## ###### # 
+ # $ #  #    # # 
+ #   # ## *  # # 
+#### # ### # # # 
+# $  #.*   # # # 
+# #   *# $ # # ##
+#   ## # ### #  #
+###### #     $* #
+    # *  #####  #
+    #    #   ####
+    ######       
+```
+
+## Level 71
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+#####   #####
+# . #   #   #
+# .$##### # #
+# .       * #
+##.####### ##
+ #   ##  # # 
+ # #  $  # # 
+ # ## #  # # 
+ #  # ## # ##
+ ##@$$#  #  #
+ #  # #  *  #
+ # ## #  #  #
+ #    #######
+ ######      
+```
+
+## Level 72
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  #########        
+  #       #   #####
+  # ##### #####   #
+### #  #       .# #
+#   # $#$## # # # #
+# ###     #   # @ #
+#  ##$ ## *  ## ###
+##     #####*#.. # 
+## #$####  # #.. # 
+#  #  $    #  .. # 
+# $$  # ## #  #### 
+#  ## # #  ##   #  
+#####   #    *# #  
+    #########   #  
+            #####  
+```
+
+## Level 73
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+     ##### ####   
+    ##   ###  #   
+    #  #...   #   
+#####$##.#.#  ####
+#   # # ...# #   #
+# $ #.  @  #*  $ #
+# $ # ####   ## ##
+#   # #  ###* # # 
+### $ ####    # # 
+ ##$###  #  # # # 
+ #  #    ## # # # 
+ #   $#     # # # 
+ ###    ###  $  # 
+   ###  # ###$# # 
+     ####   #   # 
+            ##### 
+```
+
+## Level 74
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ #  ####### ### ###  ### ###  # 
+ #### #   ### ### #### ### #### 
+ #  # #   # # #   #  #  #  #  # 
+ #  # #   # # #   #  #  #  #  # 
+ #### #   ### ##  ####  #  #  # 
+ #  # #   # # #   # #   #  #  # 
+ #  # #   # # #   # ##  #  #  # 
+##  # ### ### ### #  #  #  #####
+#         #                 .  #
+#  #          @             .  #
+##.#########################.###
+ #.#   #  *  #  *  #  *  # $.###
+##.  $ #     #     #     #  .  #
+# .## ## ## ## ## ## ## ## ##$ #
+# .## ## ## ## ## ## ## ## ##  #
+#  ## ## ## ## ## ## ## ## ##$ #
+#  ## ## ## ## ## ## ## ## ##  #
+#  ## ## ## ## ## ## ## ## ##$ #
+#  ## ## ## ## ## ## ## ## ##  #
+#   #   $ #   $ #   $ #   $ #$ #
+#   # $.  # $.  # $.  # $.  #  #
+################################
+```
+
+## Level 75
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+#######
+#  *  #
+# $*  #
+#  * ##
+##.@.##
+## *  #
+#  *$ #
+#  *  #
+#######
+```
+
+## Level 76
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+          ##### 
+  ####  ###   # 
+###  ####  .. ##
+#    #  # #..  #
+#  $ #  $ #..  #
+## # # ###### ##
+ # $ # #      # 
+ ## $  #   #  # 
+  ## $ ###   ## 
+   ##      #$#  
+    ###### @ #  
+         #####  
+```
+
+## Level 77
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+        ######## 
+#########  ##  # 
+#  #    #  ..  # 
+# $  $$ # ..#  # 
+#  ###  #..   ## 
+## # # ## ### #  
+#  ###  # # # #  
+# $$  $ # # # ###
+#    #    # #   #
+####$######## # #
+  # .           #
+  # @ #######  ##
+  #####     #### 
+```
+
+## Level 78
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+    ###############
+  ###   #     *   #
+###   # * ## # ## #
+#   ####    *#  # #
+# ###   *### #  # #
+#  #   # ### ##   #
+##   #*  $ #  ### #
+#  #   ###    ##  #
+# ### ###+### #  ##
+#* # *  #   # # ## 
+#       # #  *  ## 
+# #  # *  #####* # 
+# #*#####  ###   ##
+# # *   ##*    #  #
+#    #  *   # *   #
+####   ####   #####
+   #####  #####    
+```
+
+## Level 79
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  ####### 
+###  #  # 
+#  $    # 
+#@$ $ # # 
+#####.# # 
+# $   # # 
+#.##..# # 
+#   . # ##
+#  ..##  #
+## ####$ #
+# $   $  #
+#   #   ##
+######### 
+```
+
+## Level 80
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+     ####        #########
+######  ##########...    #
+#   $   #       ##...  $ #
+#  #### # ####$ $  # ##.##
+## ###     $    #$ #  # # 
+ #     $ ######       # # 
+ #*# $####    ######.## # 
+ # #  #    #$$ # $  . # # 
+ # ####$##   # # ## # # # 
+ #    $  # #$# # ##   # ##
+ #$ # #  # .*. *    ###  #
+ #  #   $##.#. #$## #.   #
+ ######  $ .+. #  # #    #
+      #  #  # ##$ $ # ####
+      #######  .  ### ##  
+            #  #$ #..  #  
+            ####  # .  #  
+               ######  #  
+                    ####  
+```
+
+## Level 81
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+    ####   
+#####  ####
+# $ $$    #
+# # .*..# #
+# #..*. # #
+# @  $$ $ #
+####  #####
+   ####    
+```
+
+## Level 82
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ ####       #####
+ #  #########   #
+ #            $ #
+## ########### ##
+#  #  #      # # 
+#  .* #    # # # 
+#  #  ### $ $# # 
+#### #### ## # ##
+  ## #  $ # $ $ #
+ ##  # $#$#  #  #
+ #.. .. @ ##    #
+ #..$############
+ #.. #           
+ #####           
+```
+
+## Level 83
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+ ########### 
+ #  ##  #  # 
+ #      $  # 
+ # $##$##$ ##
+ ## #  .#. .#
+  # # ..#   #
+  #  $ ###$##
+ ## $ ## .  #
+## $ $ # .$ #
+#  $   #.#$##
+# $# $#. . # 
+#     #.   # 
+######. .#$# 
+     # . @ # 
+     ##. ### 
+      ####   
+```
+
+## Level 84
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+  ########  
+  #  #   #  
+  #  $ #$## 
+### $#  $ # 
+#    $ #$ # 
+# $  #    # 
+##$###### # 
+#  # ...# # 
+#  . *..# # 
+##### #@# # 
+   #  ###.##
+   # *.  * #
+   #  ##   #
+   #########
+```
+
+## Level 85
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+   #########    
+   #  ##   #    
+   # *   * #    
+   #  ### ##### 
+  ###  #      # 
+ ## @  # $# #$# 
+ #  #  #  $ $ # 
+## ### ##  $  # 
+#   #   # $ $ ##
+#  ...  #$# #$ #
+## ...###      #
+ ##...#   ######
+  ## ## ###     
+   #    #       
+   ######       
+```
+
+## Level 86
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+####             
+#  ###########   
+# *          ##  
+#  ########$  ## 
+## #     #  $  ##
+ # ##### # # $  #
+ # #   # # ## $ #
+ # # # ###$###  #
+ # # * @ .  ##$ #
+ # ## ###..  #  #
+ # #  ####.. #$ #
+ # # *   ##..#  #
+ # #  #  ###.#$ #
+##.#### ## ###  #
+# *      #   ####
+#   ###$ #       
+##### #  #       
+      ####       
+```
+
+## Level 87
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+        ####    
+     ####  ###  
+    ##       ## 
+    #  $  # $ # 
+    # #$# #$$ ##
+    # . # #    #
+    ##*## #    #
+ #####  # ######
+##  ..  # #     
+#  ..   # #     
+# ..$   # #     
+## #$#### ##    
+#  #. @  $ #    
+#    ###   #    
+#  ### #####    
+####            
+```
+
+## Level 88
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+   ####     
+   #  ##    
+  ## $ ##   
+ ##  .$ ##  
+## . $.$ ## 
+#.*# .$.$ ##
+#  # $.$.$@#
+#  # .$.$ ##
+#  * $.$ ## 
+#..# .$ ##  
+#  # $ ##   
+# .#  ##    
+#######     
+```
+
+## Level 89
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+         #####           
+   #######   #   ####    
+#### $  $ $# # ###  ###  
+# $  #  # $  # #      ###
+# # $  $  # ## # ...#   #
+#   #  #  $  # #  #   @ #
+# $   $  ### # ##   # ###
+### $ #  $ # #  #### $ # 
+  ### $  # # #   ## *  # 
+    ### $  # #  ## *  ## 
+  ######## # # ## $  ##  
+  #     #  # ### * .##   
+  #     .... ## *  ##    
+  # ########## $  ##     
+  # #      ## * .##      
+ ##.######## *  ##       
+ #  #. . . . . ##        
+ #       $#...##         
+ #######  #####          
+       ####              
+```
+
+## Level 90
+:: Source: https://u.pcloud.link/publink/show?code=XZltAWkZXOvJQpySkOQ4OgVcPPUPDhtJQ8t7
+
+``` text
+     ####      
+######  ###### 
+#   ## .     ##
+# $   ..##$$  #
+## ####.#  $$ #
+ # # $ $#   $ #
+## #.+. #  $$ #
+#  #.#.###$$  #
+# * ...# #   ##
+#  ##  # ##### 
+########       
+```
