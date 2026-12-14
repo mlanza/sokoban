@@ -91,3 +91,27 @@ Deno.test("subscriptions and transported worlds preserve plain checkpoint state"
   assertReplay(seed, checkpoint);
   unsubscribe();
 });
+
+Deno.test("plural move composes as one event and rejects whole when any step is off", async () => {
+  const seed = init({ file: "./level-data/levels.sok", from: 1, to: 1 });
+  const game = sokoban(seed, load);
+  await _.act(game, { type: "load" });
+  const loaded = _.deref(game);
+  const eventsBefore = loaded.events.length;
+  _.act(game, { type: "move", details: { directions: ["up", "right"] } });
+  const moved = _.deref(game);
+  assert(moved.events.length === eventsBefore + 1, "Plural move records exactly one event.");
+  assert(JSON.stringify(moved.events.at(-1).details) === JSON.stringify({ directions: ["up", "right"] }), "The realized event mirrors the command directions.");
+  assertReplay(seed, moved);
+  _.act(game, { type: "undo" });
+  assert(_.deref(game) === loaded, "One undo steps back the whole plural command.");
+  let blockedError;
+  try { _.act(game, { type: "move", details: { directions: ["left", "up"] } }); } catch (error) { blockedError = error; }
+  assert(blockedError instanceof RangeError, "A blocked step rejects the plural move whole.");
+  assert(_.deref(game) === loaded, "A rejected plural move applies nothing.");
+  let invalidError;
+  try { _.act(game, { type: "move", details: { directions: ["up", "sideways"] } }); } catch (error) { invalidError = error; }
+  assert(invalidError?.message === "Invalid move direction: sideways", "An invalid direction rejects the plural move.");
+  assert(_.deref(game) === loaded, "An invalid plural move applies nothing.");
+  assert(_.redoable(game), "Rejected plural moves preserve redo.");
+});

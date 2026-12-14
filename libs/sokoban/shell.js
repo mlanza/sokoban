@@ -41,18 +41,33 @@ function applyWorldEvent(self, event) {
 }
 
 function move(self, details) {
-  const { direction } = details;
-  if (moveByDirection[direction] == null) {
-    throw new Error(`Invalid move direction: ${direction}`);
+  const plural = Array.isArray(details?.directions);
+  const directions = plural ? details.directions : [details?.direction];
+  if (plural && directions.length === 0) {
+    throw new Error("Move requires at least one direction.");
+  }
+  for (const direction of directions) {
+    if (moveByDirection[direction] == null) {
+      throw new Error(`Invalid move direction: ${direction}`);
+    }
   }
   const state = deref(self);
   if (state.board == null) {
     throw new Error("No board loaded.");
   }
-  const event = { type: "moved", details: { direction } };
-  if (applyEvent(state.board, event) === state.board) {
-    return state;
+  // Compose the whole command against the board first: any blocked step rejects a plural move whole, before anything is recorded.
+  let board = state.board;
+  for (const direction of directions) {
+    const next = applyEvent(board, { type: "moved", details: { direction } });
+    if (next === board) {
+      if (plural) throw new RangeError("Move made no change.");
+      return state;
+    }
+    board = next;
   }
+  const event = plural
+    ? { type: "moved", details: { directions: [...directions] } }
+    : { type: "moved", details: { direction: directions[0] } };
   return applyWorldEvent(self, event);
 }
 

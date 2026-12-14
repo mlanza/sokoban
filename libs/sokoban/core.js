@@ -477,8 +477,11 @@ export function checkpointWorld(state) {
 }
 
 // Board reduction handles movement; world reduction owns selection and reset.
+// A moved event mirrors its command: singular direction (legacy) or a directions array composed as one transition.
 export function actuate(state, event) {
-  return event?.type === "moved" ? applyMove(state, event.details.direction) : state;
+  if (event?.type !== "moved") return state;
+  const { direction, directions } = event.details ?? {};
+  return applyMoves(state, directions ?? (direction == null ? [] : [direction]));
 }
 
 export function replay(seed, events = []) {
