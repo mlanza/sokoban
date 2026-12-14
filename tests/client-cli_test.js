@@ -167,6 +167,7 @@ Deno.test("client CLI sends status queries to the queries route without concurre
 
 Deno.test("session verb supplies the mode: new creates, join requires an id", function () {
   assert(JSON.stringify(sessionIntentOf({ from: 2 }, "new")) === JSON.stringify({ mode: "new", source: { from: 2 } }), "Expected session new to create with source choices.");
+  assert(JSON.stringify(sessionIntentOf({ levelDataDir: "./level-data", file: "boxxle.sok" }, "new")) === JSON.stringify({ mode: "new", source: { file: "boxxle.sok", levelDataDir: "./level-data" } }), "Expected session new to carry the level-data directory as a source choice.");
   assert(JSON.stringify(sessionIntentOf({ sessionId: "s1" }, "join")) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: null }), "Expected bare session join to mint a new identity.");
   assert(JSON.stringify(sessionIntentOf({ sessionId: "s1", apiKey: "k" }, "join")) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected session join with key to reuse the retained identity.");
   for (const [options, mode, expected] of [

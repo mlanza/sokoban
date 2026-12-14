@@ -152,7 +152,7 @@ try {
   assert(JSON.stringify(JSON.parse(afterInspection.stdout)) === JSON.stringify(current), "Admin compaction must leave the shell and its events unchanged.");
   console.log("PASS: admin --atom / --compact expose shell state without mutating it");
 
-  const sourced = await runClient(port, ["session", "new", "--from", "2", "--to", "3", "--level", "3"]);
+  const sourced = await runClient(port, ["session", "new", "--level-data-dir", "./level-data", "--file", "boxxle.sok", "--from", "2", "--to", "3", "--level", "3"]);
   assert(sourced.code === 0, `Source-selected session failed: ${sourced.stderr}`);
   const sourcedData = JSON.parse(sourced.stdout);
   assert(sourcedData.state.level === 2 && sourcedData.state.from === 2 && sourcedData.state.to === 3, "Wrapper --from/--to/--level must select the requested window and starting level.");

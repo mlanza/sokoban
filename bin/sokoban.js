@@ -1,6 +1,7 @@
 #!/usr/bin/env -S deno run --allow-read --allow-net
 
 import { Command, ValidationError } from "jsr:@cliffy/command";
+import { isAbsolute, join } from "node:path";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import * as core from "../libs/sokoban/core.js";
@@ -293,11 +294,16 @@ try {
   const init = cli
     .command("init <n:number>", "Choose a level, read and load its source text (recording the loaded event), and print the loaded world state as JSON.")
     .option("-f, --file <file:string>", "Read level text from a file path or URL; otherwise read stdin.")
+    .option("--level-data-dir <dir:string>", "Resolve a relative --file against this directory instead of the working directory.")
     .option("--from <from:number>", "Keep levels from this 1-based index, inclusive.")
     .option("--to <to:number>", "Keep levels through this 1-based index, inclusive.")
     .action(async function (options, level) {
-      const text = await readText(options.file ?? null);
-      const seed = core.init({ file: options.file ?? null, level: level - 1, from: options.from ?? null, to: options.to ?? null });
+      const file = options.file == null ? null
+        : options.levelDataDir != null && !/^https?:\/\//.test(options.file) && !isAbsolute(options.file)
+          ? join(options.levelDataDir, options.file)
+          : options.file;
+      const text = await readText(file);
+      const seed = core.init({ file, level: level - 1, from: options.from ?? null, to: options.to ?? null });
       const fromText = { load: async function () { return { levels: core.structureSok(parse(text)).levels }; } };
       const $s = shell.sokoban(seed, fromText);
       await _.act($s, { type: "load" });

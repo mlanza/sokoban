@@ -110,7 +110,7 @@ These are not daemon launch args.
 They are client-side session inputs that the client sends when it asks for a session.
 The client is responsible for deciding which source window to request from the daemon.
 The daemon is responsible for loading and running the requested source.
-For now, the daemon is assumed to own all source files. Source paths resolve on the daemon's machine, relative to its working directory, not on the client's machine.
+For now, the daemon is assumed to own all source files. Source paths resolve on the daemon's machine: a relative `file` resolves against the working directory unless the session request names `levelDataDir` (the client's `--level-data-dir`), against which it resolves instead; absolute paths and URLs are used as given. Omitting both keeps the default `./level-data/boxxle.sok` resolution.
 A files API for listing available source-file choices is deferred until multiple source files exist. The MVP uses the single known source file by default; clients do not upload files.
 
 ### Example daemon launch

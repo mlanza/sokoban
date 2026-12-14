@@ -94,7 +94,8 @@ function sessionGroup() {
     .description("Session lifecycle, by explicit verb: session new creates and loads a session; session join attaches to an existing one. With -i, the chosen verb attaches the interactive TUI instead of one intermittent operation.");
   group
     .command("new", "Create and load a new session; prints credentials, state, and concurrency.")
-    .option("--file <path:string>", "Source file path resolved by the daemon.")
+    .option("--file <path:string>", "Source file path resolved by the daemon (against --level-data-dir when given, else the daemon's working directory).")
+    .option("--level-data-dir <path:string>", "Directory the daemon resolves --file against. Omit to keep the current default resolution.")
     .option("--from <from:number>", "First level of the requested range (1-based, inclusive).")
     .option("--to <to:number>", "Last level of the requested range (1-based, inclusive).")
     .option("--level <level:number>", "Starting level (1-based) within the requested range.")

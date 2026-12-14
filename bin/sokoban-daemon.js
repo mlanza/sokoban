@@ -2,6 +2,7 @@
 
 import { Command } from "jsr:@cliffy/command";
 import { createHash } from "node:crypto";
+import { isAbsolute, join } from "node:path";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import { init } from "../libs/sokoban/core.js";
@@ -121,12 +122,19 @@ function sourceOf(body) {
   if (source.file != null && (typeof source.file !== "string" || source.file === "")) {
     return { error: errorEnvelope(400, "invalid-arguments", "Source file must be a non-empty path.") };
   }
+  if (source.levelDataDir != null && (typeof source.levelDataDir !== "string" || source.levelDataDir === "")) {
+    return { error: errorEnvelope(400, "invalid-arguments", "Source level-data-dir must be a non-empty path.") };
+  }
+  const file = source.file ?? "./level-data/boxxle.sok";
+  const resolvedFile = source.levelDataDir != null && !/^https?:\/\//.test(file) && !isAbsolute(file)
+    ? join(source.levelDataDir, file)
+    : file;
   const from = source.from ?? 1;
   const to = source.to;
   if (from < 1 || (to != null && (to < 1 || to < from)) || (source.level != null && source.level < 1)) {
     return { error: errorEnvelope(400, "invalid-level-selection", "The requested range or starting level is invalid.") };
   }
-  return { source: { file: source.file ?? "./level-data/boxxle.sok", from: source.from ?? null, to: source.to ?? null, level: source.level ?? null } };
+  return { source: { file: resolvedFile, levelDataDir: source.levelDataDir ?? null, from: source.from ?? null, to: source.to ?? null, level: source.level ?? null } };
 }
 
 async function createSession(registry, daemonId, endpoint, body = {}, now = () => Date.now()) {
