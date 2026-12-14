@@ -5,6 +5,7 @@ import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import * as core from "../libs/sokoban/core.js";
 import load from "../libs/sokoban/load.js";
+import { parse } from "../sok/parse.js";
 import * as shell from "../libs/sokoban/shell.js";
 
 async function readText(file) {
@@ -100,14 +101,9 @@ function commands() {
     ? "State-changing operations. Pipe state into commands to get new state."
     : "State-changing operations. Pipe state into commands to get new state.");
 
-  group
-    .command("load", "Read the level collection, activate the selected level, and print the updated world state as JSON.")
-    .action(function () {
-      return cmd(async function($s){
-        await _.act($s, {type: "load"});
-      });
-    });
-
+  // No load command: loading is initialization, performed inside `init`
+  // (which still dispatches the shell's internal load, recording the
+  // loaded event) rather than a step the caller pipes between invocations.
   group
     .command("reset", "Reset the current game state and print the updated world state as JSON.")
     .action(function () {
@@ -299,16 +295,21 @@ try {
     .description("Get started by reviewing the legend, then choosing a level.\nUse commands to change 🤚 state. Use queries to inspect 👀 it.\nWritten for humans and robots alike.\nUse --agent for machine-run invocations.");
 
   const init = cli
-    .command("init <n:number>", "Choose a level from source text and print its world state as JSON.")
-    .option("-f, --file <file:string>", "Read level text from a file path; otherwise read stdin.")
+    .command("init <n:number>", "Choose a level, read and load its source text (recording the loaded event), and print the loaded world state as JSON.")
+    .option("-f, --file <file:string>", "Read level text from a file path or URL; otherwise read stdin.")
     .option("--from <from:number>", "Keep levels from this 1-based index, inclusive.")
     .option("--to <to:number>", "Keep levels through this 1-based index, inclusive.")
-    .action(function (options, level) {
-      print(core.init({ file: options.file ?? null, level: level - 1, from: options.from ?? null, to: options.to ?? null }));
+    .action(async function (options, level) {
+      const text = await readText(options.file ?? null);
+      const seed = core.init({ file: options.file ?? null, level: level - 1, from: options.from ?? null, to: options.to ?? null });
+      const fromText = { load: async function () { return { levels: core.structureSok(parse(text)).levels }; } };
+      const $s = shell.sokoban(seed, fromText);
+      await _.act($s, { type: "load" });
+      print(_.deref($s));
     });
 
-  init.example("stdin", "cat ./level-data/levels.sok | sokoban init 1");
-  init.example("file", "sokoban init 1 --file ./level-data/levels.sok");
+  init.example("stdin", "cat ./level-data/boxxle.sok | sokoban init 1");
+  init.example("file", "sokoban init 1 --file ./level-data/boxxle.sok");
 
   cli
     .command("legend", "Show the meaning of the map tokens. Overlay tokens appear in source files, but when loaded into memory the worker, crates and dests are tracked as coordinates instead of overlays.")

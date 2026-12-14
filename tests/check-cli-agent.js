@@ -54,38 +54,36 @@ const agentCommandHelp = await run(["--agent", "c", "--help"]);
 assert(agentCommandHelp.code === 0, "Expected agent command help to exit successfully.");
 assert(/\n\s+compact\s/m.test(stripAnsi(agentCommandHelp.stdout)), "Expected compact to appear in agent mode.");
 
-const init = await run(["--agent", "init", "1", "--from", "1", "--to", "1", "--file", "./level-data/levels.sok"]);
+const init = await run(["--agent", "init", "1", "--from", "1", "--to", "1", "--file", "./level-data/boxxle.sok"]);
 assert(init.code === 0, `Expected init to succeed: ${init.stderr}`);
-const initState = JSON.parse(init.stdout);
-assert(initState.from === 1, "Expected init to preserve from.");
-assert(initState.to === 1, "Expected init to preserve to.");
-
-const load = await run(["--agent", "c", "load"], init.stdout);
-assert(load.code === 0, `Expected load to succeed: ${load.stderr}`);
-const loadedState = JSON.parse(load.stdout);
+const loadedState = JSON.parse(init.stdout);
+assert(loadedState.from === 1, "Expected init to preserve from.");
+assert(loadedState.to === 1, "Expected init to preserve to.");
+assert(loadedState.board != null, "Expected init to load the selected level.");
+assert(loadedState.events?.[0]?.type === "loaded", "Expected init to record the loaded event.");
 assert(loadedState.next == null, "Expected a single-level range to have no next level.");
 
-const cachedSolve = await run(["--agent", "q", "solve"], load.stdout);
+const cachedSolve = await run(["--agent", "q", "solve"], init.stdout);
 assert(cachedSolve.code === 0, `Expected cached solve to succeed: ${cachedSolve.stderr}`);
 const cachedPlan = JSON.parse(cachedSolve.stdout);
-assert(cachedPlan.solved === true, "Expected levels.sok level 1 cached solution to solve.");
+assert(cachedPlan.solved === true, "Expected boxxle level 1 cached solution to solve.");
 assert(cachedPlan.cached === true, "Expected the baked-in :: Solution: attribute to be picked up.");
 assert(cachedPlan.explored === 0, "Expected a cached solution to skip searching.");
 assert(cachedPlan.steps === cachedPlan.moves.length, "Expected cached steps to match its moves.");
 
-const cacheBustSolve = await run(["--agent", "q", "solve", "--cache-bust"], load.stdout);
+const cacheBustSolve = await run(["--agent", "q", "solve", "--cache-bust"], init.stdout);
 assert(cacheBustSolve.code === 0, `Expected --cache-bust solve to succeed: ${cacheBustSolve.stderr}`);
 const searchedPlan = JSON.parse(cacheBustSolve.stdout);
 assert(searchedPlan.solved === true, "Expected --cache-bust solve to search and solve.");
 assert(searchedPlan.cached !== true, "Expected --cache-bust to ignore the cached solution.");
 assert(searchedPlan.explored > 0, "Expected --cache-bust to actually search.");
 
-const compact = await run(["--agent", "c", "compact"], load.stdout);
+const compact = await run(["--agent", "c", "compact"], init.stdout);
 assert(compact.code === 0, `Expected compact to succeed: ${compact.stderr}`);
 assert(JSON.parse(compact.stdout).source == null, "Expected compact to remove source.");
 assert(JSON.parse(compact.stdout).levels == null, "Expected compact to remove levels.");
 
-const noAgentCompact = await run(["c", "compact"], load.stdout);
+const noAgentCompact = await run(["c", "compact"], init.stdout);
 assert(noAgentCompact.code !== 0, "Expected compact to fail without --agent.");
 assert(/compact/i.test(noAgentCompact.stderr), "Expected non-agent compact to be rejected.");
 
@@ -106,7 +104,7 @@ assert(nextState.board != null, "Expected next to preserve the live board after 
 for (const command of ["undo", "redo"]) {
   assert(!new RegExp(`\\n\\s+${command}\\s`, "m").test(stripAnsi(commandHelp.stdout)),
     `Expected ${command} to stay out of CLI help.`);
-  const result = await run(["c", command], load.stdout);
+  const result = await run(["c", command], init.stdout);
   assert(result.code !== 0, `Expected CLI ${command} to remain unavailable.`);
 }
 

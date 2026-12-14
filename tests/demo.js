@@ -54,7 +54,7 @@
 // Move plans come from the Atomic CLI solve query:
 //
 //   bin/sokoban init <n> --file ./level-data/boxxle.sok |
-//     bin/sokoban command load | bin/sokoban query solve
+//     bin/sokoban query solve
 //
 // The solve step is run as `deno run --v8-flags=--max-old-space-size=<mb>`
 // because the core search is memory-hungry: harder levels may need a
@@ -207,12 +207,10 @@ async function cliSolveMoves(level) {
   const t0 = Date.now();
   const init = await run("bin/sokoban", ["--agent", "init", String(level), "--file", "./level-data/boxxle.sok"]);
   if (init.code !== 0) throw new Error(`init ${level}: ${init.stderr.trim()}`);
-  const load = await run("bin/sokoban", ["--agent", "command", "load"], init.stdout);
-  if (load.code !== 0) throw new Error(`load ${level}: ${load.stderr.trim()}`);
   const solve = await run("deno", [
     "run", "--allow-read", "--allow-net", `--v8-flags=--max-old-space-size=${heapMb}`,
     "bin/sokoban.js", "--agent", "query", "solve",
-  ], load.stdout, solveTimeoutMs);
+  ], init.stdout, solveTimeoutMs);
   if (solve.timedOut) throw new Error(`solve query ${level} timed out after ${solveTimeoutMs}ms`);
   if (solve.code !== 0) throw new Error(`solve query ${level} exited ${solve.code}: ${solve.stderr.trim().split("\n")[0] ?? ""}`);
   const plan = JSON.parse(solve.stdout);
