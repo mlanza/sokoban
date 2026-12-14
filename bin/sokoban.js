@@ -117,15 +117,17 @@ function commands() {
     });
 
   group
-    .command("move <direction...>", "Move one or more times and print the updated world state as JSON.")
+    .command("move <direction...>", "Move one or more times as one command and print the updated world state as JSON.")
     .action(function (_options, ...directions) {
       return cmd(function($s){
-        for(const [idx, direction] of directions.entries()) {
-          try {
-            _.act($s, {type: "move", details: {direction}});
-          } catch (err) {
-            throw new CliError(`Move ${idx + 1} (${direction}): ${err.message}`, err.code ?? 64);
-          }
+        try {
+          _.act($s, {type: "move", details: {directions}});
+        } catch (err) {
+          // A blocked step rejects the whole command before anything applies; atomic keeps its successful no-op contract by returning the unchanged world.
+          if (err instanceof RangeError) return;
+          const invalid = /Invalid move direction: (.+)/.exec(err.message ?? "");
+          const idx = invalid == null ? -1 : directions.indexOf(invalid[1]);
+          throw new CliError(idx >= 0 ? `Move ${idx + 1} (${directions[idx]}): ${err.message}` : err.message, err.code ?? 64);
         }
       });
     });
