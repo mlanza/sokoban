@@ -48,7 +48,28 @@ Deno.test("client CLI extracts daemon health data from an envelope", async funct
   }), "Expected the client to return the response data.");
 });
 
-Deno.test("explicit endpoint never self-starts a daemon when unreachable", async function () {
+Deno.test("loopback endpoint stations a daemon like --host/--port; remote endpoints never do", async function () {
+  const healthy = async function () {
+    return {
+      ok: true,
+      json: async function () {
+        return { error: null, data: { endpoint: "http://127.0.0.1:4319", daemonId: "d3k9p2", status: "listening" } };
+      },
+    };
+  };
+  let calls = 0;
+  let stationed = null;
+  const data = await ensureDaemonHealth({ endpoint: "http://127.0.0.1:4319" }, {
+    fetcher: async function () {
+      calls++;
+      if (calls === 1) throw new Error("connect refused");
+      return healthy();
+    },
+    starter: async function (host, port) { stationed = { host, port }; },
+  });
+  assert(JSON.stringify(stationed) === JSON.stringify({ host: "127.0.0.1", port: 4319 }), "Expected the loopback endpoint to station a daemon at its host/port.");
+  assert(data.daemonId === "d3k9p2", "Expected health after stationing at the endpoint.");
+
   let started = false;
   const failure = new Error("connect refused");
   try {
@@ -60,11 +81,23 @@ Deno.test("explicit endpoint never self-starts a daemon when unreachable", async
       starter: async function () { started = true; },
     });
   } catch (error) {
-    assert(error === failure, "Expected original transport failure");
-    assert(!started, "Explicit endpoint must suppress local self-start");
+    assert(error === failure, "Expected original transport failure for a remote endpoint");
+    assert(!started, "A remote endpoint must never station a local daemon");
+  }
+
+  let displaced = false;
+  try {
+    await ensureDaemonHealth({ endpoint: "http://127.0.0.1:4320" }, {
+      fetcher: async function () {
+        return { ok: false, status: 503, json: async function () { return { error: null, data: null }; } };
+      },
+      starter: async function () { displaced = true; },
+    });
+  } catch (error) {
+    assert(!displaced, "An incompatible answering service must never be displaced by stationing");
     return;
   }
-  throw new Error("Expected unreachable endpoint failure");
+  throw new Error("Expected incompatible endpoint failure");
 });
 
 Deno.test("client CLI starts a local daemon when the default endpoint is absent", async function () {

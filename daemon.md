@@ -915,6 +915,8 @@ This section describes how [bin/sokoban-daemon.js](./bin/sokoban-daemon.js), [bi
 
 ### Lifecycle: local self-start
 
+The client addresses one daemon endpoint, spelled either as `--endpoint <url>` or `--host`/`--port` (equivalent; `--endpoint` wins when both are given). When no compatible daemon answers at an http loopback endpoint, the client stations a new daemon there before operating; remote/https endpoints and reachable-but-incompatible services are never stationed over.
+
 1. The operator launches [bin/client-cli.js](./bin/client-cli.js).
 2. [bin/client-cli.js](./bin/client-cli.js) starts [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) with CLI args.
 3. [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) binds to its host and port.

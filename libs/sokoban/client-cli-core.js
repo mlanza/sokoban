@@ -120,6 +120,29 @@ export async function startLocalDaemon(host = defaultHost, port = defaultPort) {
   return child;
 }
 
+const stationableHosts = new Set(["localhost", "127.0.0.1", "::1", "0.0.0.0"]);
+
+// --host/--port and --endpoint name the same endpoint (an explicit
+// --endpoint takes precedence). The station is where a daemon can be
+// started locally: an http loopback (or unspecified-bind) host. Remote or
+// https endpoints are never stationed — starting a daemon on this
+// machine would not make the endpoint answer.
+function stationOf(options = {}) {
+  if (options.endpoint != null) {
+    const url = new URL(normalizeDaemonUrl(options.endpoint));
+    if (url.protocol !== "http:") {
+      return null;
+    }
+    const host = url.hostname.replace(/^\[(.*)\]$/, "$1");
+    if (!stationableHosts.has(host)) {
+      return null;
+    }
+    return { host, port: url.port === "" ? 80 : Number(url.port) };
+  }
+  const host = options.host ?? defaultHost;
+  return stationableHosts.has(host) ? { host, port: options.port ?? defaultPort } : null;
+}
+
 export async function ensureDaemonHealth(options = {}, dependencies = {}) {
   const fetcher = dependencies.fetcher ?? fetch;
   const starter = dependencies.starter ?? startLocalDaemon;
@@ -130,11 +153,16 @@ export async function ensureDaemonHealth(options = {}, dependencies = {}) {
   try {
     return await fetchDaemonHealth(daemonUrl, fetcher);
   } catch (err) {
-    if (options.endpoint != null || err instanceof CliError || err instanceof SyntaxError) {
+    // A reachable-but-incompatible endpoint (CliError from the health
+    // shape/status checks) is never displaced by stationing our daemon.
+    if (err instanceof CliError || err instanceof SyntaxError) {
       throw err;
     }
-
-    await starter(options.host, options.port);
+    const station = stationOf(options);
+    if (station == null) {
+      throw err;
+    }
+    await starter(station.host, station.port);
     return await waitForDaemonHealth(daemonUrl, fetcher);
   }
 }

@@ -59,7 +59,7 @@ if (import.meta.main) {
 
 Inspect reports JSON; stop is silent on success. Neither operation starts a
 daemon or joins a game session. Failures emit JSON to stderr and exit 1.
-HTTP requests time out after 750ms. Use client-cli --new to start a local daemon.
+HTTP requests time out after 750ms. Use client-cli session new to start a local daemon.
 
 Inspect can reveal each shell's atom with --atom, and suppress level collections
 with --atom --compact. These are diagnostic views, not game commands.
