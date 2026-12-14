@@ -64,14 +64,11 @@ All CLIs support `--agent --help` without starting a server. Default client iden
 
 - TODO Normalize Cliffy parser errors and incompatible-service classifications
 - TODO Define self-start behavior for explicit local endpoints
-- TODO Replace intermittent operation flags with exactly one command or query subcommand carrying a single string argument and remove the old flags
-- TODO Make session the single connection subcommand, creating a loaded session without --session-id and joining bare with it, keeping source modifiers and output shapes
-- TODO Put the verb and its immediate string argument first on command/query with --session-id explicit like --api-key on every command that requires it
-- TODO Send move details as an always-plural directions array from client and daemon
-- TODO Reject a move whole when any direction is invalid or blocked, composing the directions as one transactional swap that realizes a single moved event with the directions array
-- TODO Convert disconnect/ping/close to leading operational subcommands taking explicit --session-id and --api-key, with close defaulting to --soft
-- TODO Convert the snapshot flag to the meta-level state operation outside query
-- TODO Register -i as a global Cliffy option alongside --agent so its placement follows Cliffy global-option behavior
-- TODO Align interactive typed grammar to canonical move <direction…> and drop bare-direction and flag spellings
-- TODO Update client CLI tests, wrapper checks, and demo tooling from operation flags to command and query strings
+- TODO Migrate atomic CLI move dispatch to one plural command while preserving its successful no-op world return
+- TODO Rework client transport to send raw command/query strings with explicit --session-id addressing and no client-side domain validation
+- TODO Rebuild the client Cliffy tree verb-first (session connection, command, query, state, disconnect, ping, close) with global --agent/-i/--session-id/--api-key and close defaulting to --soft, removing the old operation flags
+- TODO Align interactive typed grammar to canonical plural move and drop bare-direction and flag spellings
+- TODO Make core moves() emit plural directions and update moved-event rendering consumers
+- TODO Migrate wrapper checks, unit tests, and demo tooling to the subcommand spellings
+- TODO Rewrite the current-contract sections to the transformed surface once implementation lands
 - TODO [#C] Add atomic-parity queries behind query (moves, reachable, path, pushes, deadlocks, solve with inner flags) only on the Director's say-so
