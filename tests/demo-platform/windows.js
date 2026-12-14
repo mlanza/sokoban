@@ -18,6 +18,16 @@ export function daemonCommand(port, directory, denoPath) {
   return backgroundCommand(["run", "--allow-read", "--allow-net", "bin/sokoban-daemon.js", "--agent", "--host", "127.0.0.1", "--port", port], directory, "daemon", denoPath);
 }
 
+export function audioCommand(path) {
+  return { command: "powershell.exe", args: ["-NoProfile", "-NonInteractive", "-Command", `$ErrorActionPreference = 'Stop'; $player = New-Object System.Media.SoundPlayer ${literal(path)}; $player.Load(); $player.PlaySync()`] };
+}
+
+export function closeWindowCommand(windowId) {
+  if (!/^\d+$/.test(String(windowId))) throw new Error("invalid native window ID");
+  const script = `Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class DemoWindow { [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); }'; if (-not [DemoWindow]::PostMessage([IntPtr]${windowId}, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)) { throw 'Window close failed' }`;
+  return { command: "powershell.exe", args: ["-NoProfile", "-NonInteractive", "-Command", script] };
+}
+
 export function serverCommand(directory, denoPath) {
   return backgroundCommand(["run", "--allow-net", "--allow-read", "serve.js"], directory, "server", denoPath);
 }

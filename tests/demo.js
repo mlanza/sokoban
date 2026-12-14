@@ -68,6 +68,7 @@
 // the undo ending still has something to reverse.
 import { up, down, left, right } from "../libs/sokoban/core.js";
 import { createProcessAdapter } from "./demo-platform.js";
+import { createNarration } from "./demo-narration.js";
 
 const dec = new TextDecoder();
 const enc = new TextEncoder();
@@ -81,9 +82,15 @@ function failArg(message) {
 const valueArgNames = ["--levels", "--daemon", "--solutions", "--heap-mb", "--solve-timeout-ms", "--fps", "--fps-per-window"];
 const argValues = new Map();
 let helpRequested = false;
+let cacheBust = false;
 for (let i = 0; i < args.length; i++) {
   const arg = args[i];
   if (arg === "--help" || arg === "-h") { helpRequested = true; continue; }
+  if (arg === "--cache-bust") {
+    if (cacheBust) failArg("duplicate argument --cache-bust");
+    cacheBust = true;
+    continue;
+  }
   if (arg === "--setup-only") failArg("--setup-only is no longer supported: demo-setup was merged into demo. Run `deno task demo` instead.");
   if (!valueArgNames.includes(arg)) failArg(`unknown argument "${arg}" (valid: ${valueArgNames.join(", ")}, --help)`);
   if (argValues.has(arg)) failArg(`duplicate argument "${arg}"; pass it once`);
@@ -93,7 +100,7 @@ for (let i = 0; i < args.length; i++) {
   i++;
 }
 if (helpRequested) {
-  console.log("Usage: tests/demo.js [--levels 1,2,3,4] [--daemon <url>] [--solutions <path>] [--heap-mb <mb>] [--solve-timeout-ms <ms>] [--fps <rate>] [--fps-per-window <rate>]");
+  console.log("Usage: tests/demo.js [--levels 1,2,3,4] [--daemon <url>] [--solutions <path>] [--heap-mb <mb>] [--solve-timeout-ms <ms>] [--fps <rate>] [--fps-per-window <rate>] [--cache-bust]");
   Deno.exit(0);
 }
 function argValue(name) {
@@ -166,11 +173,20 @@ async function execute(command, cmdArgs, input = null, timeoutMs = 0, background
 
 async function speak(text, label) {
   console.log(`SPEAK[${label}]: ${text.slice(0, 70)}...`);
-  await run("speak", [text]).catch(e => console.log("speak failed", e.message));
+  const startedAt = Date.now();
+  await narration.speak(text);
+  console.log(`SPEAK[${label}] playback completed in ${Date.now() - startedAt}ms`);
 }
 
 async function browserCmd(cmdArgs) {
   const r = await run("browser", cmdArgs);
+  if (r.code !== 0) {
+    const message = (r.stderr || r.stdout).trim();
+    // A valid window may remain unfocused because Windows forbids stealing
+    // focus. A missing window is a different error and must abort setup.
+    if (cmdArgs[0] === "focus" && message.includes("foreground lock")) return `WARNING: ${message}`;
+    throw new Error(`browser ${cmdArgs[0]} failed (${r.code}): ${message}`);
+  }
   return (r.stdout + r.stderr).trim();
 }
 
@@ -236,6 +252,21 @@ function exploratoryMoves(board) {
 const speeches = [...(await Deno.readTextFile("demo.md")).matchAll(/^> "(.+)"$/gm)].map(m => m[1]);
 if (speeches.length !== 8) throw new Error(`expected 8 spoken lines in demo.md (§1 x2 + Summation x6), found ${speeches.length}`);
 const [hangOn, opening, ...summation] = speeches;
+const narration = createNarration({
+  request: fetch,
+  warm: async function () {
+    const result = await run("speak", ["--voices"]);
+    if (result.code !== 0) throw new Error(`speech service unavailable: ${result.stderr}`);
+  },
+  read: Deno.readFile,
+  write: Deno.writeFile,
+  cacheBust,
+  report: console.log,
+  play: platform.playAudio,
+  directory: `${Deno.cwd()}/${DEMO_DIR}`,
+  baseUrl: `http://127.0.0.1:${Deno.env.get("SPEAK_PORT") ?? "18765"}`,
+  voice: Deno.env.get("SPEAK_VOICE"),
+});
 
 
 {
@@ -296,7 +327,10 @@ const [hangOn, opening, ...summation] = speeches;
     for (const p of problems) console.error("PRE-FLIGHT PROBLEM:", p);
     Deno.exit(1);
   }
-  console.log("pre-flight done: script read, plans/tools/server verified");
+  console.log("preparing narration audio (no playback)");
+  await Deno.mkdir(DEMO_DIR, { recursive: true });
+  await narration.prepare(speeches);
+  console.log("pre-flight done: plans/tools/server verified; narration ready");
   console.log("no game daemon, sessions, windows, or speeches started during pre-flight");
   console.log("launching now");
 }
@@ -311,8 +345,12 @@ if (solutionsPath) {
 }
 
 // Close leftover demo tabs for this daemon port, then freshen the daemon.
-console.log("closing leftover demo tabs for port", port);
-console.log((await browserCmd(["tabs", "close", "--browser", "Vivaldi", "--url", `127.0.0.1%3A${port}`])).split("\n")[0]);
+if (platform.supportsTabCleanup) {
+  console.log("closing leftover demo tabs for port", port);
+  console.log((await browserCmd(["tabs", "close", "--browser", "Vivaldi", "--url", `127.0.0.1%3A${port}`])).split("\n")[0]);
+} else {
+  console.log("Windows: leaving existing browser windows alone; only solved windows from this run will close");
+}
 if (await daemonInspect()) {
   const stop = await run("bin/daemon-admin", ["--agent", "stop", "--daemon", daemon]);
   console.log("stopped existing daemon on", daemon, "rc=", stop.code);
@@ -403,10 +441,11 @@ function logPaceNow(after) {
   console.log(`pace: ${n} active window(s) ${after} -> ~${Math.round(1000 / moveIntervalMs(n))} moves/sec aggregate (${pace.label})`);
 }
 async function closeAfterMin10(s) {
+  if (s.isFinal || !s.solvedAt || s.windowState !== "fading") throw new Error(`refusing to close unconfirmed or final board L${s.level}`);
   const wait = Math.max(0, 10000 - (Date.now() - s.solvedAt));
   if (wait) { console.log(`holding L${s.level} window ${Math.round(wait / 1000)}s more (10s minimum post-win)`); await sleep(wait); }
   console.log(`CLOSE window L${s.level} (${s.windowId}) orchestrated, >=10s after solve`);
-  console.log("close>", await browserCmd(["tabs", "close", "--browser", "Vivaldi", "--window-id", s.windowId, "--url", s.sessionId]));
+  console.log("close>", await platform.closeWindow(s.windowId, s.sessionId));
   s.windowState = "closed";
   closedCount++;
   logPaceNow(`after closing L${s.level} window`);
@@ -415,6 +454,12 @@ async function closeAfterMin10(s) {
     console.log(`RESIZE remaining window L${last.level} (${last.windowId}) full screen`);
     console.log("resize>", await browserCmd(["open", "Vivaldi", "--agent", "--json", "--window-id", last.windowId, "--x", "0%", "--y", "0%", "--width", "100%", "--height", "100%"]));
   }
+}
+
+const pendingCloses = [];
+function scheduleClose(s) {
+  // Capture errors immediately: a timer may finish while narration is playing.
+  pendingCloses.push(closeAfterMin10(s).then(() => null, error => error));
 }
 
 let solvedCount = 0, beat4Spoken = false, active = true;
@@ -436,13 +481,16 @@ while (active) {
       if (!st.solved) throw new Error(`L${s.level} not solved`);
       s.solvedAt = Date.now();
       s.windowState = "fading";
+      scheduleClose(s);
       await speak(beats[solvedCount++], `solved-${solvedCount}`);
-      await closeAfterMin10(s);
     }
     const nearEnd = s.isFinal && s.moves.length - s.i <= 5;
     await paceSince(moveStartedAt, activeWindows(), nearEnd ? 500 : 0);
   }
 }
+const closeResults = await Promise.all(pendingCloses);
+const closeError = closeResults.find(result => result !== null);
+if (closeError) throw closeError;
 console.log("all solved windows closed + resized in flow; closedCount=", closedCount);
 
 const s4 = sessions[3];
@@ -475,4 +523,9 @@ console.log("DEMO DONE levels=", levels.join(","), "pace=", pace.label, "solved=
 for (const s of sessions) {
   await Deno.writeTextFile(`${DEMO_DIR}/cred${s.slot}.json`, JSON.stringify({ sessionId: s.sessionId, apiKey: s.apiKey, concurrency: s.concurrency, daemon }));
 }
-console.log(`daemon left running on ${daemon}; final L${s4.level} window left up and playable`);
+const stopped = await run("bin/daemon-admin", ["--agent", "stop", "--daemon", daemon]);
+if (stopped.code !== 0) throw new Error(`game daemon shutdown failed: ${stopped.stderr}`);
+const speechStopped = await run("speak", ["--daemon-stop"]);
+if (speechStopped.code !== 0) throw new Error(`speech daemon shutdown failed: ${speechStopped.stderr}`);
+console.log("game and speech daemon shutdown requested; web server left running");
+console.log(`final L${s4.level} window left open; game session is no longer live`);

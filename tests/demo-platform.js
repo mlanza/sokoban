@@ -23,5 +23,18 @@ export function createProcessAdapter({ os, denoPath, execute, policy = os === "w
     return result;
   }
 
-  return { run, startDaemon, startServer };
+  async function playAudio(path) {
+    const invocation = policy.audioCommand(path, os);
+    const result = await execute(invocation.command, invocation.args);
+    if (result.code !== 0) throw new Error(`audio playback failed (${result.code}): ${result.stderr}`);
+  }
+
+  async function closeWindow(windowId, sessionId) {
+    const invocation = policy.closeWindowCommand(windowId, sessionId);
+    const result = await execute(invocation.command, invocation.args);
+    if (result.code !== 0) throw new Error(`window close failed (${result.code}): ${result.stderr}`);
+    return result.stdout;
+  }
+
+  return { run, startDaemon, startServer, playAudio, closeWindow, supportsTabCleanup: os !== "windows" };
 }

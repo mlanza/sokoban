@@ -23,6 +23,10 @@ for (const os of ["windows", "darwin", "linux"]) {
     assert(calls[2][0] === (os === "windows" ? "powershell.exe" : "/bin/sh"), "background launcher selection");
     assert(calls[3][1].join(" ").includes("serve.js"), "server launch entry point");
     assert(calls[2][4] === true && calls[3][4] === true, "background launchers must not inherit pipes");
+    await adapter.playAudio(".work/demo/speech-0.wav");
+    assert(calls[4][0] === (os === "windows" ? "powershell.exe" : os === "darwin" ? "afplay" : "ffplay"), "native audio player");
+    await adapter.closeWindow("12345", "session-id");
+    assert(calls[5][0] === (os === "windows" ? "powershell.exe" : "browser"), "supported window-close interface");
   });
 }
 

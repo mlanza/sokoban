@@ -5,6 +5,16 @@ export function command(command, args) {
   return { command, args };
 }
 
+export function audioCommand(path, os) {
+  return os === "darwin"
+    ? { command: "afplay", args: [path] }
+    : { command: "ffplay", args: ["-nodisp", "-autoexit", "-loglevel", "quiet", path] };
+}
+
+export function closeWindowCommand(windowId, sessionId) {
+  return { command: "browser", args: ["tabs", "close", "--browser", "Vivaldi", "--agent", "--window-id", String(windowId), "--url", sessionId] };
+}
+
 export function serverCommand(directory) {
   return {
     command: "/bin/sh",
