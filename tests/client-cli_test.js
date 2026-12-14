@@ -137,7 +137,7 @@ Deno.test("client CLI starts a local daemon when the default endpoint is absent"
 });
 
 Deno.test("client CLI carries session source choices and rejects them on join", function () {
-  assert(JSON.stringify(launchIntentOf({ file: "./x.sok", from: 2, to: 5, level: 3 })) === JSON.stringify({ mode: "new", source: { file: "./x.sok", from: 2, to: 5, level: 3 } }), "Expected source choices on create intent.");
+  assert(JSON.stringify(launchIntentOf({ levelData: "boxxle", from: 2, to: 5, level: 3 })) === JSON.stringify({ mode: "new", source: { levelData: "boxxle", from: 2, to: 5, level: 3 } }), "Expected source choices on create intent.");
   let error = null;
   try {
     launchIntentOf({ sessionId: "s7h1q8", from: 2 });
@@ -188,6 +188,14 @@ Deno.test("client CLI sends state and lifecycle operations and treats 204 as sil
   assert(calls[4].url === "http://example.test:4317/sessions/s1" && calls[4].init.method === "GET" && !("body" in calls[4].init), "Expected meta-level state GET with no body.");
 });
 
+Deno.test("client discovers collection names without session credentials", async function () {
+  const result = await operateSession("http://example.test:4317", { kind: "query", query: "level-data" }, async function (url, options) {
+    assert(url.pathname === "/level-data" && options == null, "Discovery requires no credentials");
+    return { ok: true, json: async function () { return { error: null, data: ["boxxle", "handmade"] }; } };
+  });
+  assert(JSON.stringify(result.data) === '["boxxle","handmade"]', "Expected names only");
+});
+
 Deno.test("client CLI sends status queries to the queries route without concurrency", async function () {
   let sent = null;
   await operateSession("http://example.test:4317", { kind: "query", sessionId: "s1", apiKey: "k", query: "status" }, async function (url, init) {
@@ -200,14 +208,14 @@ Deno.test("client CLI sends status queries to the queries route without concurre
 
 Deno.test("session verb supplies the mode: new creates, join requires an id", function () {
   assert(JSON.stringify(sessionIntentOf({ from: 2 }, "new")) === JSON.stringify({ mode: "new", source: { from: 2 } }), "Expected session new to create with source choices.");
-  assert(JSON.stringify(sessionIntentOf({ levelDataDir: "./level-data", file: "boxxle.sok" }, "new")) === JSON.stringify({ mode: "new", source: { file: "boxxle.sok", levelDataDir: "./level-data" } }), "Expected session new to carry the level-data directory as a source choice.");
+  assert(JSON.stringify(sessionIntentOf({ levelData: "boxxle" }, "new")) === JSON.stringify({ mode: "new", source: { levelData: "boxxle" } }), "Expected session new to carry only the collection name.");
   assert(JSON.stringify(sessionIntentOf({ sessionId: "s1" }, "join")) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: null }), "Expected bare session join to mint a new identity.");
   assert(JSON.stringify(sessionIntentOf({ sessionId: "s1", apiKey: "k" }, "join")) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected session join with key to reuse the retained identity.");
   for (const [options, mode, expected] of [
     [{ sessionId: "s1" }, "new", "--session-id"],
     [{ apiKey: "k" }, "new", "--api-key"],
     [{}, "join", "--session-id"],
-    [{ sessionId: "s1", file: "x.sok" }, "join", "Source choices"],
+    [{ sessionId: "s1", levelData: "boxxle" }, "join", "Source choices"],
   ]) {
     let error = null;
     try { sessionIntentOf(options, mode); } catch (caught) { error = caught; }

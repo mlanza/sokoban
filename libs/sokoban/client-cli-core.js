@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
 
 export const defaultHost = "127.0.0.1";
 export const defaultPort = 4317;
@@ -34,9 +35,9 @@ export function launchIntentOf(options = {}) {
     throw new CliError("--kbd requires -i interactive mode.");
   }
   const sessionId = options.sessionId != null && options.sessionId !== "" ? String(options.sessionId) : null;
-  const source = Object.fromEntries(["file", "levelDataDir", "from", "to", "level"]
+  const source = Object.fromEntries(["levelData", "from", "to", "level"]
     .filter(key => options[key] != null)
-    .map(key => [key, key === "file" || key === "levelDataDir" ? String(options[key]) : options[key]]));
+    .map(key => [key, key === "levelData" ? String(options[key]) : options[key]]));
 
   if (sessionId == null) {
     if (options.apiKey != null) {
@@ -45,7 +46,7 @@ export function launchIntentOf(options = {}) {
     return { mode: "new", ...(Object.keys(source).length > 0 ? { source } : {}) };
   }
   if (Object.keys(source).length > 0) {
-    throw new CliError("Source choices (--file, --level-data-dir, --from, --to, --level) require creating a session.");
+    throw new CliError("Source choices (--level-data, --from, --to, --level) require creating a session.");
   }
   return { mode: "join", sessionId, apiKey: options.apiKey != null ? String(options.apiKey) : null };
 }
@@ -109,12 +110,9 @@ export async function waitForDaemonHealth(url = defaultDaemonUrl, fetcher = fetc
 
 export async function startLocalDaemon(host = defaultHost, port = defaultPort) {
   const daemonScript = new URL("../../bin/sokoban-daemon.js", import.meta.url);
-  const command = new Deno.Command("deno", {
-    args: ["run", "--allow-net", "--allow-read", fileURLToPath(daemonScript), "--agent", "--host", host, "--port", String(port)],
-    stdout: "null",
-    stderr: "null",
-  });
-  const child = command.spawn();
+  const child = spawn(Deno.execPath(),
+    ["run", "--allow-net", "--allow-read", fileURLToPath(daemonScript), "--agent", "--host", host, "--port", String(port)],
+    { detached: true, stdio: "ignore" });
   child.unref();
   console.error(`Started local daemon pid ${child.pid} at ${daemonUrlOf(host, port)}`);
   return child;
@@ -200,6 +198,10 @@ function requireSession(request) {
 
 // The client validates only its own surface (addressing and credentials). Domain strings travel raw; the daemon parses and validates them.
 export async function operateSession(url, request, fetcher = fetch) {
+  if (request.kind === "query" && typeof request.query === "string" && request.query.trim() === "level-data") {
+    const response = await fetcher(new URL("/level-data", url));
+    return await parseEnvelope(response, "The endpoint is not a compatible Sokoban daemon.");
+  }
   requireSession(request);
   const { kind } = request;
   if (kind !== "command" && kind !== "query" && !lifecycleTypes.includes(kind)) {

@@ -1,0 +1,72 @@
+# Sokoban
+
+## Level 1
+:: Source: https://www.sokobanonline.com/play/just-for-fun/25990_easy-level
+:: Solution: up right down right up up up right up left down down down left left up right down right up up
+
+``` text
+ #####
+ #.. #
+###  #
+# $  #
+# $ ##
+#@  #
+#####
+```
+
+## Level 2
+:: Source: http://www.sokofun.de
+
+``` text
+#######
+# .  .####
+# $  $ $@#
+## %   % #
+ #*%%.%% #
+ #       #
+ #########
+```
+
+## Level 3
+:: Source: https://tse4.mm.bing.net/th?id=OIP.0wzcbuZd_Cgh2pgobqmg8QHaHv&pid=Api&f=1&ipt=cfd6d388eaebaae7532dab71fb5ce2235119d9237d5759b3af1f0154dba54acd&ipo=images
+
+``` text
+#######
+#     #
+# $ $ ##
+# .$.  #
+##... ##
+# $$  ##
+# @    #
+########
+```
+
+## Level 4
+:: Source: https://tse3.mm.bing.net/th?id=OIP.qseWHhg7wRgoIC2DcwHnwAHaIy&pid=Api&f=1&ipt=290055f6cfa666b19430afa96dca0b7423c777f755bf07afc92824168301456f&ipo=images
+
+``` text
+  ######
+  #..  #
+##### @#
+#   $  #
+#  $ $ #
+### %% #
+  #   .#
+  ######
+```
+
+## Level 5
+:: Source: https://images.launchbox-app.com/1e648b5b-c413-46c2-9d99-92482f17d1c1.jpg
+
+``` text
+####    ###
+#. ###  #@#
+#.   #### ####
+#.     ## #  #
+### #       $#
+  #   # #### ##
+ ## # #       #
+ # $# # # $   #
+ #          ###
+ ############
+```

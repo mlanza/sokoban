@@ -76,7 +76,7 @@ Deno.test("daemon honors client source selection and rejects invalid ranges with
     }));
     return { status: response.status, ...await response.json() };
   }
-  const created = await request("/sessions", "POST", { source: { file: "./level-data/levels.sok", from: 2, to: 3, level: 3 } });
+  const created = await request("/sessions", "POST", { source: { levelData: "boxxle", from: 2, to: 3, level: 3 } });
   assert(created.status === 200, "Valid source selection must create a session.");
   assert(created.data.state.level === 2 && created.data.state.from === 2 && created.data.state.to === 3, "Starting level is the selected 1-based level, stored 0-based.");
   assert(created.data.state.prev === 1 && created.data.state.next === null, "Range bounds limit navigation.");
@@ -87,7 +87,7 @@ Deno.test("daemon honors client source selection and rejects invalid ranges with
     [{ source: { from: 2, to: 3, level: 4 } }, 400, "invalid-level-selection"],
     [{ source: { to: 99999 } }, 400, "invalid-level-selection"],
     [{ source: { from: 0 } }, 400, "invalid-level-selection"],
-    [{ source: { file: "./level-data/nope.sok" } }, 404, "source-not-found"],
+    [{ source: { levelData: "nope" } }, 404, "source-not-found"],
     [{ source: { from: 1.5 } }, 400, "invalid-arguments"],
   ]) {
     const rejected = await request("/sessions", "POST", body);
@@ -340,13 +340,13 @@ Deno.test("raw string commands and queries are parsed and validated at the daemo
     }));
     return { status: response.status, ...await response.json() };
   }
-  const created = (await request("/sessions", "POST", null, { source: { file: "./level-data/levels.sok" } })).data;
+  const created = (await request("/sessions", "POST", null, { source: { levelData: "boxxle" } })).data;
   const path = `/sessions/${created.sessionId}`;
-  // levels.sok level 1 opens with the solution's first steps: up, then right.
-  const moved = await request(`${path}/commands`, "POST", created.apiKey, { concurrency: created.concurrency, command: "move up right" });
+  // Boxxle level 1 permits these two walking steps.
+  const moved = await request(`${path}/commands`, "POST", created.apiKey, { concurrency: created.concurrency, command: "move down down" });
   assert(moved.status === 200 && moved.error == null, "Raw plural move succeeds.");
   assert(moved.data.events.length === 1, "Raw plural move realizes exactly one event.");
-  assert(JSON.stringify(moved.data.events[0].details) === JSON.stringify({ directions: ["up", "right"] }), "The event mirrors the raw command directions.");
+  assert(JSON.stringify(moved.data.events[0].details) === JSON.stringify({ directions: ["down", "down"] }), "The event mirrors the raw command directions.");
   const afterMove = (await request(path, "GET", created.apiKey)).data;
   assert(afterMove.state.events.length === created.state.events.length + 1, "One event was recorded for the whole command.");
   const snapshot = (await request(path, "GET", created.apiKey)).data;

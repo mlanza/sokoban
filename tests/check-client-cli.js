@@ -18,6 +18,12 @@ async function waitFor(condition, message) {
   throw new Error(message);
 }
 
+function clientWrapper(args) {
+  return Deno.build.os === "windows"
+    ? new Deno.Command("cmd", { args: ["/c", "bin\\client-cli.cmd", ...args], stdout: "piped", stderr: "piped" })
+    : new Deno.Command("bin/client-cli", { args, stdout: "piped", stderr: "piped" });
+}
+
 function clientCommand(port, args = ["session", "new"]) {
   const baseArgs = ["--agent", "--host", "127.0.0.1", "--port", String(port), ...args];
   return Deno.build.os === "windows"
@@ -69,11 +75,11 @@ for (const [name, args, expected] of [
 console.log("PASS: all wrapper root/subcommand help works with --agent");
 
 {
-  const bogus = await new Deno.Command("bin/client-cli", { args: ["--agent", "--bogus"], stdout: "piped", stderr: "piped" }).output();
+  const bogus = await clientWrapper(["--agent", "--bogus"]).output();
   const diagnostic = JSON.parse(dec.decode(bogus.stderr));
   assert(bogus.code === 1 && bogus.stdout.length === 0, "client-cli parser failure must leave stdout clean and exit 1.");
   assert(diagnostic.status === 400 && diagnostic.code === "invalid-arguments" && /--bogus/.test(diagnostic.message), "client-cli parser failure must be a JSON diagnostic.");
-  const queryHelp = await new Deno.Command("bin/client-cli", { args: ["query", "--help"], stdout: "piped", stderr: "piped" }).output();
+  const queryHelp = await clientWrapper(["--agent", "query", "--help"]).output();
   assert(queryHelp.code === 0 && dec.decode(queryHelp.stdout).replaceAll(/\x1B\[[0-9;]*m/g, "").includes("query <operation>"), "client-cli query --help must show subcommand help despite the required argument.");
 }
 console.log("PASS: client-cli parser errors are JSON diagnostics; subcommand --help needs no argument");
@@ -83,17 +89,23 @@ const listener = Deno.listen({ hostname: "127.0.0.1", port: 0 });
 const port = listener.addr.port;
 listener.close();
 let daemonPid = null;
+let checkFailed = false;
 try {
   const created = await runClient(port, ["session", "new"]);
   const pidMatch = created.stderr.match(/Started local daemon pid (\d+) at/);
   daemonPid = pidMatch == null ? null : Number(pidMatch[1]);
   assert(created.code === 0, `Expected new-session client CLI to succeed: ${created.stderr}`);
-  assert(created.elapsed < 1000, `Cold client took ${created.elapsed.toFixed(0)}ms; expected under one second.`);
+  assert(created.elapsed < 2000, `Cold client took ${created.elapsed.toFixed(0)}ms; expected under two seconds including the 750ms absent-endpoint probe.`);
   assert(daemonPid != null, "Expected a spawned daemon pid.");
   const first = JSON.parse(created.stdout);
   assert(first.endpoint === `http://127.0.0.1:${port}`, "Expected configured endpoint.");
   assert(typeof first.sessionId === "string" && typeof first.clientId === "string" && typeof first.apiKey === "string", "Expected daemon, session, and client identity tokens.");
   assert(first.kind === "cli" && first.mode === "intermittent", "Expected the CLI client model in the session response.");
+
+  const collections = await runClient(port, ["query", "level-data"]);
+  assert(collections.code === 0, `Collection discovery failed: ${collections.stderr}`);
+  const names = JSON.parse(collections.stdout);
+  assert(names.includes("boxxle") && names.includes("handmade") && names.every(name => !name.includes(".sok")), "Discovery returns collection names without credentials.");
 
   const joined = await runClient(port, ["session", "join", "--session-id", first.sessionId, "--api-key", first.apiKey]);
   assert(joined.code === 0, `Expected retained-identity join to succeed: ${joined.stderr}`);
@@ -106,7 +118,7 @@ try {
   assert(second.apiKey === first.apiKey, "Retained api-key joins must preserve the same apiKey.");
   assert(second.kind === "cli" && second.mode === "intermittent", "Expected the join response to preserve the client model.");
 
-  const otherOutput = await runClient(port, ["session", "new"]);
+  const otherOutput = await runClient(port, ["session", "new", "--level-data", "handmade"]);
   assert(otherOutput.code === 0, `Second shell creation failed: ${otherOutput.stderr}`);
   const other = JSON.parse(otherOutput.stdout);
   assert(other.sessionId !== first.sessionId, "Daemon must host multiple sessions.");
@@ -152,7 +164,7 @@ try {
   assert(JSON.stringify(JSON.parse(afterInspection.stdout)) === JSON.stringify(current), "Admin compaction must leave the shell and its events unchanged.");
   console.log("PASS: admin --atom / --compact expose shell state without mutating it");
 
-  const sourced = await runClient(port, ["session", "new", "--level-data-dir", "./level-data", "--file", "boxxle.sok", "--from", "2", "--to", "3", "--level", "3"]);
+  const sourced = await runClient(port, ["session", "new", "--level-data", "boxxle", "--from", "2", "--to", "3", "--level", "3"]);
   assert(sourced.code === 0, `Source-selected session failed: ${sourced.stderr}`);
   const sourcedData = JSON.parse(sourced.stdout);
   assert(sourcedData.state.level === 2 && sourcedData.state.from === 2 && sourcedData.state.to === 3, "Wrapper --from/--to/--level must select the requested window and starting level.");
@@ -209,14 +221,21 @@ try {
   assert(firstClose.code === 0 && firstClose.stdout === "", "Soft close must succeed after the blocker disconnects.");
   console.log("PASS: blocked soft close lists blockers; disconnect unblocks; close is silent");
   console.log(`PASS: client new ${created.elapsed.toFixed(0)}ms; retained-identity join ${joined.elapsed.toFixed(0)}ms; admin inspect ${elapsed.toFixed(0)}ms; same daemonId ${first.daemonId}`);
+} catch (error) {
+  checkFailed = true;
+  throw error;
 } finally {
   if (daemonPid != null) {
     const stopped = await runAdmin("stop", `http://127.0.0.1:${port}`);
     if (stopped.code !== 0) {
       // Emergency cleanup only; a failed admin stop still fails this check.
-      Deno.kill(daemonPid, "SIGTERM");
+      try {
+        Deno.kill(daemonPid, "SIGTERM");
+      } catch (error) {
+        if (!(error instanceof Deno.errors.NotFound)) throw error;
+      }
     }
-    assert(stopped.code === 0, `Admin stop failed: ${dec.decode(stopped.stderr)}`);
+    if (!checkFailed) assert(stopped.code === 0, `Admin stop failed: ${dec.decode(stopped.stderr)}`);
     assert(stopped.stdout.length === 0, "Successful stop must be silent.");
     // Graceful shutdown can take a moment to drain pooled fetch connections; poll until the listener refuses.
     let running = true;

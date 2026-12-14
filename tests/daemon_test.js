@@ -116,16 +116,16 @@ Deno.test("daemon answers the full query grammar, configured per query string", 
   assert(commandAsQuery.status === 400, "Expected case-insensitive commands still not to parse as queries.");
 });
 
-Deno.test("daemon resolves session source files against levelDataDir when given", async function () {
+Deno.test("daemon resolves client collection names and rejects client directory configuration", async function () {
   const handler = requestHandler("127.0.0.1", 4317, "d3k9p2");
   const created = await handler(new Request("http://127.0.0.1:4317/sessions", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ source: { levelDataDir: "./level-data", file: "boxxle.sok" } }),
+    body: JSON.stringify({ source: { levelData: "boxxle" } }),
   }));
-  assert(created.status === 200, "Expected levelDataDir session creation to succeed.");
+  assert(created.status === 200, "Expected collection session creation to succeed.");
   const body = await created.json();
-  assert(body.data.state.board != null, "Expected the level-data-dir source to load its board.");
+  assert(body.data.state.board != null, "Expected the named collection to load its board.");
 
   const invalid = await handler(new Request("http://127.0.0.1:4317/sessions", {
     method: "POST",

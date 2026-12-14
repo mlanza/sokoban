@@ -15,7 +15,7 @@ function rejectUndo(game) {
 }
 
 Deno.test("load and selection establish checkpoint boundaries without decorating game events", async () => {
-  const game = sokoban(init({ file: "./level-data/levels.sok", from: 1, to: 2 }), load);
+  const game = sokoban(init({ file: "./tests/fixtures/journal.sok", from: 1, to: 2 }), load);
   for (const type of ["loaded", "selected", "moved", "compacted"]) {
     const event = { type };
     assert(_.undone(game, event) === !["loaded", "selected"].includes(type), "Level entry blocks undo.");
@@ -35,7 +35,7 @@ Deno.test("load and selection establish checkpoint boundaries without decorating
 });
 
 Deno.test("reload and level selection discard older Journal history but retain prior game records", async () => {
-  const game = sokoban(init({ file: "./level-data/levels.sok", from: 1, to: 2 }), load);
+  const game = sokoban(init({ file: "./tests/fixtures/journal.sok", from: 1, to: 2 }), load);
   await _.act(game, { type: "load" });
   moveOnce(game);
   const beforeReload = _.deref(game);

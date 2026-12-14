@@ -102,7 +102,7 @@ The initial launch contract should accept CLI flags for the daemon only:
 
 The client owns source choices such as:
 
-- level file
+- level-data collection name
 - starting level
 - level range (`from` / `to`)
 
@@ -110,8 +110,7 @@ These are not daemon launch args.
 They are client-side session inputs that the client sends when it asks for a session.
 The client is responsible for deciding which source window to request from the daemon.
 The daemon is responsible for loading and running the requested source.
-For now, the daemon is assumed to own all source files. Source paths resolve on the daemon's machine: a relative `file` resolves against the working directory unless the session request names `levelDataDir` (the client's `--level-data-dir`), against which it resolves instead; absolute paths and URLs are used as given. Omitting both keeps the default `./level-data/boxxle.sok` resolution.
-A files API for listing available source-file choices is deferred until multiple source files exist. The MVP uses the single known source file by default; clients do not upload files.
+The daemon owns filesystem location through `--level-data <path>`. Clients send only collection names through `source.levelData` (`client-cli session new --level-data boxxle`), never paths or extensions. Omitted choices use the daemon default. `client-cli query level-data` reads `GET /level-data` before session creation, returning a sorted array of names without `.sok`. Clients do not upload files. The [Daemon companion](./bin/sokoban-daemon.js.md#level-data-configuration) owns directory/file lookup and default rules.
 
 ### Example daemon launch
 
@@ -158,16 +157,14 @@ Session ids should be short opaque ids: UUID-like in uniqueness, but small and h
 
 ### Level handling rule
 
-The client decides which level file and window to request.
-There is currently only one source file. If the source file is omitted when opening a session, the daemon uses that file as the default.
-Requiring an explicit file or returning an error when multiple source files exist is deferred to the backlog.
+The client decides which collection name and level window to request. The daemon uses its configured default when the choice is omitted; explicitly selected names resolve within its directory. Multiple collections are supported, with selection occurring only at session creation.
 Omitted range bounds use the selected file's appropriate minimum or maximum level: `from` defaults to the first level and `to` defaults to the last level.
 If both are omitted, the requested range is the entire selected file.
 The client may also supply `level` to choose the starting level. If `level` is omitted, the starting level is inferred as the first level in the requested range.
 Invalid ranges or a starting `level` outside the selected range return an error; the daemon does not silently adjust the values.
 That choice belongs to [bin/client-cli.js](./bin/client-cli.js) or [libs/sokoban/main/client-selection.js](./libs/sokoban/main/client-selection.js), not [bin/sokoban-daemon.js](./bin/sokoban-daemon.js).
 [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) should keep [libs/sokoban/shell.js](./libs/sokoban/shell.js) focused on the active session and not on catalog discovery.
-When source-file discovery is introduced, it belongs to the daemon's files API, not to the shell.
+Collection discovery belongs to the daemon's `GET /level-data` endpoint, not to the shell.
 
 ### Browser support
 
@@ -187,12 +184,12 @@ deno run -A ./libs/sokoban/main/client-selection.js --endpoint http://127.0.0.1:
 A write-capable [bin/client-cli.js](./bin/client-cli.js) might look like this:
 
 ```sh
-deno run -A ./bin/client-cli.js session --endpoint http://127.0.0.1:4317 --permissions write --file ./level-data/sokoban-jd.sok --from 1 --to 32
+deno run -A ./bin/client-cli.js session new --endpoint http://127.0.0.1:4317 --level-data sokoban-jd --from 1 --to 32
 ```
 
 If [bin/client-cli.js](./bin/client-cli.js) starts its own local [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) first, the shape is still the same after [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) is up: it connects by URL and then asks for a session.
 
-Notice that [bin/client-cli.js](./bin/client-cli.js) owns the source-window choice (`--file`, `--from`, `--to`).
+Notice that [bin/client-cli.js](./bin/client-cli.js) owns the collection/window choice (`--level-data`, `--from`, `--to`).
 Those are client decisions, not daemon config.
 
 ### Multiple daemons
@@ -959,7 +956,7 @@ If a daemon is specified, [bin/client-cli.js](./bin/client-cli.js) connects to t
 Start [bin/client-cli.js](./bin/client-cli.js) with its own local [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) and then connect to it:
 
 ```sh
-deno run -A ./bin/client-cli.js session --host 127.0.0.1 --port 4317 --file ./level-data/sokoban-jd.sok --from 1 --to 32 --permissions write
+deno run -A ./bin/client-cli.js session new --host 127.0.0.1 --port 4317 --level-data sokoban-jd --from 1 --to 32 --permissions write
 ```
 
 Attach [bin/client-cli.js](./bin/client-cli.js) to an existing [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) as a read-only observer:
@@ -1045,7 +1042,7 @@ Example open-session request:
 ```json
 {
   "source": {
-    "file": "./level-data/sokoban-jd.sok",
+    "levelData": "sokoban-jd",
     "from": 1,
     "to": 32
   },
@@ -1206,8 +1203,6 @@ The next work is interactive daemon-backed browser play, driven in the order bel
 - TODO [#B] Obtain the Director's hands-on confirmation of embedded and daemon-backed play through the same main.js UI
 - TODO [#C] Add a local daemon registry and verify daemon-admin list against two live daemons
 - TODO How is debug inspection authenticated without limiting an authorized full snapshot?
-- TODO [#C] When multiple source files exist, define the daemon files API for listing available source choices, including its endpoint, discovery scope, and response format
-- TODO [#C] Decide whether an omitted source file should return an error when multiple source files exist
 - TODO [#C] config files and other non-CLI config sources
 - TODO [#C] TLS / `https`
 - TODO [#C] shared-port routing and reverse proxy concerns

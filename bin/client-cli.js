@@ -1,4 +1,4 @@
-#!/usr/bin/env -S deno run --allow-net --allow-run
+#!/usr/bin/env -S deno run --allow-net --allow-run --allow-env
 
 import { Command, ValidationError } from "jsr:@cliffy/command";
 import _ from "../libs/atomic_/core.js";
@@ -25,7 +25,9 @@ async function daemonUrlFor(options) {
   // endpoint when nothing answers.
   await ensureDaemonHealth(
     options.endpoint != null ? { endpoint: options.endpoint } : { host: options.host, port: options.port },
-    { fetcher: fetch },
+    { fetcher: function (endpoint) {
+      return fetch(endpoint, { signal: AbortSignal.timeout(750) });
+    } },
   );
   return url;
 }
@@ -98,8 +100,7 @@ function sessionGroup() {
     .description("Session lifecycle, by explicit verb: session new creates and loads a session; session join attaches to an existing one. With -i, the chosen verb attaches the interactive TUI instead of one intermittent operation.");
   group
     .command("new", "Create and load a new session; prints credentials, state, and concurrency.")
-    .option("--file <path:string>", "Source file path resolved by the daemon (against --level-data-dir when given, else the daemon's working directory).")
-    .option("--level-data-dir <path:string>", "Directory the daemon resolves --file against. Omit to keep the current default resolution.")
+    .option("--level-data <name:string>", "Collection name (e.g. boxxle), without a path or .sok extension; omit to use the daemon default.")
     .option("--from <from:number>", "First level of the requested range (1-based, inclusive).")
     .option("--to <to:number>", "Last level of the requested range (1-based, inclusive).")
     .option("--level <level:number>", "Starting level (1-based) within the requested range.")
@@ -126,7 +127,7 @@ if (import.meta.main) {
     .name("sokoban-client")
     .description(`Intermittent Sokoban client: one subcommand, one JSON result, then exit.
 
-The verb leads the invocation and its immediate parameters follow it; flags only modify. Domain actions are data: command and query take one quoted command-line string, exactly as typed interactively, and the daemon parses and validates it. Commands mutate (move <direction...>, next, prev, reset, undo, redo); queries report facts configured by their own flags/arguments (status, moves [--info] [--illegal], reachable, path <x> <y>, pushes [x y], deadlocks, solve [--cache-bust]). Reading state is the meta-level state subcommand, not a query. Operational subcommands (session, disconnect, ping, close) live apart from the domain.
+The verb leads the invocation and its immediate parameters follow it; flags only modify. Domain actions are data: command and query take one quoted command-line string, exactly as typed interactively, and the daemon parses and validates it. Commands mutate (move <direction...>, next, prev, reset, undo, redo); queries report facts configured by their own flags/arguments (status, moves [--info] [--illegal], reachable, path <x> <y>, pushes [x y], deadlocks, solve [--cache-bust]). Reading state is the meta-level state subcommand, not a query. Operational subcommands (session, disconnect, ping, close) live apart from the domain. query level-data lists daemon collection names without session credentials.
 
 session new creates and loads a new session; session join --session-id <id> joins an existing session bare (with --api-key it reuses the retained identity). Operations and lifecycle subcommands require explicit --session-id and --api-key; commands also take --concurrency <tok> from the previous response. Moves return events and the new token; undo/redo/reset/state return state and token.
 
@@ -134,6 +135,8 @@ The intermittent path uses no SSE. -i is a global modifier on session for the in
 
 Success: session data JSON on stdout, exit 0. Failure: stderr, nonzero exit.`)
     .example("Create a session", "client-cli session new")
+    .example("Choose a collection", "client-cli session new --level-data boxxle")
+    .example("List collections", "client-cli query level-data")
     .example("Join a session bare", "client-cli session join --session-id s7h1q8")
     .example("Move", "client-cli command \"move up\" --session-id s7h1q8 --api-key <key> --concurrency <tok>")
     .example("Status", "client-cli query \"status\" --session-id s7h1q8 --api-key <key>")
@@ -154,7 +157,7 @@ Success: session data JSON on stdout, exit 0. Failure: stderr, nonzero exit.`)
     .alias("c")
     .option("--concurrency <sha:string>", "Last board token; required for commands.")
     .action(guarded((options, operation) => runOperation(options, { kind: "command", command: operation, concurrency: options.concurrency })))
-    .command("query <operation:string>", "Run one raw domain query string (e.g. \"status\", \"path 3 4\", \"solve --cache-bust\") against the session; returns facts with no concurrency token.")
+    .command("query <operation:string>", "Run one raw domain query string (e.g. \"status\", \"path 3 4\", \"solve --cache-bust\") against the session; query level-data lists daemon collection names without a session.")
     .alias("q")
     .action(guarded((options, operation) => runOperation(options, { kind: "query", query: operation })))
     .command("state", "Meta-level state read: returns the authenticated session state and concurrency token.")

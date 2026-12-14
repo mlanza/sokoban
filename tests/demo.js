@@ -363,7 +363,7 @@ console.log(`daemon fresh on ${daemon} (id ${info.daemonId}, 0 sessions)`);
 const sessions = [];
 for (let slot = 1; slot <= 4; slot++) {
   const level = levels[slot - 1];
-  const created = await clientCli(["session", "new", "--file", "./level-data/boxxle.sok", "--from", String(level), "--to", String(level), "--level", String(level)]);
+  const created = await clientCli(["session", "new", "--level-data", "boxxle", "--from", String(level), "--to", String(level), "--level", String(level)]);
   const cred = { sessionId: created.sessionId, apiKey: created.apiKey, concurrency: created.concurrency, daemon };
   await Deno.writeTextFile(`${DEMO_DIR}/cred${slot}.json`, JSON.stringify(cred));
   sessions.push({ ...cred, level, slot, i: 0, isFinal: slot === 4 });
