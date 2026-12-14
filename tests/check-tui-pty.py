@@ -40,7 +40,7 @@ try:
     master, slave = pty.openpty()
     env = dict(os.environ, TERM="xterm-256color")
     proc = subprocess.Popen(
-        ["bin/client-cli", "-i", "--daemon", BASE, "--session", created["sessionId"],
+        ["bin/client-cli", "session", "-i", "--daemon", BASE, "--session-id", created["sessionId"],
          "--api-key", created["apiKey"]],
         stdin=slave, stdout=slave, stderr=slave, env=env)
     os.close(slave)
@@ -71,7 +71,7 @@ try:
     before = req("GET", f"/sessions/{created['sessionId']}", key=created["apiKey"])["data"]
     # External move: down (the default level's worker at (1,1) has wall above,
     # so up would be a silent no-change and the typed down would be move 1)
-    req("POST", f"/sessions/{created['sessionId']}/commands", {"concurrency": before["concurrency"], "command": {"type": "move", "details": {"direction": "down"}}}, key=created["apiKey"])
+    req("POST", f"/sessions/{created['sessionId']}/commands", {"concurrency": before["concurrency"], "command": {"type": "move", "details": {"directions": ["down"]}}}, key=created["apiKey"])
     drain(1.2)  # external move must render while the partial line sits in the buffer
     os.write(master, b"wn\r")
     moved = drain(1.5)

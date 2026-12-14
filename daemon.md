@@ -187,7 +187,7 @@ deno run -A ./libs/sokoban/main/client-selection.js --daemon http://127.0.0.1:43
 A write-capable [bin/client-cli.js](./bin/client-cli.js) might look like this:
 
 ```sh
-deno run -A ./bin/client-cli.js --daemon http://127.0.0.1:4317 --permissions write --new --file ./level-data/levels.sok --from 1 --to 32
+deno run -A ./bin/client-cli.js session --daemon http://127.0.0.1:4317 --permissions write --file ./level-data/levels.sok --from 1 --to 32
 ```
 
 If [bin/client-cli.js](./bin/client-cli.js) starts its own local [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) first, the shape is still the same after [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) is up: it connects by URL and then asks for a session.
@@ -215,7 +215,7 @@ The connection-model handshake field remains to be defined.
 Client identity and session attachment are distinct from whether a client process is currently running.
 A client identity belongs to one daemon and one session for its lifetime. Once linked, it cannot swap sessions or attach to additional sessions.
 Using another session requires a new client identity.
-Initial CLI connection requires explicit intent: `--session <id>` to join an existing session or `--new` to create one.
+Initial CLI connection requires explicit intent: `session --session-id <id>` to join an existing session or bare `session` to create one.
 Neither is inferred by default. The two options are mutually exclusive; supplying neither or both returns an error.
 The initial connection request specifies the corresponding existing-session join or new-session creation.
 The daemon creates the client identity, permanently binds it to that daemon/session, and returns its API key in the connection response.
@@ -264,10 +264,10 @@ SSE applies only to interactive clients; its transport details and event example
 
 ### Retained identity across CLI invocations
 
-For run-and-exit operation, each invocation supplies `--session <id>` to identify the session it will use.
+For run-and-exit operation, each invocation supplies `--session-id <id>` to identify the session it will use.
 Client identity is retained across invocations. When the CLI initially connects to the daemon, it receives an `apiKey`.
-Subsequent invocations supply that `apiKey` along with `--session <id>` to use the same client identity; they do not join as a fresh client each time.
-Subsequent CLI invocations supply the retained identity token using `--api-key <key>`, together with `--session <id>`.
+Subsequent invocations supply that `apiKey` along with `--session-id <id>` to use the same client identity; they do not join as a fresh client each time.
+Subsequent CLI invocations supply the retained identity token using `--api-key <key>`, together with `--session-id <id>`.
 Exiting a run-and-exit CLI invocation does not explicitly disconnect the client. Its identity remains attached to the session and may become idle between invocations.
 
 ### Presence, idle status, and reclamation
@@ -502,7 +502,7 @@ Invalid ranges and a starting level outside the selected range return HTTP `400 
 
 All mishandled argument combinations use the generic HTTP-style status `400` and error code `invalid-arguments`. The message explains the particular mistake.
 This covers missing required flags, mutually exclusive flags, malformed values, and similar invocation errors when no more specific validation applies.
-Unknown commands or queries also use `400` / `invalid-arguments`, with a message naming the unsupported operation. For example, initial connection requires exactly one of `--session <id>` or `--new`.
+Unknown commands or queries also use `400` / `invalid-arguments`, with a message naming the unsupported operation. For example, a bare `session` either creates a session or joins one identified by `--session-id`, never both.
 CLI argument validation can fail before any HTTP request: write the error JSON to stderr, leave stdout empty, and exit `1`.
 
 ```json
@@ -510,7 +510,7 @@ CLI argument validation can fail before any HTTP request: write the error JSON t
   "error": {
     "status": 400,
     "code": "invalid-arguments",
-    "message": "Supply exactly one of --session <id> or --new."
+    "message": "Do not combine creating a session with --api-key."
   },
   "data": null
 }
@@ -957,7 +957,7 @@ If a daemon is specified, [bin/client-cli.js](./bin/client-cli.js) connects to t
 Start [bin/client-cli.js](./bin/client-cli.js) with its own local [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) and then connect to it:
 
 ```sh
-deno run -A ./bin/client-cli.js --host 127.0.0.1 --port 4317 --file ./level-data/levels.sok --from 1 --to 32 --permissions write --new
+deno run -A ./bin/client-cli.js session --host 127.0.0.1 --port 4317 --file ./level-data/levels.sok --from 1 --to 32 --permissions write
 ```
 
 Attach [bin/client-cli.js](./bin/client-cli.js) to an existing [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) as a read-only observer:
@@ -1131,20 +1131,17 @@ The HTTP request carries `concurrency` alongside `command`.
 ```json
 {
   "concurrency": "abc123",
-  "command": {
-    "type": "move",
-    "direction": "up"
-  }
+  "command": "move up right"
 }
 ```
+
+Intermittent callers supply the command as one raw string, which the daemon parses, validates, and normalizes to structured form (plural `directions`) before dispatch; interactive clients may send the structured form directly.
 
 Example query request:
 
 ```json
 {
-  "query": {
-    "type": "status"
-  }
+  "query": "status"
 }
 ```
 
@@ -1171,11 +1168,11 @@ We are starting with a thin CLI-led slice:
 
 ## Current tracer bullet
 
-The daemon hosts one independent `shell.js` component per session ID. Creation seeds and loads the client-requested source on the daemon's machine before registering the session: `--new --file/--from/--to/--level` (1-based) with defaults `./level-data/boxxle.sok`, whole file, and range start. Out-of-range requests fail with `invalid-level-selection` (missing file: `source-not-found`) and leave nothing registered. The shell and core are unchanged.
+The daemon hosts one independent `shell.js` component per session ID. Creation seeds and loads the client-requested source on the daemon's machine before registering the session: `session --file/--from/--to/--level` (1-based) with defaults `./level-data/boxxle.sok`, whole file, and range start. Out-of-range requests fail with `invalid-level-selection` (missing file: `source-not-found`) and leave nothing registered. The shell and core are unchanged.
 
-`client-cli --new` creates and attaches in one operation. `--session <id>` without credentials creates another client attachment; adding `--api-key <key>` reuses the existing permanently bound intermittent CLI identity. Invalid or wrong-session keys fail without creating replacement clients. HTTP credentials use `Authorization: Bearer <key>`.
+`client-cli session` creates and attaches in one operation; `client-cli session --session-id <id>` joins bare (without credentials creating another client attachment; adding `--api-key <key>` reuses the existing permanently bound intermittent CLI identity). Invalid or wrong-session keys fail without creating replacement clients. HTTP credentials use `Authorization: Bearer <key>`.
 
-`client-cli --session <id> --api-key <key> --snapshot` returns the actual dereferenced shell state (only top-level levels removed) and concurrency. Adding a command with `--concurrency <token>` dispatches it: `--move/--next/--prev` return actual shell events plus the new token, while `--undo/--redo/--reset` return a full snapshot plus token; unavailable history and boundary navigation are informational `no-change`. Compare and dispatch are atomic relative to other requests. Missing/stale tokens and invalid keys are rejected without mutation. Stale-token responses include the unchanged current snapshot for reconsideration, never automatic retry. Intermittent clients use no SSE. `--disconnect` explicitly ends a client identity (204, key invalidated, record retained as disconnected); `--close soft|hard` ends the session (soft `409 session-in-use` while other clients remain attached), also silent 204 on success. Any authenticated activity (or `--ping`) refreshes daemon-stamped presence; silence over 45s reads as `idle` in admin/close reporting without detaching the client. `--status` is the first queries-route operation (board facts, no concurrency); create/join accept validated `{kind, mode}` declarations.
+`client-cli state --session-id <id> --api-key <key>` returns the actual dereferenced shell state (only top-level levels removed) and concurrency. `client-cli command "<string>" --session-id <id> --api-key <key> --concurrency <token>` dispatches one raw domain command string, parsed and validated by the daemon: `move <direction...>` (always-plural directions, composed as one transactional swap realizing one `moved` event; any invalid or blocked step rejects the whole command), `next`, and `prev` return actual shell events plus the new token, while `undo`, `redo`, and `reset` return a full snapshot plus token; unavailable history and boundary navigation are informational `no-change`. Compare and dispatch are atomic relative to other requests. Missing/stale tokens and invalid keys are rejected without mutation. Stale-token responses include the unchanged current snapshot for reconsideration, never automatic retry. Intermittent clients use no SSE. `disconnect --session-id <id>` (with `--api-key`) explicitly ends a client identity (204, key invalidated, record retained as disconnected); `close --session-id <id>` ends the session (soft by default: `409 session-in-use` while other clients remain attached; `--hard` overrides), also silent 204 on success. Any authenticated activity (or `ping --session-id <id>`) refreshes daemon-stamped presence; silence over 45s reads as `idle` in admin/close reporting without detaching the client. `query "status"` is the first queries-route operation (board facts, no concurrency); create/join accept validated `{kind, mode}` declarations.
 
 Concurrency is six hexadecimal characters from SHA-256 over the board's JSON representation, including a token for a null board. This short POC token has collision risk and is not an integrity/security guarantee.
 
@@ -1225,8 +1222,6 @@ The next work is interactive daemon-backed browser play, driven in the order bel
 - TODO [#C] multiple transport protocols
 - TODO [#C] base URL / base path routing
 - TODO [#C] optional session labels at launch
-- TODO Accept move `details.directions` as an always-plural array, reject the whole command when any direction is invalid or blocked, and compose the directions as one transactional swap under one concurrency check
-- TODO Record one realized `moved` event carrying the directions array, and teach replay to apply it as one composed transition so one undo steps back the whole command
 - TODO [#C] Add queries-route operations beyond status (moves, reachable, path, pushes, deadlocks, solve returning the solving move sequence from the current position) only on the Director's say-so
 
 # Staged, Unmerged

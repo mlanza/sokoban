@@ -65,7 +65,7 @@ Create each session with the intermittent CLI. Hand-pick one level per screen: e
 
 ```sh
 for n in 1 2 3 4; do
-  ./bin/client-cli --agent --daemon http://127.0.0.1:4327 --new \
+  ./bin/client-cli session --agent --daemon http://127.0.0.1:4327 \
     --file ./level-data/boxxle.sok --from $n --to $n --level $n \
     > .work/demo/session$n.json
 done
@@ -99,9 +99,8 @@ Only now are you allowed to operate the boards. Start the story (the “Four win
 Alternate between the sessions: one move per session per round, each move a separate intermittent `client-cli` invocation carrying the latest concurrency token from that session's previous response.
 
 ```sh
-./bin/client-cli --agent --daemon http://127.0.0.1:4327 \
-  --session <id> --api-key <key> --move <up|down|left|right> \
-  --concurrency <token>
+./bin/client-cli command "move <up|down|left|right>" --agent --daemon http://127.0.0.1:4327 \
+  --session-id <id> --api-key <key> --concurrency <token>
 # stdout: the resulting events plus the new token — keep the token for the next move
 ```
 
@@ -111,14 +110,14 @@ Working rules:
 - **Pace it for watching.** The driver paces moves start-to-start by `--fps` (default `4` aggregate; the old ~120 ms post-move sleep) or `--fps-per-window` (per window still being driven; see §0). The final board's last five moves keep a 500 ms floor however fast the chosen rate is, and undo runs at the same rate for its one board. Each move appears in its browser window over the daemon's event stream almost immediately.
 - **Get the move plans from the CLI solve query, offline.** Pipe each level through `bin/sokoban init <n> --file ./level-data/boxxle.sok | bin/sokoban command load | bin/sokoban query solve` (§0) and take its `moves`. For levels 1–4 of `boxxle.sok` (the default source) that is 89 / 59 / 33 / 45 moves; harder levels may need a larger heap (`--v8-flags=--max-old-space-size=…`) and a little longer. A solve query carries no guarantee: the first three boards abort without a plan, while the final board needs none — it is stopped short by design. (`tests/watch-solve.js` automates the single-session version; [`tests/demo.js`](./tests/demo.js) is the round-robin driver for all four.)
 - **Abort, don't guess.** If a move returns no events or the CLI fails, stop and look — a no-change move means the plan and the board disagree.
-- **Solved means `--status`.** After a session's final planned move, confirm with `--status` (`"solved": true`) before claiming the level. Because each range holds exactly one level, a solved board is a final-level win: the browser shows “You win!”, the board fades away leaving the worker, who leaps and walks off — no auto-advance, nothing to chase. (Give the fade/leap/walk-off their seconds. Other boards pause during narration, then resume immediately.) **Schedule each close independently**, for **10 seconds** after its confirmed win (enough to see the fade, leap, and walk-off begin). The timer must not hold up the story or move loop. On macOS/Linux, close through the browser tool (`browser tabs close --browser Vivaldi --window-id <id> --url <sessionId>`). On Windows, where `browser tabs close` is unsupported, post a native close request only to the window ID returned for that demo session. Unsolved and final-board windows are never eligible for a scheduled close. The Windows browser tool must launch windows detached from its short-lived CLI; `unref()` alone is insufficient. Existing windows are left alone on Windows, where URL-based cleanup is unsupported. Missing-window errors abort setup; a verified Windows foreground-lock refusal is only a warning. When the third solved board's window closes, **resize the one remaining window to full screen** right away (`browser open Vivaldi --agent --json --window-id <id> --x 0% --y 0% --width 100% --height 100%`) — the undo finish plays there.
+- **Solved means `query "status"`.** After a session's final planned move, confirm with `query "status"` (`"solved": true`) before claiming the level. Because each range holds exactly one level, a solved board is a final-level win: the browser shows “You win!”, the board fades away leaving the worker, who leaps and walks off — no auto-advance, nothing to chase. (Give the fade/leap/walk-off their seconds. Other boards pause during narration, then resume immediately.) **Schedule each close independently**, for **10 seconds** after its confirmed win (enough to see the fade, leap, and walk-off begin). The timer must not hold up the story or move loop. On macOS/Linux, close through the browser tool (`browser tabs close --browser Vivaldi --window-id <id> --url <sessionId>`). On Windows, where `browser tabs close` is unsupported, post a native close request only to the window ID returned for that demo session. Unsolved and final-board windows are never eligible for a scheduled close. The Windows browser tool must launch windows detached from its short-lived CLI; `unref()` alone is insufficient. Existing windows are left alone on Windows, where URL-based cleanup is unsupported. Missing-window errors abort setup; a verified Windows foreground-lock refusal is only a warning. When the third solved board's window closes, **resize the one remaining window to full screen** right away (`browser open Vivaldi --agent --json --window-id <id> --x 0% --y 0% --width 100% --height 100%`) — the undo finish plays there.
 - **Do not solve the final level.** The last board is left a few moves short of solved (about three moves remaining). Inside its final five moves, slow the pace down deliberately; then stop, pause, and deliver the ending in The Summation as one passage. Undo several moves only — not back to the start — and make sure the undo visibly **reverses crate pushes**: undoing mere worker walking reads as nothing happening, because no crate moves. So the final level and stop point must be one whose undo window contains pushes. The driver guarantees this by undoing at least eight moves and continuing until the crates are back at different cells than where the board stopped. (That is why the lineup in `deno.jsonc` ends with Level 6, whose closing pushes fall inside the window, and not Level 4, whose next push after the stop point is already past solved — eight undos there reverse no push at all.)
 
 The alternation driver is committed as [`tests/demo.js`](./tests/demo.js) (§0): it spawns `bin/client-cli` once per move, updates each session's token from each response, and logs progress, so no new programming is needed per run — pass `--levels` to change which boards are used. The demo's credibility is that every visible move went through the real CLI.
 
 # The Summation
 
-Say this during the demo, as the boards fall. As each of the first three levels' `--status` confirms solved, say exactly one beat of it — no "Level one" lead-in; the audience can see which board just finished. The fourth board is never solved: its beats come as it nears the end and you stop it short. Together the beats tell the whole story to a general audience, in plain words, while the evidence is still moving on screen:
+Say this during the demo, as the boards fall. As each of the first three levels' `query "status"` confirms solved, say exactly one beat of it — no "Level one" lead-in; the audience can see which board just finished. The fourth board is never solved: its beats come as it nears the end and you stop it short. Together the beats tell the whole story to a general audience, in plain words, while the evidence is still moving on screen:
 
 **First board falls:**
 
@@ -142,7 +141,7 @@ Say this during the demo, as the boards fall. As each of the first three levels'
 
 > "I was just about to solve this board. But instead I wanted to show you a feature that comes with the architecture, no extra effort required: undo. Watch as I undo several moves."
 
-*(Stage direction, not spoken: by now the three solved boards' windows have closed (each left up at least 10s after its win) and this remaining window has been resized full-screen. Undo several moves (about eight, and at least until a crate push visibly reverses — otherwise the audience sees only the worker retracing steps and undo looks like a no-op) through the intermittent CLI, one `--undo` per call carrying each fresh token — not back to the start. Its browser window mirrors every step in reverse, crates sliding back off their destinations.)*
+*(Stage direction, not spoken: by now the three solved boards' windows have closed (each left up at least 10s after its win) and this remaining window has been resized full-screen. Undo several moves (about eight, and at least until a crate push visibly reverses — otherwise the audience sees only the worker retracing steps and undo looks like a no-op) through the intermittent CLI, one `command "undo"` per call carrying each fresh token — not back to the start. Its browser window mirrors every step in reverse, crates sliding back off their destinations.)*
 
 > "And that is the demonstration. The final board is still playable — it's yours to finish, if you like."
 
