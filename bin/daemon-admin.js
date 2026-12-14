@@ -3,6 +3,17 @@
 import { Command } from "jsr:@cliffy/command";
 import { fetchDaemonHealth } from "../libs/sokoban/client-cli-core.js";
 
+async function fetchAdmin(url, fetcher = fetch, options = {}) {
+  try {
+    return await fetcher(url, { ...options, signal: AbortSignal.timeout(750) });
+  } catch (error) {
+    if (error.name === "TimeoutError" || error.name === "AbortError") {
+      throw new Error(`No response from ${new URL(url).origin} within 750ms. The daemon may be stopped, unreachable, or unresponsive. Verify the endpoint and that the daemon is running.`);
+    }
+    throw error;
+  }
+}
+
 async function parseEnvelope(response, message) {
   try {
     return await response.json();
@@ -16,9 +27,7 @@ export async function inspectDaemon(endpoint, fetcher = fetch, options = {}) {
   const url = new URL("/sessions", endpoint);
   if (options.atom) url.searchParams.set("atom", "true");
   if (options.compact) url.searchParams.set("compact", "true");
-  const response = await fetcher(url, {
-    signal: AbortSignal.timeout(750),
-  });
+  const response = await fetchAdmin(url, fetcher);
   if (!response.ok) {
     throw new Error(`Daemon inspection failed with status ${response.status}.`);
   }
@@ -31,11 +40,10 @@ export async function inspectDaemon(endpoint, fetcher = fetch, options = {}) {
 
 export async function stopDaemon(endpoint) {
   await fetchDaemonHealth(endpoint, function (url) {
-    return fetch(url, { signal: AbortSignal.timeout(750) });
+    return fetchAdmin(url);
   });
-  const response = await fetch(new URL("/shutdown", endpoint), {
+  const response = await fetchAdmin(new URL("/shutdown", endpoint), fetch, {
     method: "POST",
-    signal: AbortSignal.timeout(750),
   });
   if (response.status !== 204) {
     throw new Error(`Daemon shutdown failed with status ${response.status}.`);

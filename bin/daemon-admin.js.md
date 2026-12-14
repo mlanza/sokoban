@@ -14,7 +14,7 @@ Fire-and-exit Deno/Cliffy operator client. Never launches a daemon or attaches a
 
 `daemon-admin stop --daemon <endpoint>` verifies health identity, then POSTs `/shutdown`. Success is silent, exit 0. All session state is lost on shutdown.
 
-Requests time out after 750ms. Failure leaves stdout empty, prints a JSON diagnostic to stderr, and exits 1. These POC administrative endpoints are unauthenticated and must not be exposed to untrusted networks.
+Requests time out after 750ms. Timeout diagnostics identify the endpoint, explain that the daemon may be stopped, unreachable, or unresponsive, and ask the operator to verify the endpoint and running daemon; they do not assert daemon absence. Failure leaves stdout empty, prints a JSON diagnostic to stderr, and exits 1. These POC administrative endpoints are unauthenticated and must not be exposed to untrusted networks.
 
 ## Validation
 
