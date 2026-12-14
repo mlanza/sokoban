@@ -13,13 +13,13 @@ This document describes the stateless Atomic CLI implementation. The stateful bi
 
 ## State-piping contract
 
-`init <n>` initializes *and loads*: it reads the source text (from `--file`/URL — a relative file resolving against `--level-data-dir` when given, else the working directory — or stdin when no file is given), reduces the optional `--from` / `--to` range and the 1-based starting level, dispatches the shell's internal load (recording the resulting `loaded` event and establishing the selected board, exactly as session creation does statefully), and prints the loaded world. Loading is initialization, not a caller-stepped command: there is no `command load`; the two-step seed-then-load piping it replaced made callers shuttle a not-yet-playable seed whose staged file path silently broke if moved.
+`init <n>` initializes *and loads*: it reads the source text (from `--level-data <path-or-url>` — a relative path resolving from the working directory — or stdin when no source is given), reduces the optional `--from` / `--to` range and the 1-based starting level, dispatches the shell's internal load (recording the resulting `loaded` event and establishing the selected board, exactly as session creation does statefully), and prints the loaded world. Loading is initialization, not a caller-stepped command: there is no `command load`; the two-step seed-then-load piping it replaced made callers shuttle a not-yet-playable seed whose staged file path silently broke if moved.
 Subsequent commands read state JSON from stdin, restore the component, apply the operation, and print its new world state as JSON.
 
 For example, from the repository root:
 
 ```sh
-deno run --allow-read --allow-net bin/sokoban.js init 1 --file ./level-data/boxxle.sok > world.json
+deno run --allow-read --allow-net bin/sokoban.js init 1 --level-data ./level-data/boxxle.sok > world.json
 deno run --allow-read --allow-net bin/sokoban.js command move up < world.json
 ```
 

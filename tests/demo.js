@@ -53,7 +53,7 @@
 //
 // Move plans come from the Atomic CLI solve query:
 //
-//   bin/sokoban init <n> --file ./level-data/boxxle.sok |
+//   bin/sokoban init <n> --level-data ./level-data/boxxle.sok |
 //     bin/sokoban query solve
 //
 // The solve step is run as `deno run --v8-flags=--max-old-space-size=<mb>`
@@ -205,7 +205,7 @@ async function clientCli(cmdArgs) {
 
 async function cliSolveMoves(level) {
   const t0 = Date.now();
-  const init = await run("bin/sokoban", ["--agent", "init", String(level), "--file", "./level-data/boxxle.sok"]);
+  const init = await run("bin/sokoban", ["--agent", "init", String(level), "--level-data", "./level-data/boxxle.sok"]);
   if (init.code !== 0) throw new Error(`init ${level}: ${init.stderr.trim()}`);
   const solve = await run("deno", [
     "run", "--allow-read", "--allow-net", `--v8-flags=--max-old-space-size=${heapMb}`,

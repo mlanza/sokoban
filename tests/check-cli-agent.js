@@ -1,3 +1,5 @@
+import { resolve } from "node:path";
+
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
@@ -66,7 +68,7 @@ const agentCommandHelp = await run(["--agent", "c", "--help"]);
 assert(agentCommandHelp.code === 0, "Expected agent command help to exit successfully.");
 assert(/\n\s+compact\s/m.test(stripAnsi(agentCommandHelp.stdout)), "Expected compact to appear in agent mode.");
 
-const init = await run(["--agent", "init", "1", "--from", "1", "--to", "1", "--file", "./level-data/boxxle.sok"]);
+const init = await run(["--agent", "init", "1", "--from", "1", "--to", "1", "--level-data", "./level-data/boxxle.sok"]);
 assert(init.code === 0, `Expected init to succeed: ${init.stderr}`);
 const loadedState = JSON.parse(init.stdout);
 assert(loadedState.from === 1, "Expected init to preserve from.");
@@ -74,6 +76,19 @@ assert(loadedState.to === 1, "Expected init to preserve to.");
 assert(loadedState.board != null, "Expected init to load the selected level.");
 assert(loadedState.events?.[0]?.type === "loaded", "Expected init to record the loaded event.");
 assert(loadedState.next == null, "Expected a single-level range to have no next level.");
+
+const initHelp = await run(["--agent", "init", "--help"]);
+assert(initHelp.code === 0 && stripAnsi(initHelp.stdout).includes("--level-data"), "Init help advertises --level-data.");
+assert(!stripAnsi(initHelp.stdout).includes("--level-data-dir") && !stripAnsi(initHelp.stdout).includes("--file"), "Init help drops the old input flags.");
+for (const flag of ["--file", "--level-data-dir"]) {
+  const rejected = await run(["--agent", "init", "1", flag, "./level-data/boxxle.sok"]);
+  assert(rejected.code === 64 && rejected.stdout === "", `Expected rejection of ${flag}.`);
+  assert(JSON.parse(rejected.stderr).code === "invalid-arguments", "Old flags produce JSON parser diagnostics.");
+}
+const absoluteInit = await run(["--agent", "init", "1", "--level-data", resolve("level-data/boxxle.sok")]);
+assert(absoluteInit.code === 0 && JSON.parse(absoluteInit.stdout).board != null, "Absolute level-data paths load.");
+const stdinInit = await run(["--agent", "init", "1"], await Deno.readTextFile("./level-data/boxxle.sok"));
+assert(stdinInit.code === 0 && JSON.parse(stdinInit.stdout).board != null, "Stdin remains supported without --level-data.");
 
 const cachedSolve = await run(["--agent", "q", "solve"], init.stdout);
 assert(cachedSolve.code === 0, `Expected cached solve to succeed: ${cachedSolve.stderr}`);
