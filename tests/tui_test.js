@@ -78,14 +78,12 @@ Deno.test("shell drops the right column when declared minimums exceed the termin
 });
 
 Deno.test("TUI command line parses the same commands the browser issues", () => {
-  equal(parseCommandLine("move right"), { type: "move", details: { direction: "right" } }, "Expected typed move command.");
-  equal(parseCommandLine("--move up"), { type: "move", details: { direction: "up" } }, "Expected intermittent flag spelling to parse the same.");
-  equal(parseCommandLine("--undo"), { type: "undo" }, "Expected intermittent meta flag spelling to parse the same.");
-  equal(parseCommandLine("left"), { type: "move", details: { direction: "left" } }, "Expected bare direction move.");
+  equal(parseCommandLine("move right"), { type: "move", details: { directions: ["right"] } }, "Expected typed move command.");
+  equal(parseCommandLine("move up right"), { type: "move", details: { directions: ["up", "right"] } }, "Expected typed plural move command.");
   equal(parseCommandLine("undo"), { type: "undo" }, "Expected meta command.");
   equal(parseCommandLine("quit"), { type: "quit" }, "Expected local quit.");
   equal(parseCommandLine("  "), null, "Empty line is no command.");
-  for (const text of ["move sideways", "teleport", "next please"]) {
+  for (const text of ["move sideways", "teleport", "next please", "--move up", "--undo", "left", "move"]) {
     let error = null;
     try { parseCommandLine(text); } catch (caught) { error = caught; }
     assert(error != null, `Expected rejection for ${JSON.stringify(text)}.`);
@@ -163,7 +161,7 @@ Deno.test("TUI shell is command-driven by default and ignores arrow and history 
   }
   const frames = [];
   await runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 110, rows: 8 }) });
-  equal(acted, [{ type: "move", details: { direction: "up" } }, { type: "undo" }], "Only typed commands act; arrow and Ctrl-Z/Ctrl-Y keys are ignored without kbd.");
+  equal(acted, [{ type: "move", details: { directions: ["up"] } }, { type: "undo" }], "Only typed commands act; arrow and Ctrl-Z/Ctrl-Y keys are ignored without kbd.");
   assert(frames.some(frame => stripAnsi(frame).includes("Ctrl-C quits")) && !frames.some(frame => stripAnsi(frame).includes("Ctrl-Z")), "Default hint advertises command entry only, with no keypress driving.");
 });
 

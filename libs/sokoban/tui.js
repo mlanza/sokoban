@@ -12,7 +12,7 @@ const ALT_ON = "\x1b[?1049h";
 const ALT_OFF = "\x1b[?1049l";
 const HOME = "\x1b[H";
 const ERASE_TO_EOL = ansi.eraseLineEnd().toString();
-const COMMAND_HINT = "commands: move <up|down|left|right>, next, prev, reset, undo, redo, quit";
+const COMMAND_HINT = "commands: move <direction...>, next, prev, reset, undo, redo, quit";
 
 const directions = { up: "up", down: "down", left: "left", right: "right" };
 
@@ -22,24 +22,20 @@ export function parseCommandLine(text) {
   const trimmed = text.trim();
   if (trimmed === "") return null;
   const [head, ...rest] = trimmed.split(/\s+/);
-  // Accept the intermittent CLI's flag spellings too (--move up, --next, ...).
-  const word = head.replace(/^--/, "").toLowerCase();
+  const word = head.toLowerCase();
   if (word === "quit" || word === "exit") return { type: "quit" };
   if (word === "help") return { type: "help" };
   if (word === "move") {
-    const direction = rest[0]?.toLowerCase();
-    if (rest.length === 1 && direction in directions) {
-      return { type: "move", details: { direction } };
+    const dirs = rest.map(direction => direction.toLowerCase());
+    if (dirs.length > 0 && dirs.every(direction => direction in directions)) {
+      return { type: "move", details: { directions: dirs } };
     }
-    throw new Error("Usage: move <up|down|left|right>");
-  }
-  if (word in directions && rest.length === 0) {
-    return { type: "move", details: { direction: word } };
+    throw new Error("Usage: move <up|down|left|right>...");
   }
   if (["next", "prev", "reset", "undo", "redo"].includes(word) && rest.length === 0) {
     return { type: word };
   }
-  throw new Error(`Unknown command "${head}". Try: move <direction>, next, prev, reset, undo, redo, quit`);
+  throw new Error(`Unknown command "${head}". Try: move <direction...>, next, prev, reset, undo, redo, quit`);
 }
 
 // Default key source: raw stdin chunks parsed by Cliffy keycode. Reading
