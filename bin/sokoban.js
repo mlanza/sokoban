@@ -6,7 +6,7 @@ import $ from "../libs/atomic_/shell.js";
 import * as core from "../libs/sokoban/core.js";
 import load from "../libs/sokoban/load.js";
 import { parse } from "../sok/parse.js";
-import { showRequestedHelp } from "../libs/sokoban/command-line.js";
+import { configuredQuery, showRequestedHelp } from "../libs/sokoban/command-line.js";
 import * as shell from "../libs/sokoban/shell.js";
 
 async function readText(file) {
@@ -187,7 +187,7 @@ Returns:
 - crates: crate count
 - dests: destination count
 - match: whether crate count matches destination count`)
-    .action(() => qry(core.status));
+    .action(() => qry(configuredQuery({ type: "status" })));
 
   group
     .command("moves")
@@ -199,9 +199,7 @@ Returns an array of dispatch-shaped commands.
 Use --info to include the extra planning details for each move.
 Use --illegal to include moves even when they are blocked.`)
     .action(function (options) {
-      return qry(function (state) {
-        return core.moves(state, options.info, options.illegal);
-      });
+      return qry(configuredQuery({ type: "moves", info: options.info === true, illegal: options.illegal === true }));
     });
 
   group
@@ -212,7 +210,7 @@ Returns:
 - origin: the worker coordinates
 - count: how many tiles are reachable, including the origin
 - tiles: the reachable coordinates, sorted top-to-bottom then left-to-right`)
-    .action(() => qry(core.reachable));
+    .action(() => qry(configuredQuery({ type: "reachable" })));
 
   group
     .command("path <x:number> <y:number>")
@@ -226,9 +224,7 @@ Returns:
 - directions: the move names in order
 - path: the coordinate chain from start to finish`)
     .action(function (_, x, y) {
-      return qry(function (state) {
-        return core.path(state, [x, y]);
-      });
+      return qry(configuredQuery({ type: "path", target: [x, y] }));
     });
 
   group
@@ -249,9 +245,7 @@ Returns one entry per push:
         throw new CliError("Provide both x and y, or neither.");
       }
 
-      return qry(function (state) {
-        return x == null ? core.pushes(state) : core.pushes(state, [x, y]);
-      });
+      return qry(configuredQuery(x == null ? { type: "pushes" } : { type: "pushes", target: [x, y] }));
     });
 
   group
@@ -262,7 +256,7 @@ Returns:
 - deadlocked: whether any crate is stuck
 - count: how many crates are stuck
 - crates: the stuck crate coordinates and reasons`)
-    .action(() => qry(core.deadlocks));
+    .action(() => qry(configuredQuery({ type: "deadlocks" })));
 
   group
     .command("solve")
@@ -282,14 +276,7 @@ Returns:
 - cached: true when the moves came from the level data without searching
 - reason: present only when no solution was found`)
     .action(function (options) {
-      return qry(function (state) {
-        if (!options.cacheBust) {
-          return core.solve(state);
-        }
-        const { attributes = {}, ...rest } = state;
-        const { solution, solved, ...attrs } = attributes;
-        return core.solve({ ...rest, attributes: attrs });
-      });
+      return qry(configuredQuery({ type: "solve", cacheBust: options.cacheBust === true }));
     });
 
   return group;
