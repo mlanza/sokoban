@@ -177,7 +177,13 @@ Per collection, `transform.js` in the collection folder:
   collection source and a per-level `:: Source:` on *every* level.
   A level with neither — or a per-level source under a collection
   source — is malformed provenance, not a third shape. (Guarded by
-  `tests/check-level-data.js`.)
+  `tests/check-level-data.js`.) The collection source must be one
+  attribution: when a file aggregates several pages under one host,
+  cite the host root (e.g. `https://sokoban-jd.blogspot.com` in
+  `sokoban-jd.sok`) rather than stacking per-page URLs up top —
+  `structureSok` propagates the collection source to every level,
+  and the app renders it as each level's source link, so a stacked
+  list would misattribute every level.
 - Keep collections consistent: all converted `.sok` files live
   together in `level-data/`, named for the collection (e.g.
   `level-data/auto52.sok`, `level-data/peterbox.sok`), and the app

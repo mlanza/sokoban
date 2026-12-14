@@ -14,11 +14,11 @@ import { structureSok, up, down, left, right, dests, solved } from "../libs/soko
 const fns = { up, down, left, right };
 // Cached-solution counts that must be present (demo.md §0:
 // levels 1-6 of boxxle.sok carry theirs; levels.sok carries 1,
-// jd.sok carries 1-3).
+// sokoban-jd.sok carries 1-3).
 const expected = new Map([
   ["./level-data/boxxle.sok", 6],
   ["./level-data/levels.sok", 1],
-  ["./level-data/jd.sok", 3],
+  ["./level-data/sokoban-jd.sok", 3],
 ]);
 
 let failed = false;
