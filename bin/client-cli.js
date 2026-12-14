@@ -112,6 +112,7 @@ The intermittent path uses no SSE. -i is a global modifier on session for the in
 
 Success: session data JSON on stdout, exit 0. Failure: stderr, nonzero exit.`)
     .example("Create a session", "client-cli session")
+    .example("Choose a collection", "client-cli session --level-data boxxle")
     .example("Join a session bare", "client-cli session --session-id s7h1q8")
     .example("Move", "client-cli command \"move up\" --session-id s7h1q8 --api-key <key> --concurrency <tok>")
     .example("Status", "client-cli query \"status\" --session-id s7h1q8 --api-key <key>")
@@ -128,7 +129,7 @@ Success: session data JSON on stdout, exit 0. Failure: stderr, nonzero exit.`)
 
   cli
     .command("session", "Create a loaded session, or join --session-id bare; prints credentials, state, and concurrency. With -i, attaches the interactive TUI instead.")
-    .option("--file <path:string>", "With a new session, source file path resolved by the daemon.")
+    .option("--level-data <name:string>", "With a new session, collection name (e.g. boxxle); daemon resolves it in its configured directory and infers .sok. Omit to use its default.")
     .option("--from <from:number>", "With a new session, first level of the requested range (1-based, inclusive).")
     .option("--to <to:number>", "With a new session, last level of the requested range (1-based, inclusive).")
     .option("--level <level:number>", "With a new session, starting level (1-based) within the requested range.")

@@ -7,6 +7,7 @@ import $ from "../libs/atomic_/shell.js";
 import { init, status as boardStatus } from "../libs/sokoban/core.js";
 import { sokoban } from "../libs/sokoban/shell.js";
 import load from "../libs/sokoban/load.js";
+import { collectionFile, configureLevelData, defaultLevelData, levelDataConfig } from "../libs/sokoban/level-data.js";
 
 export function endpointOf(host, port) {
   return `http://${host}:${port}`;
@@ -107,29 +108,35 @@ function newClient(at = Date.now(), declaration = {}) {
   };
 }
 
-function sourceOf(body) {
+function sourceOf(body, levelData) {
   const source = body?.source ?? {};
   if (source == null || typeof source !== "object" || Array.isArray(source)) {
-    return { error: errorEnvelope(400, "invalid-arguments", "Source must be an object with file, from, to, and level fields.") };
+    return { error: errorEnvelope(400, "invalid-arguments", "Source must be an object with levelData, from, to, and level fields.") };
   }
   for (const key of ["from", "to", "level"]) {
     if (source[key] != null && !Number.isInteger(source[key])) {
       return { error: errorEnvelope(400, "invalid-arguments", `Source ${key} must be a whole number.`) };
     }
   }
-  if (source.file != null && (typeof source.file !== "string" || source.file === "")) {
-    return { error: errorEnvelope(400, "invalid-arguments", "Source file must be a non-empty path.") };
+  if (Object.hasOwn(source, "file")) {
+    return { error: errorEnvelope(400, "invalid-arguments", "Use source.levelData with a collection name instead of source.file.") };
+  }
+  let file;
+  try {
+    file = collectionFile(levelData, source.levelData);
+  } catch (error) {
+    return { error: errorEnvelope(400, "invalid-arguments", error.message) };
   }
   const from = source.from ?? 1;
   const to = source.to;
   if (from < 1 || (to != null && (to < 1 || to < from)) || (source.level != null && source.level < 1)) {
     return { error: errorEnvelope(400, "invalid-level-selection", "The requested range or starting level is invalid.") };
   }
-  return { source: { file: source.file ?? "./level-data/boxxle.sok", from: source.from ?? null, to: source.to ?? null, level: source.level ?? null } };
+  return { source: { file, from: source.from ?? null, to: source.to ?? null, level: source.level ?? null } };
 }
 
-async function createSession(registry, daemonId, endpoint, body = {}, now = () => Date.now()) {
-  const { source, error } = sourceOf(body);
+async function createSession(registry, daemonId, endpoint, body = {}, now = () => Date.now(), levelData = levelDataConfig(defaultLevelData, true)) {
+  const { source, error } = sourceOf(body, levelData);
   if (error != null) return error;
   const declaration = declarationOf(body);
   if (declaration.error != null) return declaration.error;
@@ -160,6 +167,9 @@ async function createSession(registry, daemonId, endpoint, body = {}, now = () =
 }
 
 function joinSession(registry, sessionId, daemonId, endpoint, apiKey = null, now = () => Date.now(), body = {}) {
+  if (body?.source != null) {
+    return errorEnvelope(400, "invalid-arguments", "Level-data selection belongs to session creation, not joining.");
+  }
   const declaration = declarationOf(body);
   if (declaration.error != null) return declaration.error;
   const session = registry.sessions.get(sessionId);
@@ -423,7 +433,7 @@ function routePath(pathname) {
   return pathname.split("/").filter(Boolean);
 }
 
-export function requestHandler(host, port, daemonId, registryOrShutdown = null, shutdown = null, now = () => Date.now()) {
+export function requestHandler(host, port, daemonId, registryOrShutdown = null, shutdown = null, now = () => Date.now(), levelData = levelDataConfig(defaultLevelData, true)) {
   let registry = registryOrShutdown;
   if (typeof registryOrShutdown === "function") {
     shutdown = registryOrShutdown;
@@ -458,7 +468,7 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
           return Response.json(errorEnvelope(400, "invalid-arguments", "Supply a JSON object."), { status: 400 });
         }
       }
-      const envelope = await createSession(registry, daemonId, endpoint, body, now);
+      const envelope = await createSession(registry, daemonId, endpoint, body, now, levelData);
       return Response.json(envelope, { status: envelope.error?.status ?? 200 });
     }
 
@@ -556,7 +566,8 @@ export function listenOptions({ listen, host, port } = {}) {
   return { host: address.hostname.replace(/^\[|\]$/g, ""), port: listenPort };
 }
 
-export async function startDaemon({ host = "127.0.0.1", port = 4317 } = {}) {
+export async function startDaemon({ host = "127.0.0.1", port = 4317, levelData: path = defaultLevelData } = {}) {
+  const levelData = await configureLevelData(path);
   const daemonId = shortId("d");
   const endpoint = endpointOf(host, port);
   const registry = makeRegistry();
@@ -564,7 +575,7 @@ export async function startDaemon({ host = "127.0.0.1", port = 4317 } = {}) {
   function shutdown() {
     return server.shutdown();
   }
-  const server = Deno.serve({ hostname: host, port }, requestHandler(host, port, daemonId, registry, shutdown));
+  const server = Deno.serve({ hostname: host, port }, requestHandler(host, port, daemonId, registry, shutdown, undefined, levelData));
   return { daemonId, endpoint, server };
 }
 
@@ -583,11 +594,12 @@ This POC is not a security boundary; do not expose it to untrusted networks.`)
     .example("Start locally", "sokoban-daemon --listen 127.0.0.1:4317")
     .example("Separate bind options", "sokoban-daemon --host 127.0.0.1 --port 4317")
     .example("Another daemon", "sokoban-daemon --port 4318")
+    .option("--level-data <path:string>", "Collection directory (default: ./level-data) or .sok file overriding the default collection; siblings remain selectable.")
     .option("--listen <address:string>", "HTTP bind address as host:port; cannot combine with --host or --port.")
     .option("--host <host:string>", "Bind host (default: 127.0.0.1).")
     .option("--port <port:number>", "Bind port (1-65535; default: 4317).")
     .action(async options => {
-      const { server } = await startDaemon(listenOptions(options));
+      const { server } = await startDaemon({ ...listenOptions(options), levelData: options.levelData });
       await server.finished;
     })
     .parse(Deno.args);

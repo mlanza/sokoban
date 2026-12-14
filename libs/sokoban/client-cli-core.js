@@ -34,9 +34,9 @@ export function launchIntentOf(options = {}) {
     throw new CliError("--kbd requires -i interactive mode.");
   }
   const sessionId = options.sessionId != null && options.sessionId !== "" ? String(options.sessionId) : null;
-  const source = Object.fromEntries(["file", "from", "to", "level"]
+  const source = Object.fromEntries(["levelData", "from", "to", "level"]
     .filter(key => options[key] != null)
-    .map(key => [key, key === "file" ? String(options[key]) : options[key]]));
+    .map(key => [key, key === "levelData" ? String(options[key]) : options[key]]));
 
   if (sessionId == null) {
     if (options.apiKey != null) {
@@ -45,7 +45,7 @@ export function launchIntentOf(options = {}) {
     return { mode: "new", ...(Object.keys(source).length > 0 ? { source } : {}) };
   }
   if (Object.keys(source).length > 0) {
-    throw new CliError("Source choices (--file, --from, --to, --level) require creating a session.");
+    throw new CliError("Source choices (--level-data, --from, --to, --level) require creating a session.");
   }
   return { mode: "join", sessionId, apiKey: options.apiKey != null ? String(options.apiKey) : null };
 }

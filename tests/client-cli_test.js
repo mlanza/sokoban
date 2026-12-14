@@ -104,7 +104,7 @@ Deno.test("client CLI starts a local daemon when the default endpoint is absent"
 });
 
 Deno.test("client CLI carries session source choices and rejects them on join", function () {
-  assert(JSON.stringify(launchIntentOf({ file: "./x.sok", from: 2, to: 5, level: 3 })) === JSON.stringify({ mode: "new", source: { file: "./x.sok", from: 2, to: 5, level: 3 } }), "Expected source choices on create intent.");
+  assert(JSON.stringify(launchIntentOf({ levelData: "boxxle", from: 2, to: 5, level: 3 })) === JSON.stringify({ mode: "new", source: { levelData: "boxxle", from: 2, to: 5, level: 3 } }), "Expected source choices on create intent.");
   let error = null;
   try {
     launchIntentOf({ sessionId: "s7h1q8", from: 2 });
