@@ -30,6 +30,21 @@ Deno.test("world move counter increments successful movement and follows Journal
   assert(JSON.stringify(replayWorld(seed, moved.events)) === JSON.stringify(moved), "Ordinary replay reproduces the stored counter with the rest of the world.");
 });
 
+Deno.test("plural move increments the counter by the sum of its steps", async () => {
+  const seed = init({ file: "./level-data/levels.sok", from: 1, to: 1 });
+  const game = sokoban(seed, load);
+  await _.act(game, { type: "load" });
+  const loaded = _.deref(game);
+  _.act(game, { type: "move", details: { directions: ["up", "right"] } });
+  const moved = _.deref(game);
+  assert(moved.moves === 2, "One realized plural event counts each direction once.");
+  assert(JSON.stringify(replayWorld(seed, moved.events)) === JSON.stringify(moved), "Replay reproduces the summed counter from the one plural event.");
+  _.undo(game);
+  assert(_.deref(game).moves === 0, "Undoing the one plural event restores the prior counter.");
+  const next = actuateWorld({ ...loaded, moves: 37, events: [] }, { type: "moved", details: { directions: ["up", "right"] } });
+  assert(next.moves === 39, "Direct plural actuation sums its steps from the stored value.");
+});
+
 Deno.test("counter is incremented from its stored value, never recomputed from history", async () => {
   const game = sokoban(init({ file: "./level-data/levels.sok" }), load);
   await _.act(game, { type: "load" });

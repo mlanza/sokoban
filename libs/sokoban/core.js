@@ -440,8 +440,17 @@ export function actuateWorld(state, event) {
         throw new Error("No board loaded.");
       }
       {
-        const board = actuate(state.board, event);
-        next = { ...state, board, moves: (state.moves ?? 0) + (board === state.board ? 0 : 1) };
+        // Each direction actuates (or not) on its own; the counter sums the steps that actually moved, tallied as the worker location is recorded.
+        const { direction, directions } = event.details ?? {};
+        const steps = directions ?? (direction == null ? [] : [direction]);
+        let board = state.board;
+        let increments = 0;
+        for (const stepDirection of steps) {
+          const stepped = applyMove(board, stepDirection);
+          if (stepped !== board) increments += 1;
+          board = stepped;
+        }
+        next = { ...state, board, moves: (state.moves ?? 0) + increments };
       }
       break;
     case "compacted":
