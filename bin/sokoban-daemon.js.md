@@ -1,5 +1,17 @@
 # Daemon
 
+## Level-data configuration
+
+The target contract uses daemon `--level-data <path>` for an existing directory or `.sok` file. Relative paths resolve from the daemon's working directory. A directory defaults to `boxxle.sok`; a file overrides that default with its stem and uses its parent as the collection directory. Client `--level-data <name>` selects a collection such as `boxxle`; the daemon appends `.sok`. Client paths, extensions, URLs, and traversal are rejected. An omitted client choice uses the daemon default; missing collections never silently fall back. Selection belongs to session creation, not joining or operating an existing session.
+
+[Level-data lookup](../libs/sokoban/level-data.js) owns configuration and name resolution; [tests](../tests/level-data_test.js) cover directory/file defaults, sibling lookup, and invalid input. Startup validates that the configured default is readable. This is not a sandbox against filesystem symlinks or a substitute for authentication.
+
+## TODOs for this increment
+
+- TODO [#A] Wire level-data configuration into daemon startup and session creation
+- TODO [#A] Replace client --file with --level-data collection selection
+- TODO [#B] Update demo and dependent checks and verify the end-to-end flow
+
 ## Responsibilities
 
 Long-running Deno/Cliffy process managing **one independent [Shell](../libs/sokoban/shell.js.md) component per session ID**, plus HTTP transport and permanently session-bound client identities. The shell remains unchanged and knows nothing about the daemon or other sessions. [daemon.md](../daemon.md) owns the cross-program protocol.
