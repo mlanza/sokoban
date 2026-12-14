@@ -187,7 +187,7 @@ deno run -A ./libs/sokoban/main/client-selection.js --daemon http://127.0.0.1:43
 A write-capable [bin/client-cli.js](./bin/client-cli.js) might look like this:
 
 ```sh
-deno run -A ./bin/client-cli.js session --daemon http://127.0.0.1:4317 --permissions write --file ./level-data/levels.sok --from 1 --to 32
+deno run -A ./bin/client-cli.js session --daemon http://127.0.0.1:4317 --permissions write --file ./level-data/jd.sok --from 1 --to 32
 ```
 
 If [bin/client-cli.js](./bin/client-cli.js) starts its own local [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) first, the shape is still the same after [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) is up: it connects by URL and then asks for a session.
@@ -957,7 +957,7 @@ If a daemon is specified, [bin/client-cli.js](./bin/client-cli.js) connects to t
 Start [bin/client-cli.js](./bin/client-cli.js) with its own local [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) and then connect to it:
 
 ```sh
-deno run -A ./bin/client-cli.js session --host 127.0.0.1 --port 4317 --file ./level-data/levels.sok --from 1 --to 32 --permissions write
+deno run -A ./bin/client-cli.js session --host 127.0.0.1 --port 4317 --file ./level-data/jd.sok --from 1 --to 32 --permissions write
 ```
 
 Attach [bin/client-cli.js](./bin/client-cli.js) to an existing [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) as a read-only observer:
@@ -1043,7 +1043,7 @@ Example open-session request:
 ```json
 {
   "source": {
-    "file": "./level-data/levels.sok",
+    "file": "./level-data/jd.sok",
     "from": 1,
     "to": 32
   },

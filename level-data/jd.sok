@@ -1,0 +1,904 @@
+# Sokoban
+:: Source: https://sokoban-jd.blogspot.com/2013/03/sokoban-lessons-four-boxes-with-rooms.html
+:: Source: https://sokoban-jd.blogspot.com/2011/08/lines-four-boxes.html
+
+## Level 1
+:: Solution: up left left down down down right down down left up up up up left up left up up right down down left down down left down down right up right left up up up right right down down down up up up left up up left down down down right up right down right right up left left down left left down left down down right up right right up up left up right down down down right down down left up up up up left left down left down right right left up up right right right right up up left down right down left left down down right down down left up up left left up up up right right down right right up up left down right down left up left left left up up right down
+
+``` text
+ ####
+ #  ####
+ #  #  #
+ # *   #
+## ** @#
+#  %.###
+#  $  #
+#  #  #
+####  #
+   ####
+```
+
+## Level 2
+:: Solution: left up left left down left left up right up up left up up right right right right right down left left right down down right down down left up up up down down left left down left left up right up up left up up right down up right right down left up right right right down left down down down left left down left up right right right up up up up left left down right up right down down up up left left left left down right right right up right down
+
+``` text
+########
+#      #
+# $  $ #
+# .%%.##
+##.%%. #
+# $  $ #
+#   # @#
+########
+```
+
+## Level 3
+:: Solution: right right up up up left left down left down up right up right right down left right down down left up up down down left left up up right left down left left up right right down down down left up right right right up right up up left down down right down left left left up up right left down down right right up up left left left left down right up right right right down down left left down left up right right right up up left left down up left left down right down right left up up right right right right up up left down up left down right down down up left left down left down down right up left up left up right right right up right right down down left up down right down down left up left left down left up right right right right up up left left left down left down down right up left up up right right right down right down left left left down left up right right right up up left up up right down down down right down left left left
+
+``` text
+   #####
+   #   #
+####   #
+#  $ $ #
+#..*%$ #
+##. @  #
+ #  #  #
+ #######
+```
+
+## Level 4
+
+``` text
+#####
+#   ####
+# #$ $ ##
+# #.@.  #
+#  $%$% #
+#  . .  #
+##  #####
+ ####
+```
+
+## Level 5
+
+``` text
+###########
+#     ##  #
+#  $ ..$.@#
+### ## # .#
+  #  # # ##
+  #  #$#  #
+  # $     #
+  #  ###  #
+  #### ####
+```
+
+## Level 6
+
+``` text
+    #####
+#####.  #
+#       #
+#.**## ##
+##  ##  #
+ #$ @ $ #
+ # #### #
+ #      #
+ ########
+```
+
+## Level 7
+
+``` text
+      ####
+      #  #
+      #  #
+      #  #
+    #### ##
+   ##  #  #
+   #      #
+   #  ## ######
+#####$ # ##   #
+#.* $  #  ..$ #
+# @ ## #  #####
+#####  ## ##
+    #      #
+    ####   #
+       #####
+```
+
+## Level 8
+
+``` text
+ #######
+ #     #
+ #.%%  ##
+## %% $ #
+# $  $$ #
+# ... # #
+#  #### #
+# @     #
+#########
+```
+
+## Level 9
+
+``` text
+#######
+#. .  #
+#. *  #
+## # ##
+# $$$ #
+#  @  #
+#######
+```
+
+## Level 10
+
+``` text
+         ####
+##########  #
+#   $   ... #
+#  $ $   %  #
+#### #### . #
+  # $  @  ###
+  #   #####
+  #####
+```
+
+## Level 11
+
+``` text
+    ####
+#####. #
+# .  $ #
+# ..#  ###
+## ###$  #
+ #  $@$  #
+ #   ##  #
+ #########
+```
+
+## Level 12
+
+``` text
+#####
+# @.#####
+# $.##  #
+##$  $  #
+ #..#$  #
+ #    ###
+ #  ###
+ ####
+```
+
+## Level 13
+
+``` text
+ #####
+ #   ###
+ #$% $ ##
+##  ... #
+#  ##.  #
+#  $  ###
+#  ##$ #
+#####  #
+    # @#
+    ####
+```
+
+## Level 14
+
+``` text
+#########
+#     . #
+# $#### #
+##      #
+ #*.  .##
+## # ###
+#  #$  #
+#    $@#
+#  #  ##
+#######
+```
+
+## Level 15
+
+``` text
+ #######
+## .   #
+# $+$  #
+# #*# ##
+#  $  #
+## . ##
+ #   #
+ #####
+```
+
+## Level 16
+
+``` text
+      #####
+     ##   #
+     #    #
+    ##.%@##
+   ## .%  #
+  ##. .   #
+ ##  $ #  #
+##  $ #####
+#  $ ##
+# $ ##
+#  ##
+####
+```
+
+## Level 17
+
+``` text
+ ####
+ #  #####
+ #. $@$ #
+##.%% $ #
+# ..%%$ ##
+#        #
+######   #
+     #####
+```
+
+## Level 18
+
+``` text
+ ######
+##    ###
+# *%% $ #
+#@*   . #
+# *  % ##
+###    #
+  ######
+```
+
+## Level 19
+
+``` text
+  ####
+  #  ####
+###     #
+#    %% #
+# %.. % #
+# %%* % #
+#   *$$ #
+#### @###
+   ####
+```
+
+## Level 20
+
+``` text
+   ####
+####@ #
+#...  #
+# ##  #
+#  $.##
+## $ ##
+ #$$  #
+ #    #
+ ######
+```
+
+## Level 21
+
+``` text
+####
+#  ###
+#  @ #
+# $ *#
+##$# #
+# $. #
+#  . #
+## . #
+ #####
+```
+
+## Level 22
+
+``` text
+#### #####
+#  ###   #
+#  $     #
+#  #$##$##
+## #@    #
+ # #$# # ##
+ # # . .  #
+ #    %   #
+ #  #. .###
+ ########
+```
+
+## Level 23
+
+``` text
+  #######
+  #     #
+### ### #
+# $ $ # #
+#...@.# #
+# $ $ # #
+### ### #
+ #      #
+ #   ####
+ #####
+```
+
+## Level 24
+
+``` text
+ ####
+ #  ######
+ #       #
+## %%%%  #
+#@* %%% ##
+#  * %% #
+##  * % ##
+ ## .$%  #
+  ##     #
+   ####  #
+      ####
+```
+
+## Level 25
+
+``` text
+########
+#  #   #
+#      #
+#  ## ##
+## ##  #########
+ # ##  #       #
+ # ##  $ $ $ $ #
+## ### ####### #
+# .  . . .    @#
+#   ############
+#####
+```
+
+## Level 26
+
+``` text
+#####
+#. .#####
+#  .    #
+##$$@$  #
+## ######
+#  $ ##
+#   . #
+###   #
+  #####
+```
+
+## Level 27
+
+``` text
+####
+#  ###
+#    #
+# $  #
+### ###
+# $ $ #
+#..@..#
+#  $  #
+###  ##
+  ####
+```
+
+## Level 28
+
+``` text
+    ####
+#####@ #
+# $ $$$##
+#  .#.  #
+## ## # #
+ # . .  #
+ #   ####
+ #####
+```
+
+## Level 29
+
+``` text
+  ####
+  #@ #
+ ##$$#
+ #   ##
+##.#. #
+# * * ##
+#      #
+####   #
+   #####
+```
+
+## Level 30
+
+``` text
+######
+#    #
+#  .$#####
+##*+$    #
+## .$#   #
+ ##  #####
+  ####
+```
+
+## Level 31
+
+``` text
+     #####
+######   #
+#  $     #
+#  $### ##
+##.$. . .#
+ # $#    #
+ # @######
+ #  #
+ ####
+```
+
+## Level 32
+
+``` text
+#### ####
+#. ### .#
+#.  #  .#
+#@$$#   #
+##     ##
+#  $# $ #
+#   #   #
+#########
+```
+
+## Level 33
+
+``` text
+ ###########
+ #  #  # @ #
+ #  .$ #   #
+ #  #. # $##
+##$ # .#  #
+#   # $.  #
+#   #  #  #
+###########
+```
+
+## Level 34
+
+``` text
+  ####
+  #  #
+  # $####
+###. .  #
+# $ % $ #
+#  . .###
+####$ #
+   # @#
+   ####
+```
+
+## Level 35
+
+``` text
+    ####
+#####  #
+# $   $#
+#  .%. #
+## %%% ##
+ # .%.  #
+ #$ @ $ #
+ #  #####
+ ####
+```
+
+## Level 36
+
+``` text
+   ######
+   #    #####
+#### ##     #
+#    .# ##  #
+#  #     # ##
+## ## #  # #
+ # ## . #  ###
+ #   ..#     #
+ #  #   $$$$ #
+ #######  @ ##
+       ######
+```
+
+## Level 37
+
+``` text
+ #####
+ # @ ###
+##$$$$ #
+#  # # #
+#  ....#
+#  #   #
+########
+```
+
+## Level 38
+
+``` text
+ ####
+ #  ###
+ #    #
+##    ###
+#  #***+#
+#   $ # #
+#  ##   #
+#########
+```
+
+## Level 39
+
+``` text
+   #######
+####     #
+#      # #
+# # # ## #
+# $$$$#  #
+### # # ##
+#   # # #
+# ### # #
+#....  @#
+#########
+```
+
+## Level 40
+
+``` text
+#####
+#   #  ####
+#   ####  #
+##  ....  #
+## #####  #
+#  # @ #$##
+#      # ##
+##  # ##  #
+ ####  #  #
+    # $#  #
+    # $ $ #
+    ####  #
+       ####
+```
+
+## Level 41
+
+``` text
+ ######
+ #    #
+ #$   #
+## # ####
+#  #  @ #
+#    $#$###
+##### #   #
+   # .*.. #
+   #   # ##
+   ###   #
+     #####
+```
+
+## Level 42
+
+``` text
+    ########
+    # .... #
+##### $$@$ #
+#   ## #######
+#      $     #
+#####   ##   #
+    ###  #####
+      #  #
+      #  #
+      ####
+```
+
+## Level 43
+
+``` text
+   ####
+#### ###
+#  #   #
+# $.*..#
+#    $ #
+#####$@#
+    #  #
+    ####
+```
+
+## Level 44
+
+``` text
+ #########
+ #       #
+## %%$## #
+#  %%  # #
+# $$.*.+ #
+#  #   # #
+## ##### #
+ #       #
+ #########
+```
+
+## Level 45
+
+``` text
+  ##########
+  #   ##   #
+ ## ....   #
+ #   # # ###
+ #   $ # #
+## ##$## ##
+#@$$      #
+#   ###   #
+##### #####
+```
+
+## Level 46
+
+``` text
+##### ####
+#   ###  #
+# $ #....##
+##$@$   $ #
+ #   ##   #
+ ##  ######
+  ####
+```
+
+## Level 47
+
+``` text
+   #####
+####   ##
+#  $ $  #
+#@ $ ## #
+### $ # #
+ ## # # #
+ # .... #
+ #     ##
+ #######
+```
+
+## Level 48
+
+``` text
+#####
+#   ###
+# $$$@#
+# % $ #
+# ....#
+###   #
+  #####
+```
+
+## Level 49
+
+``` text
+####
+#  ####
+#  $. #
+#  $. #
+#  $. #
+###$.##
+  #@ #
+  ####
+```
+
+## Level 50
+
+``` text
+  ####
+###  ###
+#      #
+# $***.#
+###    #
+  #@ ###
+  ####
+```
+
+## Level 51
+
+``` text
+  ######
+ ##    #
+## @%% #
+#  #  $###
+#  ....$ #
+#  # $   #
+######$ ##
+     #  #
+     ####
+```
+
+## Level 52
+
+``` text
+      ####
+      #  #
+#######  ####
+#  ##       #
+#     #.... #
+#  %%    # ##
+##$%   #   #
+#    % #####
+#  $$$ #
+###@ ###
+  ####
+```
+
+## Level 53
+
+``` text
+  ####
+ ##  #
+ #   ####
+##$ ..*.#
+# $  #$ #
+#    #@ #
+#########
+```
+
+## Level 54
+
+``` text
+  #########
+  #       #
+### ##### #
+#   #   # #
+#@$***. # #
+##      # #
+ #### ### #
+    #     #
+    #######
+```
+
+## Level 55
+
+``` text
+   ####
+   #  #
+   # .###
+   #$.  #
+#### .$ #
+#  $$.###
+#   @ #
+#######
+```
+
+## Level 56
+
+``` text
+######
+#    #
+# %%$###
+# % $  #
+# ..*. #
+##  $  #
+ #@% ###
+ #   #
+ #####
+```
+
+## Level 57
+
+``` text
+#################
+#               #
+# ############# #
+# #           # #
+# # ######### # #
+# # #       # # #
+# # # ##### # # #
+# # # #   # # #.#
+# $ $$$ %@# # #.#
+### # #   # # #.#
+  # # # ### # #.#
+  # #         # #
+  # ######### # #
+  #             #
+  ########### % #
+            #   #
+            #####
+```
+
+## Level 58
+
+``` text
+#####
+# @ #
+#$$$##
+# $  #
+#  # #
+#....#
+#    #
+######
+```
+
+## Level 59
+
+``` text
+ ####
+ #  ###
+ # *$ #
+ # .% #
+## *  #
+#  *@ #
+#   ###
+#####
+```
+
+## Level 60
+
+``` text
+ #####
+ #   #
+##   ###
+# $$$$ #
+# .... #
+## @ ###
+ #####
+```
+
+## Level 61
+
+``` text
+######
+#....#
+#   @#
+#$$$##
+# %  #
+# $  #
+#    #
+######
+```
+
+## Level 62
+
+``` text
+     #####
+######   #
+#....    #
+# ###$# ##
+# @  $  #
+##  $$ ##
+ ##  ###
+  ####
+```
+
+## Level 63
+
+``` text
+ #######
+ #     #
+## %%% ###
+#  %   $ #
+#  ***.  #
+#  # % ###
+####  @ #
+   #    #
+   ######
+```
+
+## Level 64
+
+``` text
+####
+#  ######
+# $     #
+#  #    #
+## #$#$##
+# ....$ #
+#@  #   #
+#########
+```
+
