@@ -1,14 +1,21 @@
-// Level-transition walk: pure planning plus the DOM effect that plays it.
+// Level-transition walk: pure planning plus the effect that plays it.
 //
 // Choreography is presentation only — it never reads or writes world
-// state. The caller supplies the worker's tile on the outgoing board
-// and its start tile on the incoming board; this module plans an
-// orthogonal (Manhattan) route between them and animates a traveler
-// element along it. Walls on either board are irrelevant: the board
-// is faded out while he walks, so the route is a plain L — horizontal
-// leg first, then vertical — never diagonal.
+// state, and it drives the character with the same mechanics a
+// keypress does: the real #worker element steps one tile at a time
+// along left/top (the existing CSS transitions), with the walk
+// sprite and data-facing. The difference is that the board is faded
+// the whole time, so every object is ghosted: no collision is ever
+// checked, the route is a plain orthogonal L (horizontal leg first,
+// then vertical) in tile-sized pixel steps from the exact spot he
+// faded out, and the character is simply on the new board walking
+// to his start tile before the board fades in.
 
-export const walkTiming = Object.freeze({ stepMs: 150, maxMs: 1800 });
+// holdMs: standstill after the board finishes fading out, before
+// he moves; and again after he arrives, before the board fades in.
+export const walkTiming = Object.freeze({ stepMs: 250, minStepMs: 50, maxMs: 1800, holdMs: 500 });
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const directions = {
   x: delta => delta > 0 ? "right" : "left",
@@ -32,137 +39,141 @@ export function planWalk(from, to) {
   };
 }
 
-// Total walk time: stepMs per tile, capped so a far-apart pair of
-// start tiles on large boards does not stall the transition.
-export function walkDurationMs(plan, timing = walkTiming) {
-  if (plan == null) return 0;
-  return Math.min(plan.tiles * timing.stepMs, timing.maxMs);
+export const TILE_PX = 16;
+
+// Board-local pixel positions for a walk from an exact (possibly
+// fractional) start to a destination tile: tile-sized steps along x
+// first, then y, each step a board-local left/top in px. Stepping in
+// px rather than whole tiles matters at the reveal: the entry spot
+// is where he actually stood on screen, which a different-sized
+// board's tile grid generally does not align to — snapping him to
+// the nearest tile would displace him by up to half a tile.
+export function walkPxSteps(startPx, toTile) {
+  const dest = [toTile[0] * TILE_PX, toTile[1] * TILE_PX];
+  const steps = [];
+  let [x, y] = startPx;
+  for (const axis of [0, 1]) {
+    while ((axis === 0 ? x : y) !== dest[axis]) {
+      const cur = axis === 0 ? x : y;
+      const next = cur + Math.max(-TILE_PX, Math.min(TILE_PX, dest[axis] - cur));
+      if (axis === 0) x = next; else y = next;
+      steps.push([x, y]);
+    }
+  }
+  return steps;
 }
 
-// Split a plan's duration across its legs, proportional to tile count.
-export function legDurationsMs(plan, timing = walkTiming) {
-  if (plan == null || plan.tiles === 0) return [];
-  const total = walkDurationMs(plan, timing);
-  return plan.legs.map(leg => Math.round(total * leg.tiles / plan.tiles));
+// Per-step pause while walking: stepMs, shortened on long walks so
+// the total stays near maxMs (steps retarget the 300ms CSS glide
+// mid-flight, so a shorter pause still reads as one smooth walk).
+export function walkStepMs(plan, timing = walkTiming) {
+  if (plan == null || plan.tiles === 0) return 0;
+  return Math.max(timing.minStepMs, Math.min(timing.stepMs, Math.round(timing.maxMs / plan.tiles)));
 }
 
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+// Board-local left/top (px) that puts the worker's centre on a
+// screen point of the new board. Used once, while he is hidden, so
+// revealing him lands exactly where he faded out, whatever the new
+// board's size/origin. The -9/-5 offsets centre the 20px sprite
+// (margins -1/-5) within its 16px tile.
+export function entryPx(boardRect, cols, center) {
+  const scale = boardRect.width / (cols * TILE_PX) || 1;
+  return [
+    (center[0] - boardRect.left) / scale - 9,
+    (center[1] - boardRect.top) / scale - 5,
+  ];
+}
 
-// Play a tile plan on a traveler element, in board-local pixels.
-// legsPx: [{axis, direction, deltaPx, ms}] — delta added to the
-// element's inline left/top. The element only needs the small surface
-// used here (style, classList, setAttribute), so tests can fake it.
-// Resolves when the final leg's CSS transition has had time to land.
-const TILE_PX = 16;
-
-// Effects for levelTransition (reset.js) that walk the worker from the
-// outgoing board to the incoming board's start tile:
-//   hide()    fade the old board's tiles/crates out; the worker stays
-//   perform() detach the worker node (the traveler), run the level
-//             command, then reattach it over the new board at the
-//             screen spot it occupied before the swap, with the new
-//             board's real worker hidden (CSS: .level-walking)
-//   walk()    animate the traveler orthogonally to the destination
-//             tile, then settle it onto that tile's CSS position
-//   show()    fade the new board in around the standing traveler
-//   cleanup() drop the traveler; the real worker it coincides with
-//             is revealed in its place
-// Pixel positions are computed from bounding rects at perform time,
-// so different board sizes/centring between levels do not offset
-// the walk. If perform fails before a new worker renders, cleanup
-// restores the traveler as #worker rather than losing the character.
-export function levelWalkEffects({ board, worker, from, to, perform }) {
-  const plan = planWalk(from, to);
-  let traveler = null;
-  let startCenter = null;
-  let legsPx = [];
+// Effects for levelTransition (reset.js) that walk the worker from
+// the outgoing board to the incoming board's start tile:
+//   hide()    fade the old board's tiles/crates out (.fade); the
+//             worker stays, standing where he finished/solved
+//   perform() hold — he stands on the faded board for holdMs —
+//             then add .no-dude (worker hidden) BEFORE loading, so the
+//             old worker vanishes and the new board's worker is born
+//             hidden at his start tile — no flash at the destination.
+//             Then, still hidden, move him to the exact screen spot
+//             he faded out from (entryPx, transitions suppressed)
+//             and reveal him there (.no-dude removed) on the still
+//             faded board
+//   walk()    step him tile by tile to the destination: walk sprite,
+//             facing, and one-tile left/top steps settling onto the
+//             destination tile at the end
+//   show()    pluck .fade (board fades in around him) for .fade-in
+//   cleanup() clear the phase classes; if perform failed before a
+//             new worker rendered, the board classes still come off
+//             and whatever worker exists simply becomes visible
+export function levelWalkEffects({ board, worker, from, to, perform, wait = sleep }) {
+  let steps = [];
+  let center = null;
+  let current = null;
   return {
-    plan,
+    get plan() { return planWalk(from, to); },
     hide() {
       const rect = worker.getBoundingClientRect();
-      startCenter = [rect.left + rect.width / 2, rect.top + rect.height / 2];
-      board.classList.add("level-fading");
+      center = [rect.left + rect.width / 2, rect.top + rect.height / 2];
+      // .level-walk snaps the board's own zoom/transform transitions
+      // (main.css): the incoming board may render at a different size
+      // tier, and a still-animating zoom would shift/rescale the
+      // board under the walking worker (and make fitBoard re-measure
+      // a transient rect). The snap happens at load, while faded and
+      // no-dude, so it is never seen.
+      board.classList.add("level-walk", "fade");
     },
     async perform() {
-      traveler = worker;
-      traveler.removeAttribute("id");
-      traveler.classList.add("traveler");
-      traveler.remove();
+      await wait(walkTiming.holdMs);
+      board.classList.add("no-dude");
       const result = await perform();
-      board.appendChild(traveler);
-      board.classList.remove("level-fading");
-      board.classList.add("level-walking");
-      const rect = board.getBoundingClientRect();
-      const cols = parseInt(board.dataset.cols, 10) || 1;
-      const scale = rect.width / (cols * TILE_PX) || 1;
-      // Inline left/top are board-local px; the worker sprite is
-      // offset within its tile by its margins (-1/-5, half of 20px
-      // sprite in a 16px tile), hence the 9/5 centre adjustments.
-      const startLeft = (startCenter[0] - rect.left) / scale - 9;
-      const startTop = (startCenter[1] - rect.top) / scale - 5;
-      const destLeft = to[0] * TILE_PX;
-      const destTop = to[1] * TILE_PX;
-      const dxPx = destLeft - startLeft;
-      const dyPx = destTop - startTop;
-      // Duration follows the tile plan; a same-tile pair on boards of
-      // different sizes can still need a short glide, so fall back to
-      // the pixel distance when the plan has no tiles.
-      const tiles = Math.max(plan.tiles, Math.round(Math.abs(dxPx) / TILE_PX) + Math.round(Math.abs(dyPx) / TILE_PX));
-      const totalMs = walkDurationMs({ tiles });
-      const legMs = px => tiles === 0 ? 0 : Math.round(totalMs * Math.abs(px) / TILE_PX / tiles);
-      legsPx = [];
-      if (dxPx !== 0) legsPx.push({ axis: "x", direction: dxPx > 0 ? "right" : "left", deltaPx: dxPx, ms: legMs(dxPx) });
-      if (dyPx !== 0) legsPx.push({ axis: "y", direction: dyPx > 0 ? "down" : "up", deltaPx: dyPx, ms: legMs(dyPx) });
-      traveler.style.left = `${startLeft}px`;
-      traveler.style.top = `${startTop}px`;
-      void board.offsetWidth;
+      current = board.querySelector("#worker");
+      if (current != null && center != null) {
+        const cols = parseInt(board.dataset.cols, 10) || 1;
+        const [leftPx, topPx] = entryPx(board.getBoundingClientRect(), cols, center);
+        current.style.transition = "none";
+        current.style.left = `${leftPx}px`;
+        current.style.top = `${topPx}px`;
+        void current.offsetWidth;
+        current.style.transition = "";
+        steps = walkPxSteps([leftPx, topPx], to);
+      } else {
+        steps = walkPxSteps([from[0] * TILE_PX, from[1] * TILE_PX], to);
+      }
+      board.classList.remove("no-dude");
       return result;
     },
     async walk() {
-      await animateWalk(traveler, legsPx);
-      traveler.setAttribute("data-x", to[0]);
-      traveler.setAttribute("data-y", to[1]);
-      traveler.style.left = "";
-      traveler.style.top = "";
+      if (current == null) return;
+      const stepMs = walkStepMs({ tiles: steps.length });
+      if (steps.length > 0) current.classList.add("walk");
+      let [x, y] = steps.length > 0 ? [current.style.left === "" ? to[0] * TILE_PX : parseFloat(current.style.left), current.style.top === "" ? to[1] * TILE_PX : parseFloat(current.style.top)] : [to[0] * TILE_PX, to[1] * TILE_PX];
+      for (const [nx, ny] of steps) {
+        if (nx !== x) {
+          current.dataset.facing = nx > x ? "right" : "left";
+          current.style.left = `${nx}px`;
+        }
+        if (ny !== y) current.style.top = `${ny}px`;
+        x = nx;
+        y = ny;
+        await wait(stepMs);
+      }
+      // Settle onto the destination tile (same px the last step
+      // landed on, so handing back to data-x/data-y does not move),
+      // let the final glide land, stand a holdMs beat, and only then
+      // let the caller fade the board in around him.
+      current.dataset.x = String(to[0]);
+      current.dataset.y = String(to[1]);
+      current.style.left = "";
+      current.style.top = "";
+      await wait(Math.max(0, 300 - stepMs));
+      current.classList.remove("walk");
+      await wait(walkTiming.holdMs);
     },
     show() {
-      board.classList.remove("level-walking");
-      board.classList.add("level-fading-in");
+      board.classList.remove("fade");
+      board.classList.add("fade-in");
     },
     cleanup() {
-      if (traveler != null && !traveler.isConnected && board.querySelector("#worker") == null) {
-        traveler.setAttribute("id", "worker");
-        traveler.classList.remove("traveler");
-        board.appendChild(traveler);
-      } else {
-        traveler?.remove();
-      }
-      board.classList.remove("level-fading", "level-walking", "level-fading-in", "resetting");
+      board.classList.remove("fade", "fade-in", "no-dude", "resetting", "level-walk");
+      current?.classList.remove("walk");
     },
   };
-}
-
-export async function animateWalk(element, legsPx, wait = sleep) {
-  if (element == null || legsPx.length === 0) return;
-  let x = parseFloat(element.style.left) || 0;
-  let y = parseFloat(element.style.top) || 0;
-  element.classList.add("walk");
-  try {
-    for (const leg of legsPx) {
-      if (leg.axis === "x") {
-        element.setAttribute("data-facing", leg.direction === "left" ? "left" : "right");
-        x += leg.deltaPx;
-        element.style.transition = `left ${leg.ms}ms linear`;
-        element.style.left = `${x}px`;
-      } else {
-        y += leg.deltaPx;
-        element.style.transition = `top ${leg.ms}ms linear`;
-        element.style.top = `${y}px`;
-      }
-      await wait(leg.ms);
-    }
-  } finally {
-    element.classList.remove("walk");
-    element.style.transition = "";
-  }
 }
