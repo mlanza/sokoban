@@ -102,14 +102,14 @@ export async function startLocalDaemon(host = defaultHost, port = defaultPort) {
 export async function ensureDaemonHealth(options = {}, dependencies = {}) {
   const fetcher = dependencies.fetcher ?? fetch;
   const starter = dependencies.starter ?? startLocalDaemon;
-  const daemonUrl = options.daemon != null
-    ? normalizeDaemonUrl(options.daemon)
+  const daemonUrl = options.endpoint != null
+    ? normalizeDaemonUrl(options.endpoint)
     : daemonUrlOf(options.host, options.port);
 
   try {
     return await fetchDaemonHealth(daemonUrl, fetcher);
   } catch (err) {
-    if (options.daemon != null || err instanceof CliError || err instanceof SyntaxError) {
+    if (options.endpoint != null || err instanceof CliError || err instanceof SyntaxError) {
       throw err;
     }
 

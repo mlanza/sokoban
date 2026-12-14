@@ -181,13 +181,13 @@ That entry point is [libs/sokoban/main/client-selection.js](./libs/sokoban/main/
 A browser-attached [libs/sokoban/main/client-selection.js](./libs/sokoban/main/client-selection.js) might be configured like this later:
 
 ```sh
-deno run -A ./libs/sokoban/main/client-selection.js --daemon http://127.0.0.1:4317 --permissions read
+deno run -A ./libs/sokoban/main/client-selection.js --endpoint http://127.0.0.1:4317 --permissions read
 ```
 
 A write-capable [bin/client-cli.js](./bin/client-cli.js) might look like this:
 
 ```sh
-deno run -A ./bin/client-cli.js session --daemon http://127.0.0.1:4317 --permissions write --file ./level-data/sokoban-jd.sok --from 1 --to 32
+deno run -A ./bin/client-cli.js session --endpoint http://127.0.0.1:4317 --permissions write --file ./level-data/sokoban-jd.sok --from 1 --to 32
 ```
 
 If [bin/client-cli.js](./bin/client-cli.js) starts its own local [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) first, the shape is still the same after [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) is up: it connects by URL and then asks for a session.
@@ -963,7 +963,7 @@ deno run -A ./bin/client-cli.js session --host 127.0.0.1 --port 4317 --file ./le
 Attach [bin/client-cli.js](./bin/client-cli.js) to an existing [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) as a read-only observer:
 
 ```sh
-deno run -A ./bin/client-cli.js --daemon http://127.0.0.1:4317 --permissions read --session s7h1q8
+deno run -A ./bin/client-cli.js --endpoint http://127.0.0.1:4317 --permissions read --session s7h1q8
 ```
 
 If [libs/sokoban/main/client-selection.js](./libs/sokoban/main/client-selection.js) is the browser-facing wrapper, the same distinction still applies later:

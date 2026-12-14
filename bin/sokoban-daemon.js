@@ -541,6 +541,21 @@ export function requestHandler(host, port, daemonId, registryOrShutdown = null, 
   };
 }
 
+export function listenOptions({ listen, host, port } = {}) {
+  if (listen == null) return { host, port };
+  if (host != null || port != null) throw new Error("Use --listen or --host/--port, not both.");
+  const address = new URL(`http://${listen}`);
+  if (address.username || address.password || address.pathname !== "/" || address.search || address.hash
+      || !/^(\[[^\]]+\]|[^:/]+):\d+$/.test(listen)) {
+    throw new Error("--listen requires host:port (for IPv6, [host]:port), without a URL scheme.");
+  }
+  const listenPort = Number(listen.slice(listen.lastIndexOf(":") + 1));
+  if (!Number.isInteger(listenPort) || listenPort < 1 || listenPort > 65535) {
+    throw new Error("--listen port must be between 1 and 65535.");
+  }
+  return { host: address.hostname.replace(/^\[|\]$/g, ""), port: listenPort };
+}
+
 export async function startDaemon({ host = "127.0.0.1", port = 4317 } = {}) {
   const daemonId = shortId("d");
   const endpoint = endpointOf(host, port);
@@ -562,15 +577,17 @@ if (import.meta.main) {
 TRACER BULLET: starts with zero sessions and exposes health metadata, session inspection, interactive SSE session streams, and administrative shutdown. Game session management is still intentionally small.
 
 Defaults to loopback port 4317. Use different ports for multiple daemons.
-Startup diagnostics go to stderr. Stop with daemon-admin stop --daemon <url>.
+Startup diagnostics go to stderr. Stop with daemon-admin stop --endpoint <url>.
 This POC is not a security boundary; do not expose it to untrusted networks.`)
     .globalOption("--agent", "Agent invocation; same protocol, no interactive prompts.")
-    .example("Start locally", "sokoban-daemon --host 127.0.0.1 --port 4317")
+    .example("Start locally", "sokoban-daemon --listen 127.0.0.1:4317")
+    .example("Separate bind options", "sokoban-daemon --host 127.0.0.1 --port 4317")
     .example("Another daemon", "sokoban-daemon --port 4318")
-    .option("--host <host:string>", "Bind host.", { default: "127.0.0.1" })
-    .option("--port <port:number>", "Bind port (1-65535; choose an unused port).", { default: 4317 })
+    .option("--listen <address:string>", "HTTP bind address as host:port; cannot combine with --host or --port.")
+    .option("--host <host:string>", "Bind host (default: 127.0.0.1).")
+    .option("--port <port:number>", "Bind port (1-65535; default: 4317).")
     .action(async options => {
-      const { server } = await startDaemon(options);
+      const { server } = await startDaemon(listenOptions(options));
       await server.finished;
     })
     .parse(Deno.args);

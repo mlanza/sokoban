@@ -18,8 +18,8 @@ Prefer these wrappers over `deno run`. Add this folder to PATH to use the same c
 
 ```sh
 client-cli --new
-daemon-admin inspect --daemon http://127.0.0.1:4317
-daemon-admin stop --daemon http://127.0.0.1:4317
+daemon-admin inspect --endpoint http://127.0.0.1:4317
+daemon-admin stop --endpoint http://127.0.0.1:4317
 ```
 
 From the repository root without PATH setup, use `./bin/client-cli` on Mac or `.\bin\client-cli.cmd` on Windows. Both CLIs emit JSON and exit; only the daemon stays running.

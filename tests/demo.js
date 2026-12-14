@@ -3,7 +3,7 @@
 // One command, from the repository root:
 //
 //   deno run --allow-read --allow-write --allow-run --allow-net \
-//     tests/demo.js [--levels 1,2,3,4] [--daemon http://127.0.0.1:4327] \
+//     tests/demo.js [--levels 1,2,3,4] [--endpoint http://127.0.0.1:4327] \
 //     [--solutions <path>] [--heap-mb 12288] [--solve-timeout-ms 300000] \
 //     [--fps <rate>] [--fps-per-window <rate>]
 //
@@ -79,7 +79,7 @@ function failArg(message) {
   console.error(message);
   Deno.exit(2);
 }
-const valueArgNames = ["--levels", "--daemon", "--solutions", "--heap-mb", "--solve-timeout-ms", "--fps", "--fps-per-window"];
+const valueArgNames = ["--levels", "--endpoint", "--solutions", "--heap-mb", "--solve-timeout-ms", "--fps", "--fps-per-window"];
 const argValues = new Map();
 let helpRequested = false;
 let cacheBust = false;
@@ -100,7 +100,7 @@ for (let i = 0; i < args.length; i++) {
   i++;
 }
 if (helpRequested) {
-  console.log("Usage: tests/demo.js [--levels 1,2,3,4] [--daemon <url>] [--solutions <path>] [--heap-mb <mb>] [--solve-timeout-ms <ms>] [--fps <rate>] [--fps-per-window <rate>] [--cache-bust]");
+  console.log("Usage: tests/demo.js [--levels 1,2,3,4] [--endpoint <url>] [--solutions <path>] [--heap-mb <mb>] [--solve-timeout-ms <ms>] [--fps <rate>] [--fps-per-window <rate>] [--cache-bust]");
   Deno.exit(0);
 }
 function argValue(name) {
@@ -112,9 +112,9 @@ if (levels.length !== 4 || levels.some(n => !Number.isInteger(n) || n < 1)) {
   console.error(`--levels must list exactly four positive level numbers, got "${levelsArg}"`);
   Deno.exit(2);
 }
-const daemon = argValue("--daemon") ?? "http://127.0.0.1:4327";
+const daemon = argValue("--endpoint") ?? "http://127.0.0.1:4327";
 let daemonUrl;
-try { daemonUrl = new URL(daemon); } catch { failArg(`--daemon must be a URL, got "${daemon}"`); }
+try { daemonUrl = new URL(daemon); } catch { failArg(`--endpoint must be a URL, got "${daemon}"`); }
 const port = daemonUrl.port || "4327";
 const solutionsPath = argValue("--solutions");
 const heapMb = argValue("--heap-mb") ?? "12288";
@@ -191,12 +191,12 @@ async function browserCmd(cmdArgs) {
 }
 
 async function daemonInspect() {
-  const r = await run("bin/daemon-admin", ["--agent", "inspect", "--daemon", daemon]);
+  const r = await run("bin/daemon-admin", ["--agent", "inspect", "--endpoint", daemon]);
   return r.code === 0 ? JSON.parse(r.stdout) : null;
 }
 
 async function clientCli(cmdArgs) {
-  const r = await run("bin/client-cli", ["--agent", "--daemon", daemon, ...cmdArgs]);
+  const r = await run("bin/client-cli", ["--agent", "--endpoint", daemon, ...cmdArgs]);
   if (r.code !== 0) throw new Error(`client-cli ${cmdArgs.join(" ")} rc=${r.code} ${(r.stderr || r.stdout).trim()}`);
   return r.stdout.trim() ? JSON.parse(r.stdout) : null;
 }
@@ -352,7 +352,7 @@ if (platform.supportsTabCleanup) {
   console.log("Windows: leaving existing browser windows alone; only solved windows from this run will close");
 }
 if (await daemonInspect()) {
-  const stop = await run("bin/daemon-admin", ["--agent", "stop", "--daemon", daemon]);
+  const stop = await run("bin/daemon-admin", ["--agent", "stop", "--endpoint", daemon]);
   console.log("stopped existing daemon on", daemon, "rc=", stop.code);
   for (let i = 0; i < 25 && await daemonInspect(); i++) await sleep(200);
 }
@@ -523,7 +523,7 @@ console.log("DEMO DONE levels=", levels.join(","), "pace=", pace.label, "solved=
 for (const s of sessions) {
   await Deno.writeTextFile(`${DEMO_DIR}/cred${s.slot}.json`, JSON.stringify({ sessionId: s.sessionId, apiKey: s.apiKey, concurrency: s.concurrency, daemon }));
 }
-const stopped = await run("bin/daemon-admin", ["--agent", "stop", "--daemon", daemon]);
+const stopped = await run("bin/daemon-admin", ["--agent", "stop", "--endpoint", daemon]);
 if (stopped.code !== 0) throw new Error(`game daemon shutdown failed: ${stopped.stderr}`);
 const speechStopped = await run("speak", ["--daemon-stop"]);
 if (speechStopped.code !== 0) throw new Error(`speech daemon shutdown failed: ${speechStopped.stderr}`);

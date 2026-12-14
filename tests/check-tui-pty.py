@@ -40,7 +40,7 @@ try:
     master, slave = pty.openpty()
     env = dict(os.environ, TERM="xterm-256color")
     proc = subprocess.Popen(
-        ["bin/client-cli", "session", "-i", "--daemon", BASE, "--session-id", created["sessionId"],
+        ["bin/client-cli", "session", "-i", "--endpoint", BASE, "--session-id", created["sessionId"],
          "--api-key", created["apiKey"]],
         stdin=slave, stdout=slave, stderr=slave, env=env)
     os.close(slave)

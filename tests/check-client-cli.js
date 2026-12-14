@@ -26,7 +26,7 @@ function clientCommand(port, args = ["session"]) {
 }
 
 async function runAdmin(operation, endpoint, extra = []) {
-  const args = ["--agent", operation, "--daemon", endpoint, ...extra];
+  const args = ["--agent", operation, "--endpoint", endpoint, ...extra];
   const command = Deno.build.os === "windows"
     ? new Deno.Command("cmd", { args: ["/c", "bin\\daemon-admin.cmd", ...args], stdout: "piped", stderr: "piped" })
     : new Deno.Command("bin/daemon-admin", { args, stdout: "piped", stderr: "piped" });

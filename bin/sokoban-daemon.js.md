@@ -6,6 +6,10 @@ Long-running Deno/Cliffy process managing **one independent [Shell](../libs/soko
 
 ## Current contract
 
+[Address-option tests](../tests/daemon-admin_test.js) cover bind parsing, IPv6, defaults, and rejection of conflicting or malformed listen options.
+
+Bind with `--listen host:port` (IPv6: `[host]:port`) or separate `--host` and `--port` flags. Do not combine these forms. Defaults are `127.0.0.1:4317`; the listen address is not a URL and does not enable TLS. Clients and admin commands use `--endpoint http://host:port` for their destination URL.
+
 Launch through the [platform wrappers](../bin/sokoban-daemon.md) or client self-start. Defaults: host `127.0.0.1`, port `4317`. Starts with zero sessions. Requires network and read permissions.
 
 - `GET /health` and `/`: endpoint, daemonId, listening status

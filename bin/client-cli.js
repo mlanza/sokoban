@@ -18,9 +18,9 @@ function exitWithError(err) {
 }
 
 async function daemonUrlFor(options) {
-  const url = options.daemon != null ? normalizeDaemonUrl(options.daemon) : daemonUrlOf(options.host, options.port);
-  if (options.daemon == null) {
-    await ensureDaemonHealth({ host: options.host, port: options.port, daemon: null }, { fetcher: fetch });
+  const url = options.endpoint != null ? normalizeDaemonUrl(options.endpoint) : daemonUrlOf(options.host, options.port);
+  if (options.endpoint == null) {
+    await ensureDaemonHealth({ host: options.host, port: options.port, endpoint: null }, { fetcher: fetch });
   }
   return url;
 }
@@ -108,7 +108,7 @@ The verb leads the invocation and its immediate parameters follow it; flags only
 
 session creates and loads a new session when --session-id is absent, or joins an existing session bare when it is present (with --api-key it reuses the retained identity). Operations and lifecycle subcommands require explicit --session-id and --api-key; commands also take --concurrency <tok> from the previous response. Moves return events and the new token; undo/redo/reset/state return state and token.
 
-The intermittent path uses no SSE. -i is a global modifier on session for the interactive TUI over the same grammar (add --kbd for keypress driving). Without --daemon, reuse the local host/port or start a daemon there if absent; the daemon survives client exit.
+The intermittent path uses no SSE. -i is a global modifier on session for the interactive TUI over the same grammar (add --kbd for keypress driving). Without --endpoint, reuse the local host/port or start a daemon there if absent; the daemon survives client exit.
 
 Success: session data JSON on stdout, exit 0. Failure: stderr, nonzero exit.`)
     .example("Create a session", "client-cli session")
@@ -118,7 +118,7 @@ Success: session data JSON on stdout, exit 0. Failure: stderr, nonzero exit.`)
     .example("Start at level 3 of a range", "client-cli session --from 2 --to 5 --level 3")
     .example("Interactive TUI", "client-cli session -i --session-id s7h1q8 --api-key <key>")
     .globalOption("--agent", "Agent invocation; one JSON result, no prompts or automatic game retries.")
-    .globalOption("--daemon <url:string>", "Existing daemon URL; suppress local self-start.")
+    .globalOption("--endpoint <url:string>", "Existing daemon URL; suppress local self-start.")
     .globalOption("--host <host:string>", "Local daemon host.", { default: defaultHost })
     .globalOption("--port <port:number>", "Local daemon port.", { default: defaultPort })
     .globalOption("-i, --interactive", "With session, run the interactive TUI instead of one intermittent operation.")

@@ -48,6 +48,25 @@ Deno.test("client CLI extracts daemon health data from an envelope", async funct
   }), "Expected the client to return the response data.");
 });
 
+Deno.test("explicit endpoint never self-starts a daemon when unreachable", async function () {
+  let started = false;
+  const failure = new Error("connect refused");
+  try {
+    await ensureDaemonHealth({ endpoint: "http://example.test:8080" }, {
+      fetcher: async function (url) {
+        assert(url === "http://example.test:8080/health", "Expected explicit endpoint health URL");
+        throw failure;
+      },
+      starter: async function () { started = true; },
+    });
+  } catch (error) {
+    assert(error === failure, "Expected original transport failure");
+    assert(!started, "Explicit endpoint must suppress local self-start");
+    return;
+  }
+  throw new Error("Expected unreachable endpoint failure");
+});
+
 Deno.test("client CLI starts a local daemon when the default endpoint is absent", async function () {
   const calls = [];
   const data = await ensureDaemonHealth({ host: "127.0.0.1", port: 4317, new: true }, {

@@ -65,30 +65,30 @@ Inspect can reveal each shell's atom with --atom, and suppress level collections
 with --atom --compact. These are diagnostic views, not game commands.
 No local daemon listing or network scanning is done.`)
       .example("Inspect the default daemon", "daemon-admin inspect")
-      .example("Inspect another endpoint", "daemon-admin inspect --daemon http://127.0.0.1:4318")
-      .example("Stop a daemon", "daemon-admin stop --daemon http://127.0.0.1:4318")
+      .example("Inspect another endpoint", "daemon-admin inspect --endpoint http://127.0.0.1:4318")
+      .example("Stop a daemon", "daemon-admin stop --endpoint http://127.0.0.1:4318")
       .throwErrors()
       .globalOption("--agent", "Agent invocation; JSON data/diagnostics, never interactive.")
-      .globalOption("--daemon <url:string>", "Daemon endpoint.", { default: "http://127.0.0.1:4317" })
+      .globalOption("--endpoint <url:string>", "Daemon HTTP endpoint.", { default: "http://127.0.0.1:4317" })
       .command("inspect", `Print daemon metadata and retained session summaries as JSON, then exit.
 
 Never starts a daemon or creates a client identity. An unreachable or
 incompatible endpoint is an error: empty stdout, JSON stderr, exit 1.`)
-      .example("Inspect", "daemon-admin inspect --daemon http://127.0.0.1:4317")
+      .example("Inspect", "daemon-admin inspect --endpoint http://127.0.0.1:4317")
       .example("Inspect shell worlds", "daemon-admin inspect --atom --compact")
       .option("--atom", "Include each shell's dereferenced world (not its private Journal).")
       .option("--compact", "With --atom, omit level collections from the diagnostic view; no mutation.")
       .action(async function (options) {
-        console.log(JSON.stringify(await inspectDaemon(options.daemon, fetch, options)));
+        console.log(JSON.stringify(await inspectDaemon(options.endpoint, fetch, options)));
       })
       .command("stop", `Gracefully shut down the entire daemon, not just one game session.
 
 First verifies daemon identity, then requests shutdown. HTTP 204 means success:
 no stdout, exit 0. Failure emits JSON to stderr and exits 1. All in-memory state
 is lost. This POC administrative endpoint has no authentication.`)
-      .example("Stop", "daemon-admin stop --daemon http://127.0.0.1:4317")
+      .example("Stop", "daemon-admin stop --endpoint http://127.0.0.1:4317")
       .action(async function (options) {
-        await stopDaemon(options.daemon);
+        await stopDaemon(options.endpoint);
       })
       .parse(Deno.args);
   } catch (error) {

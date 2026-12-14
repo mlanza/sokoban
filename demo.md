@@ -46,8 +46,8 @@ Harder levels may need a little longer and a larger heap for the solve step (run
 ## 1. Launch the daemon
 
 ```sh
-./bin/sokoban-daemon --agent --host 127.0.0.1 --port 4327 &
-./bin/daemon-admin --agent inspect --daemon http://127.0.0.1:4327
+./bin/sokoban-daemon --agent --listen 127.0.0.1:4327 &
+./bin/daemon-admin --agent inspect --endpoint http://127.0.0.1:4327
 # expect: status "listening", sessionCount 0
 ```
 
@@ -65,7 +65,7 @@ Create each session with the intermittent CLI. Hand-pick one level per screen: e
 
 ```sh
 for n in 1 2 3 4; do
-  ./bin/client-cli session --agent --daemon http://127.0.0.1:4327 \
+  ./bin/client-cli session --agent --endpoint http://127.0.0.1:4327 \
     --file ./level-data/boxxle.sok --from $n --to $n --level $n \
     > .work/demo/session$n.json
 done
@@ -99,7 +99,7 @@ Only now are you allowed to operate the boards. Start the story (the “Four win
 Alternate between the sessions: one move per session per round, each move a separate intermittent `client-cli` invocation carrying the latest concurrency token from that session's previous response.
 
 ```sh
-./bin/client-cli command "move <up|down|left|right>" --agent --daemon http://127.0.0.1:4327 \
+./bin/client-cli command "move <up|down|left|right>" --agent --endpoint http://127.0.0.1:4327 \
   --session-id <id> --api-key <key> --concurrency <token>
 # stdout: the resulting events plus the new token — keep the token for the next move
 ```
@@ -154,7 +154,7 @@ The driver stops the game and speech daemons after the final narration. It leave
 To shut down instead:
 
 ```sh
-./bin/daemon-admin --agent stop --daemon http://127.0.0.1:4327
+./bin/daemon-admin --agent stop --endpoint http://127.0.0.1:4327
 ```
 
 Sessions are in-memory only; stopping the daemon discards them. The static server on `8080` is left running by the driver.
@@ -163,5 +163,5 @@ Sessions are in-memory only; stopping the daemon discards them. The static serve
 
 - **Window opens but shows an error / wrong level.** Check the URL: daemon backend needs both `sessionId` and `apiKey`, and the embedded backend refuses daemon parameters. The app never silently falls back to embedded — a bare or broken URL is a visible error, not a wrong game.
 - **`concurrency-mismatch`.** Something else (usually a human in the browser) moved first. The response includes the current snapshot and fresh token; reconsider, don't blind-retry.
-- **Port already in use.** Pick another port for the daemon and use it consistently in `--daemon`, the session creation, and every browser URL.
+- **Port already in use.** Pick another port for the daemon and use it consistently in `--endpoint`, the session creation, and every browser URL.
 - **A session shows only one client in `inspect`.** The browser hasn't attached yet — reload its tab and re-check before driving.
