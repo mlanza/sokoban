@@ -7,8 +7,8 @@
 //     [--solutions <path>] [--heap-mb 12288] [--solve-timeout-ms 300000] \
 //     [--fps <rate>] [--fps-per-window <rate>]
 //
-// One run, two phases (demo.md section 0): first a read-only
-// pre-flight (verify plans, tools, and the static server), then,
+// One run, two phases (demo.md section 0): first a pre-flight
+// (verify plans/tools and reuse or start the static server), then,
 // in the same invocation, it speaks the hang-on line and launches
 // the daemon, sessions, and browser windows live in view of the
 // audience. There is no --setup-only mode and no separate setup
@@ -67,6 +67,7 @@
 // final board is driven with a few exploratory worker-only moves so
 // the undo ending still has something to reverse.
 import { up, down, left, right } from "../libs/sokoban/core.js";
+import { createProcessAdapter } from "./demo-platform.js";
 
 const dec = new TextDecoder();
 const enc = new TextEncoder();
@@ -138,7 +139,15 @@ const DEMO_DIR = ".work/demo";
 
 // ---------- process helpers ----------
 
-async function run(command, cmdArgs, input = null, timeoutMs = 0) {
+const platform = createProcessAdapter({ os: Deno.build.os, denoPath: Deno.execPath(), execute });
+const run = platform.run;
+
+async function execute(command, cmdArgs, input = null, timeoutMs = 0, background = false) {
+  if (background) {
+    const child = new Deno.Command(command, { args: cmdArgs, stdin: "null", stdout: "null", stderr: "null" }).spawn();
+    const status = await child.status;
+    return { code: status.code, stdout: "", stderr: "background launcher failed; inspect .work/demo logs" };
+  }
   const child = new Deno.Command(command, {
     args: cmdArgs, stdin: "piped", stdout: "piped", stderr: "piped",
   }).spawn();
@@ -230,14 +239,14 @@ const [hangOn, opening, ...summation] = speeches;
 
 
 {
-  // Phase 1 (demo.md §0): read-only pre-flight — verify the cached
-  // plans and tools, start nothing, open nothing, speak nothing.
+  // Phase 1 (demo.md §0): verify plans/tools and ensure the static
+  // server is ready. Start no game, open nothing, speak nothing.
   // Phase 2 follows immediately in the same run: the daemon,
   // sessions, and browser windows launch live in front of the
   // audience.
   const problems = [];
   const probes = { deno: ["--version"], browser: ["--help"], speak: ["--help"] };
-  console.log(`pre-flight (read-only): levels=${levels.join(",")} daemon=${daemon} pace=${pace.label} speeches=${speeches.length} (demo.md)`);
+  console.log(`pre-flight: levels=${levels.join(",")} daemon=${daemon} pace=${pace.label} speeches=${speeches.length} (demo.md)`);
   for (const [tool, probeArgs] of Object.entries(probes)) {
     let found = true;
     try { await run(tool, probeArgs); } catch { found = false; }
@@ -249,7 +258,24 @@ const [hangOn, opening, ...summation] = speeches;
     console.log(`static server http://localhost:8080/: HTTP ${res.status}`);
     if (!res.ok) problems.push("static server not responding OK (run: deno task serve)");
   } catch {
-    problems.push("static server unreachable at http://localhost:8080/ (run: deno task serve)");
+    try {
+      console.log("static server absent; starting it on port 8080");
+      await Deno.mkdir(DEMO_DIR, { recursive: true });
+      await platform.startServer(DEMO_DIR);
+      let ready = false;
+      for (let i = 0; i < 25 && !ready; i++) {
+        await sleep(200);
+        try {
+          const res = await fetch("http://localhost:8080/", { signal: AbortSignal.timeout(1000) });
+          ready = res.ok;
+          await res.body?.cancel();
+        } catch { /* server still starting */ }
+      }
+      if (!ready) throw new Error("server did not become ready; see .work/demo/server logs");
+      console.log("static server http://localhost:8080/: ready");
+    } catch (err) {
+      problems.push(`static server unavailable: ${err.message}`);
+    }
   }
   let setupOverrides = {};
   if (solutionsPath) {
@@ -271,7 +297,7 @@ const [hangOn, opening, ...summation] = speeches;
     Deno.exit(1);
   }
   console.log("pre-flight done: script read, plans/tools/server verified");
-  console.log("nothing started yet: no daemon, no sessions, no windows opened, no speeches spoken");
+  console.log("no game daemon, sessions, windows, or speeches started during pre-flight");
   console.log("launching now");
 }
 
@@ -292,7 +318,7 @@ if (await daemonInspect()) {
   console.log("stopped existing daemon on", daemon, "rc=", stop.code);
   for (let i = 0; i < 25 && await daemonInspect(); i++) await sleep(200);
 }
-await run("/bin/sh", ["-c", `nohup ./bin/sokoban-daemon --agent --host 127.0.0.1 --port ${port} > ${DEMO_DIR}/daemon.log 2>&1 & echo $! > ${DEMO_DIR}/daemon.pid`]);
+await platform.startDaemon(port, DEMO_DIR);
 let info = null;
 for (let i = 0; i < 25 && !info; i++) { info = await daemonInspect(); if (!info) await sleep(200); }
 if (!info || info.sessionCount !== 0) throw new Error(`fresh daemon on ${daemon} did not come up clean: ${JSON.stringify(info)}`);

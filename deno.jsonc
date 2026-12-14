@@ -22,8 +22,8 @@
     "fix-joints": "deno run --allow-read --allow-write tasks/fix-joints.js",
 
     // Live demo (demo.md): one task, two phases in a single run —
-    // read-only pre-flight (verify plans/tools/server; starts and
-    // opens nothing), then in the same run speaks aloud, opens
+    // pre-flight (verify plans/tools; reuse/start the static server;
+    // no game or windows), then in the same run speaks aloud, opens
     // browser windows, and drives real
     // daemon sessions live. The board lineup is hardcoded here so
     // it can be tweaked in one place: first three boards solve, the

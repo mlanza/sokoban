@@ -1,3 +1,10 @@
+/* The worker's final walk-off may leave the viewport, but must not
+   enlarge the page's scrollable area. Keep board overflow visible. */
+html,
+body {
+  overflow: clip;
+}
+
 #sokoban {
   background-color: #36454f;
   color: white;

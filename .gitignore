@@ -3,6 +3,6 @@
 .DS_Store
 dist/
 packaging/neutralino/bin/
-
+.ntabout
 .env
 .env.*
