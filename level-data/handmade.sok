@@ -1,0 +1,811 @@
+# Sokoban
+
+## Level 1
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko001.txt
+
+``` text
+###################
+#   ...  @  ...   #
+# $$$  #####  $$$ #
+##   ###   ###   ##
+ ##  #       ##  # 
+  ####        #### 
+```
+
+## Level 2
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko002.txt
+
+``` text
+  #### 
+###  ##
+#   $ #
+# #.#@#
+# #$ .#
+#  .$ #
+##   ##
+ ##### 
+```
+
+## Level 3
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko003.txt
+
+``` text
+  ##### 
+###   # 
+# $ # ##
+# $.$. #
+# ##.  #
+#  @ ###
+######  
+```
+
+## Level 4
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko004.txt
+
+``` text
+  #####  
+###   ###
+# . $ . #
+# #.$.# #
+# $ # $ #
+### @ ###
+  #####  
+```
+
+## Level 5
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko005.txt
+
+``` text
+  #####  
+  #   ###
+###.#   #
+# $.$ # #
+# #* $  #
+#@ . ####
+######   
+```
+
+## Level 6
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko006.txt
+
+``` text
+  #####  
+  #   ## 
+###$   ##
+#  .$.$ #
+# #.#.# #
+#  *$*  #
+###   ###
+  # @ #  
+  #####  
+```
+
+## Level 7
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko007.txt
+
+``` text
+  #####  
+  #   #  
+### #$#  
+#  .$.###
+# #$+$  #
+#  .$ # #
+### #.  #
+  #   ###
+  #####  
+```
+
+## Level 8
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko008.txt
+
+``` text
+###########  
+#@$   ....## 
+# $$$$#....# 
+# $  $..***##
+##   # ##.. #
+# $$$#  ##  #
+#    ## #  ##
+#  $$ #    # 
+#     ###  # 
+####### #### 
+```
+
+## Level 9
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko009.txt
+
+``` text
+ ######  
+##    ## 
+#  ##  # 
+# #  # # 
+#.  .#$##
+# # * $ #
+# # * $@#
+#  .. $ #
+#########
+```
+
+## Level 10
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko010.txt
+
+``` text
+####     
+#  ####  
+#     ###
+#  #$ . #
+## #.#$ #
+#  # @* #
+#   *  ##
+####  ## 
+   ####  
+```
+
+## Level 11
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko011.txt
+
+``` text
+  ##### 
+###   ##
+#  . * #
+# .$.#@#
+## # $ #
+ # $ # #
+ ###   #
+   #####
+```
+
+## Level 12
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko012.txt
+
+``` text
+   ##### 
+   #   # 
+   #. $# 
+   # $ # 
+####.. ##
+# $ **  #
+# .  @$ #
+#########
+```
+
+## Level 13
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko013.txt
+
+``` text
+     #########
+     #...  . #
+  #### #.#.  #
+###    ......#
+#   $ $ $#..##
+# $####..#### 
+#  $   ###  ##
+# $$$ $ $ $@ #
+#  $ $ $ $ $ #
+##          ##
+ ############ 
+```
+
+## Level 14
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko014.txt
+
+``` text
+    ######   
+#####    ### 
+#    .##.  ##
+# .$##   #  #
+##$$ #  $   #
+# .  ##$#$ ##
+#  @ .  . ## 
+###########  
+```
+
+## Level 15
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko015.txt
+
+``` text
+ ##### 
+ #   # 
+ #. $# 
+ # $ # 
+##.. ##
+# **$ #
+#  @  #
+#######
+```
+
+## Level 16
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko016.txt
+
+``` text
+######  
+#    #  
+# .* ###
+# .$.$ #
+## $  @#
+ ####  #
+    ####
+```
+
+## Level 17
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko017.txt
+
+``` text
+    ##### 
+ ####   # 
+ #.##. $# 
+##$#  $ # 
+# *  .. ##
+#   #**$ #
+##### @  #
+    ######
+```
+
+## Level 18
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko018.txt
+
+``` text
+ ####       
+ #  ######  
+ # $## @ ###
+##. ##  .  #
+# .    $.$ #
+# *$ #$#.###
+###  #   #  
+  ########  
+```
+
+## Level 19
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko019.txt
+
+``` text
+ ####   
+##@ ####
+# $* * #
+#  * # #
+#  *   #
+# #*.  #
+#   #  #
+########
+```
+
+## Level 20
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko020.txt
+
+``` text
+  #####  
+ ##   ## 
+ #  $..##
+##$ #.$.#
+#   #...#
+# $###$ #
+#  $ $ ##
+##@    # 
+ ####### 
+```
+
+## Level 21
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko021.txt
+
+``` text
+    #### 
+#####  # 
+# $ .  # 
+#   *$ # 
+###..$ # 
+ ###@### 
+ # $. ###
+ # $*.  #
+ #  . $ #
+ #  #####
+ ####    
+```
+
+## Level 22
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko022.txt
+
+``` text
+  #####   
+  #   ####
+###$   $ #
+#  $ #   #
+# # .## ##
+#.**.##$# 
+# @ .   # 
+######### 
+```
+
+## Level 23
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko023.txt
+
+``` text
+#########
+#  @ .  #
+#  .#*$ #
+# $. .$ #
+##$.##$ #
+ #  ##  #
+ ########
+```
+
+## Level 24
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko024.txt
+
+``` text
+  #####  
+  # @ #  
+### # ###
+# $$#$$ #
+# .. .  #
+##  #.$##
+ #   . # 
+ ####### 
+```
+
+## Level 25
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko025.txt
+
+``` text
+#####    
+#   ##   
+# *$ ##  
+#@ *  ## 
+# .#$  # 
+## ...$##
+ ### $* #
+   #    #
+   ######
+```
+
+## Level 26
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko026.txt
+
+``` text
+  ####   
+###  ##  
+# ..  ###
+# *.*   #
+#@$$.$$ #
+#  ##   #
+#########
+```
+
+## Level 27
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko027.txt
+
+``` text
+########
+#      #
+# $$#$ #
+# $.*  #
+## ...##
+ ##.$## 
+##... ##
+#  *.$ #
+# $#$$ #
+#  @   #
+########
+```
+
+## Level 28
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko028.txt
+
+``` text
+  ##### 
+###   # 
+# $$.$# 
+# . . # 
+# # # # 
+# ..* ##
+###@$$ #
+  #    #
+  ######
+```
+
+## Level 29
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko029.txt
+
+``` text
+  ###### 
+  #    # 
+###$$  # 
+# $ #$ # 
+# $ #  # 
+# $ @# ##
+# $#.*. #
+#  $* #.#
+##  . #.#
+ ###... #
+   #    #
+   ######
+```
+
+## Level 30
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko030.txt
+
+``` text
+  #####  
+ ## @ ## 
+ # .$. # 
+ # * * # 
+ #$ #.*# 
+##  #  ##
+# $.$.$ #
+#   #   #
+#########
+```
+
+## Level 31
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko031.txt
+
+``` text
+  ####   
+  #  #   
+  #. #   
+  # $#   
+  #. #   
+### $### 
+#  .$  ##
+# # $$  #
+# .##. @#
+## *  $##
+ #  .  # 
+ ####### 
+```
+
+## Level 32
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko032.txt
+
+``` text
+  #####  
+###   ###
+#  $..$ #
+# # ##  #
+# # ##@##
+#  $..$# 
+### #$ # 
+  # . .# 
+  #$# .# 
+  #  $ # 
+  ###  # 
+    #### 
+```
+
+## Level 33
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko033.txt
+
+``` text
+    ####    
+ ####  ###  
+ #  $  $ #  
+ #$..$ . ###
+## #.##..  #
+#  ..$@$ $ #
+# $ . #. ###
+####$  $ #  
+   #  ####  
+   ####     
+```
+
+## Level 34
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko034.txt
+
+``` text
+   ######  
+ ###    ## 
+ # $$$$  # 
+ #  *..* # 
+ #  $. $.# 
+## $#.$#.##
+#  $. $.  #
+# $$*$#.# #
+#  .... # #
+#######  @#
+      #####
+```
+
+## Level 35
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko035.txt
+
+``` text
+  #####   
+  # @ ##  
+###$$$ ###
+#  .# .  #
+# #.# .# #
+#  . #.# #
+# *$$$   #
+###  # ###
+  ##   #  
+   #####  
+```
+
+## Level 36
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko036.txt
+
+``` text
+  #####  
+ ## .@## 
+ #  *  # 
+ # $*$ # 
+ #..#..# 
+##$ . $##
+# $ # $ #
+#   #   #
+#########
+```
+
+## Level 37
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko037.txt
+
+``` text
+  ####   
+  #  ### 
+### $  ##
+# $...$ #
+# ##. # #
+#  .$.# #
+# $#. $ #
+## #$##@#
+ #      #
+ ########
+```
+
+## Level 38
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko038.txt
+
+``` text
+  ######  
+###  . ###
+# $.$$$  #
+# # #. # #
+# @. . # #
+#### $   #
+   #$.####
+   #  #   
+   ####   
+```
+
+## Level 39
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko039.txt
+
+``` text
+ #####  
+##  @###
+#  **  #
+# #  # #
+# #*$  #
+# #  #.#
+#  *$. #
+###   ##
+  ##### 
+```
+
+## Level 40
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko040.txt
+
+``` text
+  ##### 
+  #   ##
+###$.@ #
+#  $.  #
+# # * ##
+#   ### 
+#####   
+```
+
+## Level 41
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko041.txt
+
+``` text
+ ##########
+ #        #
+ # ##$# # #
+ # .....# #
+###$$$$$  #
+#  * .@*###
+#  $$$$$  #
+# # ...## #
+#  .#. .# #
+### #$#   #
+  #   #####
+  #####    
+```
+
+## Level 42
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko042.txt
+
+``` text
+  #######
+  #     #
+### ### #
+#  *$  .#
+#  * $#.#
+## *@$ .#
+ #$$* . #
+ # # .###
+ # ## #  
+ #    #  
+ ######  
+```
+
+## Level 43
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko043.txt
+
+``` text
+ #####   
+##   ### 
+# .... # 
+# #. # # 
+# $$$$ # 
+# $.@$###
+# $$$$  #
+##$..$# #
+ # .. # #
+ #.##.  #
+ #    ###
+ ######  
+```
+
+## Level 44
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko044.txt
+
+``` text
+   #### 
+####  # 
+# .$* ##
+#   $  #
+# .# . #
+# *#$@##
+##    # 
+ ###### 
+```
+
+## Level 45
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko045.txt
+
+``` text
+  ###   
+  #.#   
+ ##$### 
+## *  # 
+# *  *##
+# *  * #
+#  **  #
+# *   ##
+## @ ## 
+ #####  
+```
+
+## Level 46
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko046.txt
+
+``` text
+ #####    
+##  ######
+#  $ $   #
+#    #.  #
+##@## # ##
+ #   #. ##
+## # #$$ #
+# ** # ..#
+#  *## $$#
+##    .. #
+ #####   #
+     #####
+```
+
+## Level 47
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko047.txt
+
+``` text
+   #####
+   #   #
+####.. #
+#      #
+#******#
+#      #
+# $$####
+# @ #   
+#####   
+```
+
+## Level 48
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko048.txt
+
+``` text
+  #####  
+  #   #  
+###$# ###
+#   #.@ #
+#   *.# #
+#   # # #
+###$#   #
+  #   ###
+  #####  
+```
+
+## Level 49
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko049.txt
+
+``` text
+########
+#   *  #
+# * .  #
+# *** ##
+# $ * # 
+## @  # 
+ ###### 
+```
+
+## Level 50
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko050.txt
+
+``` text
+#########
+#   .   #
+# ##$## #
+# # *   #
+# # *@# #
+# # $ # #
+# # ### #
+#   .   #
+#########
+```
+
+## Level 51
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko051.txt
+
+``` text
+###########
+#    *    #
+#@# * . # #
+# #*****# #
+# # $ * # #
+#    *    #
+######  ###
+     ####  
+```
+
+## Level 52
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko052.txt
+
+``` text
+###### 
+#    # 
+#    # 
+##$ ###
+# $   #
+#.***.#
+#  @  #
+#######
+```
+
+## Level 53
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko053.txt
+
+``` text
+ #####  
+##   #  
+#  # ###
+# * $  #
+#. * #@#
+# * *  #
+## *  ##
+ ###### 
+```
+
+## Level 54
+:: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko054.txt
+
+``` text
+  #####  
+  # @ #  
+### * ###
+#  ...  #
+# ##$## #
+# $   $ #
+###   ###
+  #   #  
+  #####  
+```
