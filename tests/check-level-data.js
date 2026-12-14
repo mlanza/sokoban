@@ -13,6 +13,10 @@
 //   other corners are both walkable are documented exceptions, §6)
 // - main.css renderer ranges cover the largest board and tile
 //   coordinates in the data (the PeterBox Level 11 failure, §10)
+// - source inheritance is all or nothing (§7): a file either carries
+//   one collection :: Source: up top covering every level (no level
+//   carries its own), or carries no collection source and every
+//   level carries its own :: Source:
 //
 // Reported, not failed: raw ragged boards, pinch joints, walls with
 // walls on all four sides, and phantom-ground spaces outside the
@@ -84,7 +88,20 @@ let maxCols = 0, maxRows = 0;
 const files = (await readdir("level-data")).filter(f => f.endsWith(".sok")).sort();
 for (const file of files) {
   const text = await Deno.readTextFile(`level-data/${file}`);
-  const { levels } = structureSok(parse(text));
+  const collection = parse(text);
+  const { levels } = structureSok(collection);
+  const collectionSource = collection.attributes?.source;
+  collection.levels.forEach((raw, i) => {
+    const ownSource = raw.attributes?.source !== undefined;
+    if (collectionSource !== undefined && ownSource) {
+      console.error(`${file} L${i + 1}: per-level :: Source: under a collection source (inheritance is all or nothing, §7)`);
+      failed = true;
+    }
+    if (collectionSource === undefined && !ownSource) {
+      console.error(`${file} L${i + 1}: no :: Source: and no collection source to inherit (§7)`);
+      failed = true;
+    }
+  });
   let joints = 0, pinch = 0, phantom = 0, deep = 0;
   levels.forEach((level, i) => {
     const f = level.fixtures;

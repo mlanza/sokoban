@@ -15,85 +15,6 @@
 ```
 
 ## Level 2
-
-``` text
-########
-#   #  #
-#      ##
-##$##.* #
- #@$ .# #
- #$# .  #
- #   ####
- #####
-```
-
-## Level 3
-
-``` text
-########
-# .#   #
-#  $$$ #
-#  # @ #
-#... ###
-#   $#
-###  #
-  ####
-```
-
-## Level 4
-
-``` text
-  ######
-  # .. #
-  # #  #
-###$*. #
-#  @# ##
-#  $$  #
-#      #
-########
-```
-
-## Level 5
-
-``` text
-  ####
-  #@ ###
-  # .  #
-###$ $ #
-#   # ##
-# .$*  #
-##  .  #
- #######
-```
-
-## Level 6
-
-``` text
-#########
-# .@.$. #
-# # $   #
-# ##$####
-#   $  ##
-### .   ##
-  ###    #
-    ##   #
-     #####
-```
-
-## Level 7
-
-``` text
-  #######
-###     #
-#   ### #
-# %$* # #
-#  $. # #
-###$.   #
-  #@. ###
-  #####
-```
-
-## Level 8
 :: Source: http://www.sokofun.de
 
 ``` text
@@ -106,7 +27,7 @@
  #########
 ```
 
-## Level 9
+## Level 3
 :: Source: https://tse4.mm.bing.net/th?id=OIP.0wzcbuZd_Cgh2pgobqmg8QHaHv&pid=Api&f=1&ipt=cfd6d388eaebaae7532dab71fb5ce2235119d9237d5759b3af1f0154dba54acd&ipo=images
 
 ``` text
@@ -120,7 +41,7 @@
 ########
 ```
 
-## Level 10
+## Level 4
 :: Source: https://tse3.mm.bing.net/th?id=OIP.qseWHhg7wRgoIC2DcwHnwAHaIy&pid=Api&f=1&ipt=290055f6cfa666b19430afa96dca0b7423c777f755bf07afc92824168301456f&ipo=images
 
 ``` text
@@ -134,24 +55,7 @@
   ######
 ```
 
-## Level 11
-
-``` text
-     ####
-###### @##
-# $      #
-# # ## # #
-# #  #$# #
-# #$ # # #
-# #  # $ #
-# ## # ###
-#  .... #
-#### ## #
-   #    #
-   ######
-```
-
-## Level 12
+## Level 5
 :: Source: https://images.launchbox-app.com/1e648b5b-c413-46c2-9d99-92482f17d1c1.jpg
 
 ``` text

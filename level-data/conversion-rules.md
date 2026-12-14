@@ -172,6 +172,12 @@ Per collection, `transform.js` in the collection folder:
   every level. `structureSok` propagates the collection source to
   levels without their own; a level's own `:: Source:` (when levels
   cite different URLs) still wins and stays per-level.
+- Inheritance is all or nothing: a file carries either the one
+  collection source up top with no per-level sources, or no
+  collection source and a per-level `:: Source:` on *every* level.
+  A level with neither — or a per-level source under a collection
+  source — is malformed provenance, not a third shape. (Guarded by
+  `tests/check-level-data.js`.)
 - Keep collections consistent: all converted `.sok` files live
   together in `level-data/`, named for the collection (e.g.
   `level-data/auto52.sok`, `level-data/peterbox.sok`), and the app
