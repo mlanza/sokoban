@@ -21,14 +21,16 @@
     // Dry run by default; pass --write to rewrite level files.
     "fix-joints": "deno run --allow-read --allow-write tasks/fix-joints.js",
 
-    // Live demo (demo.md): speaks aloud, opens browser windows, and
-    // drives real daemon sessions. demo-setup is read-only pre-flight
-    // (verify plans/tools/server; starts and opens nothing). The
-    // board lineup is hardcoded here so it can be tweaked in one
-    // place: first three boards solve, the fourth (final) board is
-    // stopped short and shown undo.
+    // Live demo (demo.md): one task, two phases in a single run —
+    // read-only pre-flight (verify plans/tools/server; starts and
+    // opens nothing), then in the same run speaks aloud, opens
+    // browser windows, and drives real
+    // daemon sessions live. The board lineup is hardcoded here so
+    // it can be tweaked in one place: first three boards solve, the
+    // fourth (final) board is stopped short and shown undo. Pace
+    // and other flags are appended per run (e.g. --fps-per-window 3);
+    // there is no setup task and no env var to keep in sync.
     "demo": "deno run --allow-read --allow-write --allow-run --allow-net tests/demo.js --levels 1,2,3,6",
-    "demo-setup": "deno run --allow-read --allow-write --allow-run --allow-net tests/demo.js --setup-only --levels 1,2,3,6",
 
     // Gate: source checks, Deno tests, and every check-* gate above.
     "check": "deno check main.js libs/sokoban/main/reset.js libs/sokoban/main/client-selection.js libs/sokoban/main/controls.js libs/sokoban/embedded-client.js libs/sokoban/daemon-client.js libs/sokoban/load.js libs/sokoban/shell.js libs/sokoban/core.js libs/sokoban/catalog.js libs/sokoban/tui.js libs/sokoban/tui-views.js libs/sokoban/client-cli-core.js bin/sokoban.js bin/sokoban-daemon.js bin/client-cli.js bin/daemon-admin.js && deno task test && deno task check-cli-agent && deno task check-client-cli && deno task check-demo-plans && deno task check-level-data"

@@ -5,21 +5,39 @@
 //   deno run --allow-read --allow-write --allow-run --allow-net \
 //     tests/demo.js [--levels 1,2,3,4] [--daemon http://127.0.0.1:4327] \
 //     [--solutions <path>] [--heap-mb 12288] [--solve-timeout-ms 300000] \
-//     [--setup-only]
+//     [--fps <rate>] [--fps-per-window <rate>]
 //
-// --setup-only is the read-only half of the pre-flight ritual in
-// demo.md section 0: the agent reads the script and verifies plans,
-// tools, and the static server, then stops. It starts no daemon,
-// creates no sessions, and opens no windows — launching the four
-// browser windows is part of the live presentation, after the go,
-// so the audience watches the agent handle the browsers. A full run
-// (no --setup-only) performs that launch in view of the audience.
+// One run, two phases (demo.md section 0): first a read-only
+// pre-flight (verify plans, tools, and the static server), then,
+// in the same invocation, it speaks the hang-on line and launches
+// the daemon, sessions, and browser windows live in view of the
+// audience. There is no --setup-only mode and no separate setup
+// task — flags passed to this one invocation are the ones that
+// take effect in it.
 //
 // --levels lists the four board levels in slot order (default 1,2,3,4;
 // e.g. --levels 1,2,3,6). The first three boards are solved, each with
 // one spoken summation beat; the fourth is stopped three moves short,
 // shown undo, and left live in its full-screen window. Exactly four
 // levels are required.
+//
+// Pacing: --fps <n> sends n moves per second in total across the
+// active boards (the default, 4, preserves the previous behaviour:
+// a ~120 ms post-move sleep, i.e. a 250 ms start-to-start interval
+// once the intermittent CLI's spawn latency is counted).
+// --fps-per-window <n> instead sends n moves per second per
+// browser window whose board is still in rotation (a solved
+// board's window, still up for its 10 s hold, is not counted), so
+// the aggregate falls as boards solve (for
+// n = 4: 16/s with four boards up, 12/s with three, and so on).
+// The two are mutually exclusive. Pacing is start-to-start; a rate
+// the CLI spawn latency cannot sustain simply runs as fast as
+// possible. The final board's last five moves keep a 500 ms floor
+// (demo.md's deliberate slowdown), and undo uses the same rate for
+// its one remaining board. Unknown, duplicate, or value-less
+// arguments throw (exit 2) rather than being ignored, so a flag
+// the script did not act on can never look like it was honoured.
+// No environment variables are involved in configuring the demo.
 //
 // A full run does the whole setup itself, live: it speaks the
 // hang-on line,
@@ -55,13 +73,30 @@ const enc = new TextEncoder();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const args = Deno.args;
-function argValue(name) {
-  const index = args.indexOf(name);
-  return index >= 0 ? args[index + 1] : null;
+function failArg(message) {
+  console.error(message);
+  Deno.exit(2);
 }
-if (args.includes("--help") || args.includes("-h")) {
-  console.log("Usage: tests/demo.js [--levels 1,2,3,4] [--daemon <url>] [--solutions <path>] [--heap-mb <mb>] [--solve-timeout-ms <ms>] [--setup-only]");
+const valueArgNames = ["--levels", "--daemon", "--solutions", "--heap-mb", "--solve-timeout-ms", "--fps", "--fps-per-window"];
+const argValues = new Map();
+let helpRequested = false;
+for (let i = 0; i < args.length; i++) {
+  const arg = args[i];
+  if (arg === "--help" || arg === "-h") { helpRequested = true; continue; }
+  if (arg === "--setup-only") failArg("--setup-only is no longer supported: demo-setup was merged into demo. Run `deno task demo` instead.");
+  if (!valueArgNames.includes(arg)) failArg(`unknown argument "${arg}" (valid: ${valueArgNames.join(", ")}, --help)`);
+  if (argValues.has(arg)) failArg(`duplicate argument "${arg}"; pass it once`);
+  const value = args[i + 1];
+  if (value === undefined || value.startsWith("--")) failArg(`"${arg}" requires a value`);
+  argValues.set(arg, value);
+  i++;
+}
+if (helpRequested) {
+  console.log("Usage: tests/demo.js [--levels 1,2,3,4] [--daemon <url>] [--solutions <path>] [--heap-mb <mb>] [--solve-timeout-ms <ms>] [--fps <rate>] [--fps-per-window <rate>]");
   Deno.exit(0);
+}
+function argValue(name) {
+  return argValues.get(name) ?? null;
 }
 const levelsArg = argValue("--levels") ?? "1,2,3,4";
 const levels = levelsArg.split(",").map(part => Number(part.trim()));
@@ -70,12 +105,35 @@ if (levels.length !== 4 || levels.some(n => !Number.isInteger(n) || n < 1)) {
   Deno.exit(2);
 }
 const daemon = argValue("--daemon") ?? "http://127.0.0.1:4327";
-const daemonUrl = new URL(daemon);
+let daemonUrl;
+try { daemonUrl = new URL(daemon); } catch { failArg(`--daemon must be a URL, got "${daemon}"`); }
 const port = daemonUrl.port || "4327";
 const solutionsPath = argValue("--solutions");
 const heapMb = argValue("--heap-mb") ?? "12288";
 const solveTimeoutMs = Number(argValue("--solve-timeout-ms") ?? 300000);
-const setupOnly = args.includes("--setup-only");
+if (!/^\d+$/.test(heapMb) || Number(heapMb) <= 0) failArg(`--heap-mb must be a positive whole number of MB, got "${heapMb}"`);
+if (!Number.isFinite(solveTimeoutMs) || solveTimeoutMs < 0) failArg(`--solve-timeout-ms must be a non-negative number, got "${argValue("--solve-timeout-ms")}"`);
+function parseRate(name, raw) {
+  if (raw === null) return null;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value <= 0) failArg(`${name} must be a positive number, got "${raw}"`);
+  return value;
+}
+const fps = parseRate("--fps", argValue("--fps"));
+const fpsPerWindow = parseRate("--fps-per-window", argValue("--fps-per-window"));
+if (fps !== null && fpsPerWindow !== null) failArg("--fps and --fps-per-window are mutually exclusive; pass only one");
+const pace = fpsPerWindow !== null
+  ? { label: `--fps-per-window ${fpsPerWindow}`, perWindow: fpsPerWindow }
+  : { label: `--fps ${fps ?? 4} aggregate`, aggregate: fps ?? 4 };
+function moveIntervalMs(activeBoards, floorMs = 0) {
+  const boards = Math.max(1, activeBoards);
+  const totalFps = pace.perWindow ? pace.perWindow * boards : pace.aggregate;
+  return Math.max(floorMs, 1000 / totalFps);
+}
+async function paceSince(startedAt, activeBoards, floorMs = 0) {
+  const wait = moveIntervalMs(activeBoards, floorMs) - (Date.now() - startedAt);
+  if (wait > 0) await sleep(wait);
+}
 const DEMO_DIR = ".work/demo";
 
 // ---------- process helpers ----------
@@ -170,14 +228,16 @@ const speeches = [...(await Deno.readTextFile("demo.md")).matchAll(/^> "(.+)"$/g
 if (speeches.length !== 8) throw new Error(`expected 8 spoken lines in demo.md (§1 x2 + Summation x6), found ${speeches.length}`);
 const [hangOn, opening, ...summation] = speeches;
 
-if (setupOnly) {
-  // Read-only pre-flight (demo.md §0): understand the script, verify
-  // the cached plans and tools, start nothing, open nothing, speak
-  // nothing. The daemon, sessions, and browser windows are launched
-  // later, live in front of the audience, by a full run.
+
+{
+  // Phase 1 (demo.md §0): read-only pre-flight — verify the cached
+  // plans and tools, start nothing, open nothing, speak nothing.
+  // Phase 2 follows immediately in the same run: the daemon,
+  // sessions, and browser windows launch live in front of the
+  // audience.
   const problems = [];
   const probes = { deno: ["--version"], browser: ["--help"], speak: ["--help"] };
-  console.log(`pre-flight (read-only): levels=${levels.join(",")} daemon=${daemon} speeches=${speeches.length} (demo.md)`);
+  console.log(`pre-flight (read-only): levels=${levels.join(",")} daemon=${daemon} pace=${pace.label} speeches=${speeches.length} (demo.md)`);
   for (const [tool, probeArgs] of Object.entries(probes)) {
     let found = true;
     try { await run(tool, probeArgs); } catch { found = false; }
@@ -192,7 +252,10 @@ if (setupOnly) {
     problems.push("static server unreachable at http://localhost:8080/ (run: deno task serve)");
   }
   let setupOverrides = {};
-  if (solutionsPath) setupOverrides = JSON.parse(await Deno.readTextFile(solutionsPath));
+  if (solutionsPath) {
+    try { setupOverrides = JSON.parse(await Deno.readTextFile(solutionsPath)); }
+    catch (err) { failArg(`--solutions "${solutionsPath}" could not be read as JSON (${err.message})`); }
+  }
   for (const level of levels) {
     try {
       const moves = await cliSolveMoves(level) ?? setupOverrides[level];
@@ -207,9 +270,9 @@ if (setupOnly) {
     for (const p of problems) console.error("PRE-FLIGHT PROBLEM:", p);
     Deno.exit(1);
   }
-  console.log("SETUP ONLY done: script read, plans/tools/server verified");
-  console.log("nothing started, no sessions created, no windows opened, no speeches spoken");
-  Deno.exit(0);
+  console.log("pre-flight done: script read, plans/tools/server verified");
+  console.log("nothing started yet: no daemon, no sessions, no windows opened, no speeches spoken");
+  console.log("launching now");
 }
 
 await Deno.mkdir(DEMO_DIR, { recursive: true });
@@ -280,6 +343,7 @@ for (const s of sessions) {
   catch { throw new Error(`could not parse placed-open receipt for L${s.level}: ${receiptText.slice(0, 200)}`); }
   await Deno.writeTextFile(`${DEMO_DIR}/win${s.slot}.json`, JSON.stringify(receipt));
   s.windowId = receipt.windowId;
+  s.windowState = "open";
   windows[String(s.slot)] = receipt.windowId;
   console.log(`L${s.level} window=${receipt.windowId} rect=${JSON.stringify(receipt.rect)} verified=${receipt.verified}`);
 }
@@ -303,12 +367,23 @@ const [beat1, beat2, beat3, beat4, ending, closing] = summation;
 const beats = [beat1, beat2, beat3];
 
 let closedCount = 0;
+// Window lifecycle for the pace math: "open" (board still being
+// driven) -> "fading" (solved; window still up showing the
+// fade/leap/walk-off, but not driven and not counted) -> "closed".
+// --fps-per-window multiplies by this count, evaluated per move.
+const activeWindows = () => sessions.filter(s => s.windowState === "open" && s.i < s.target).length;
+function logPaceNow(after) {
+  const n = activeWindows();
+  console.log(`pace: ${n} active window(s) ${after} -> ~${Math.round(1000 / moveIntervalMs(n))} moves/sec aggregate (${pace.label})`);
+}
 async function closeAfterMin10(s) {
   const wait = Math.max(0, 10000 - (Date.now() - s.solvedAt));
   if (wait) { console.log(`holding L${s.level} window ${Math.round(wait / 1000)}s more (10s minimum post-win)`); await sleep(wait); }
   console.log(`CLOSE window L${s.level} (${s.windowId}) orchestrated, >=10s after solve`);
   console.log("close>", await browserCmd(["tabs", "close", "--browser", "Vivaldi", "--window-id", s.windowId, "--url", s.sessionId]));
+  s.windowState = "closed";
   closedCount++;
+  logPaceNow(`after closing L${s.level} window`);
   if (closedCount === 3) {
     const last = sessions[3];
     console.log(`RESIZE remaining window L${last.level} (${last.windowId}) full screen`);
@@ -324,6 +399,7 @@ while (active) {
     active = true;
     if (s.isFinal && s.moves.length - s.i === 5 && !beat4Spoken) { beat4Spoken = true; await speak(beat4, "beat4-nearly-done"); }
     const dir = s.moves[s.i];
+    const moveStartedAt = Date.now();
     const r = await clientCli(["--session", s.sessionId, "--api-key", s.apiKey, "--move", dir, "--concurrency", s.concurrency]);
     if (!r?.events?.length) throw new Error(`no-change L${s.level} move ${s.i + 1} ${dir}`);
     s.concurrency = r.concurrency; s.i++;
@@ -333,10 +409,12 @@ while (active) {
       console.log(`L${s.level} status`, JSON.stringify(st));
       if (!st.solved) throw new Error(`L${s.level} not solved`);
       s.solvedAt = Date.now();
+      s.windowState = "fading";
       await speak(beats[solvedCount++], `solved-${solvedCount}`);
       await closeAfterMin10(s);
     }
-    await sleep(s.isFinal && s.moves.length - s.i <= 5 ? 500 : 120);
+    const nearEnd = s.isFinal && s.moves.length - s.i <= 5;
+    await paceSince(moveStartedAt, activeWindows(), nearEnd ? 500 : 0);
   }
 }
 console.log("all solved windows closed + resized in flow; closedCount=", closedCount);
@@ -354,19 +432,20 @@ const cratesKey = crates => JSON.stringify([...crates].sort((a, b) => a[0] - b[0
 const stoppedCrates = cratesKey((await clientCli(["--session", s4.sessionId, "--api-key", s4.apiKey, "--snapshot"])).state.board.crates);
 let undos = 0;
 for (;;) {
+  const undoStartedAt = Date.now();
   const r = await clientCli(["--session", s4.sessionId, "--api-key", s4.apiKey, "--undo", "--concurrency", s4.concurrency]);
   if (!r?.state) { console.log("undo exhausted at", undos, "pushReversed=", undos > 0); break; }
   s4.concurrency = r.concurrency; undos++;
   const pushReversed = cratesKey(r.state.board.crates) !== stoppedCrates;
   if (undos >= 8 && pushReversed) { console.log(`undo several complete: ${undos}, moves=${r.state.moves}, pushReversed=${pushReversed}`); break; }
   if (undos > 300) throw new Error("undo exceeded");
-  await sleep(150);
+  await paceSince(undoStartedAt, 1);
 }
 const snap4 = await clientCli(["--session", s4.sessionId, "--api-key", s4.apiKey, "--snapshot"]);
 s4.concurrency = snap4.concurrency;
 console.log(`L${s4.level} after undo moves=`, snap4.state.moves);
 await speak(closing, "close");
-console.log("DEMO DONE levels=", levels.join(","), "solved=", solvedCount, "undos=", undos, "closed=", closedCount);
+console.log("DEMO DONE levels=", levels.join(","), "pace=", pace.label, "solved=", solvedCount, "undos=", undos, "closed=", closedCount);
 for (const s of sessions) {
   await Deno.writeTextFile(`${DEMO_DIR}/cred${s.slot}.json`, JSON.stringify({ sessionId: s.sessionId, apiKey: s.apiKey, concurrency: s.concurrency, daemon }));
 }

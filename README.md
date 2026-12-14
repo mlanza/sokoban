@@ -126,7 +126,7 @@ All checked-in tests and validation runners live in [`tests/`](./tests/). Agent-
 | `check-tui-pty` | manual check | Real pseudo-terminal TUI canary; Unix + `python3`, kept out of the gate for timing reasons (`tests/check-tui-pty.py`) |
 | `watch-solve` | manual | Watch the Atomic CLI solve one level (`tests/watch-solve.js`) |
 | `fix-joints` | support task | Repair bridgeable diagonal wall joints in `level-data/`; dry run by default, `--write` rewrites (`tasks/fix-joints.js`) |
-| `demo` / `demo-setup` | live / read-only | The four-boards demo of [demo.md](./demo.md) (`tests/demo.js`): the full run speaks aloud and launches daemon, sessions, and browser windows live; `demo-setup` is the read-only pre-flight that only reads the script and verifies plans, tools, and server |
+| `demo` | live | The four-boards demo of [demo.md](./demo.md) (`tests/demo.js`): one run whose read-only pre-flight (verify plans, tools, server) is followed immediately, in the same invocation, by speaking aloud and launching the daemon, sessions, and browser windows live |
 | `serve` | dev server | Static file server on port 8080 (`serve.js`) |
 
 ## License
