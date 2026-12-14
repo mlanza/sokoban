@@ -171,7 +171,7 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
       if (kbd && key in directions && !ctrl && !meta) {
         notice = "";
         try {
-          await client.act({ type: "move", details: { direction: key } });
+          await client.act({ type: "move", details: { directions: [key] } });
         } catch (error) {
           notice = error.message;
         }

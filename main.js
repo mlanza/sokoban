@@ -340,7 +340,7 @@ function go(how){
     if (gameBoard == null || s.solved(gameBoard)) {
       return;
     }
-    void submit({type: "move", details: {direction: how}});
+    void submit({type: "move", details: {directions: [how]}});
   }
 }
 

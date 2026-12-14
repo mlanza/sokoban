@@ -90,11 +90,15 @@ export function describeEvent(event, state) {
   if (event == null) return "(no events yet)";
   switch (event.type) {
     case "loaded": return `loaded level ${(state?.level ?? 0) + 1}`;
-    case "moved": return `moved ${event.details?.direction ?? ""}`.trim();
+    case "moved": return `moved ${movedDirections(event)}`.trim();
     case "selected": return `selected level ${event.details.level + 1}`;
     case "compacted": return "compacted";
     default: return event.type;
   }
+}
+
+function movedDirections(event) {
+  return event.details?.directions?.join(" ") ?? event.details?.direction ?? "";
 }
 
 export function eventView(state) {
@@ -104,7 +108,7 @@ export function eventView(state) {
 function describeListEvent(event) {
   switch (event.type) {
     case "loaded": return "loaded";
-    case "moved": return `moved ${event.details?.direction ?? ""}`.trim();
+    case "moved": return `moved ${movedDirections(event)}`.trim();
     case "selected": return `selected level ${event.details.level + 1}`;
     case "compacted": return "compacted";
     default: return event.type;

@@ -106,7 +106,7 @@ Deno.test("TUI shell redraws on arrow moves and typed commands, pins input at th
         ...state,
         moves: state.moves + 1,
         board: { ...state.board, worker: [state.board.worker[0], state.board.worker[1] - 1] },
-        events: [...state.events, { eventId: `ev${acted.length}00`, type: "moved", details: { direction: command.details?.direction } }],
+        events: [...state.events, { eventId: `ev${acted.length}00`, type: "moved", details: { directions: command.details?.directions } }],
       };
       for (const callback of listeners) callback();
     },
@@ -121,7 +121,7 @@ Deno.test("TUI shell redraws on arrow moves and typed commands, pins input at th
   const frames = [];
   await runTui({ client, keys: keys(), write: text => frames.push(text), size: () => ({ columns: 80, rows: 12 }), kbd: true });
   equal(acted, [
-    { type: "move", details: { direction: "up" } },
+    { type: "move", details: { directions: ["up"] } },
     { type: "undo" },
   ], "Arrow key and typed line issue the same commands as the browser.");
   assert(frames[0].includes("\x1b[?1049h"), "Shell enters the alternate screen.");

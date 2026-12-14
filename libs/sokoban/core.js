@@ -616,7 +616,7 @@ export function moves(state, info = false, illegal = false) {
             : `blocked:${targetWhat ?? "void"}`;
     const move = {
       type: "move",
-      details: { direction },
+      details: { directions: [direction] },
     };
 
     if (info) {
