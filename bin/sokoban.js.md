@@ -9,7 +9,7 @@ Game rules and queries belong in [Core](../libs/sokoban/core.js.md). Mutable gam
 The CLI has no GUI and writes no game state to disk. The caller decides how to capture or persist its output.
 
 This CLI retains no world state between invocations: the caller supplies, captures, and keeps the world externally.
-This document describes that Atomic CLI implementation, not the planned daemon-connected client. The latter has a separate interaction and transport specification in [daemon.md](../daemon.md); its requirements do not automatically apply here.
+This document describes the stateless Atomic CLI implementation. The stateful binding of the same command/query pattern is the daemon-connected client, specified in [daemon.md](../daemon.md) and [client-cli.js.md](./client-cli.js.md); this companion owns only the stateless surface.
 
 ## State-piping contract
 
@@ -40,7 +40,7 @@ The top-level `legend` query explains source-map tokens. `--agent` / `-a` marks 
 
 Successful commands, queries, and initialization print JSON on stdout. The CLI itself performs no persistence.
 Missing, empty, or malformed stdin state is rejected rather than treated as a world. Errors are reported on stderr with a nonzero process exit code.
-The current implementation uses `64` for CLI usage/recognized validation errors and `70` for other failures. These existing rules are distinct from the planned daemon client's error/data envelopes and `0` / `1` exit contract.
+The current implementation uses `64` for CLI usage/recognized validation errors and `70` for other failures. These existing rules are distinct from the daemon client's error/data envelopes and `0` / `1` exit contract.
 Multi-move errors identify the move index and direction. The CLI produces no successful world output for a failed invocation.
 
 ## Design decisions
@@ -50,7 +50,7 @@ Multi-move errors identify the move index and direction. The CLI produces no suc
 - Domain logic is shared with the browser through the core and headless shell rather than duplicated in argument handlers
 - Load is one operation, replacing the former separate boot/load sequence
 - Journal remains internal; undo/redo are browser/headless-shell features rather than state-piping CLI commands
-- The existing CLI is a basis for future daemon-client development, not a requirement to duplicate every operation
+- The stateless and stateful bindings share the domain command/query grammar but not every operation: each surface exposes what its holder can faithfully offer (for example, undo/redo history exists only where the holder retains a Journal)
 
 ## Validation
 
