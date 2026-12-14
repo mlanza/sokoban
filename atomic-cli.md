@@ -39,7 +39,7 @@ state(world)            → world + version    (meta-level read, not a query)
 | Who holds the world | The caller, between invocations | A daemon session, across invocations |
 | How an operation addresses it | The complete world value is the input | Session id + API key address it; a concurrency token names its version |
 | Command result | The complete replacement world | Recorded events + new token realizing the new world (snapshot + token for meta commands) |
-| Initialization | `init` returns the begun, loaded world | `session` creates and loads a held session, or joins one bare |
+| Initialization | `init` returns the begun, loaded world | `session new` creates and loads a held session; `session join` joins one bare |
 | Concurrency | None inherent; independently supplied worlds are simply separate branches | Optimistic: compare-and-dispatch against the token; a stale command is rejected without mutation |
 | Clients | One-shot invocations | Intermittent one-shot clients and long-lived interactive clients share the same session, commands, and events |
 
@@ -80,11 +80,12 @@ Keep initialization, commands, and queries visibly separate in the control surfa
 ```text
 Stateless                          Stateful
 app                                client
-├─ init <n>                        ├─ session [--session-id <id>]   (create, or join bare)
+├─ init <n>                        ├─ session new                   (create and load)
 ├─ command (c)                     ├─ command (c) "<command>"       (operational: connect/disconnect…)
 │  ├─ move <direction...>          ├─ query (q) "<question>"
 │  ├─ reset / next / prev          ├─ state                          (meta-level)
-│  │  (undo / redo: see below)     ├─ disconnect / ping / close      (operational)
+│  │  (undo / redo: see below)     ├─ session join --session-id <id> (join bare)
+│  │                               ├─ disconnect / ping / close      (operational)
 │  │                               └─ session -i                     (interactive host, same grammar)
 └─ query (q)
    ├─ status

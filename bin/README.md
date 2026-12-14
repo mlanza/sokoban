@@ -17,7 +17,7 @@ Executables for the Sokoban CLIs: each Cliffy program (`*.js`) lives beside its 
 Prefer these wrappers over `deno run`. Add this folder to PATH to use the same command names on macOS and Windows:
 
 ```sh
-client-cli --new
+client-cli session new
 daemon-admin inspect --endpoint http://127.0.0.1:4317
 daemon-admin stop --endpoint http://127.0.0.1:4317
 ```

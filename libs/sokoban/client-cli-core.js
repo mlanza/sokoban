@@ -50,6 +50,27 @@ export function launchIntentOf(options = {}) {
   return { mode: "join", sessionId, apiKey: options.apiKey != null ? String(options.apiKey) : null };
 }
 
+// The session subcommand verb supplies the mode explicitly: `session new`
+// creates (source choices allowed, no --session-id/--api-key), `session
+// join` attaches to an existing session (--session-id required; --api-key
+// reuses a retained identity, its absence mints a new one). Flag presence
+// no longer decides create-vs-join.
+export function sessionIntentOf(options = {}, mode) {
+  if (mode === "new") {
+    if (options.sessionId != null) {
+      throw new CliError("session new does not take --session-id; use session join.");
+    }
+    return launchIntentOf({ ...options, sessionId: null });
+  }
+  if (mode === "join") {
+    if (options.sessionId == null || options.sessionId === "") {
+      throw new CliError("session join requires --session-id.");
+    }
+    return launchIntentOf(options);
+  }
+  throw new CliError(`Unknown session mode: ${mode}`);
+}
+
 async function parseEnvelope(response, errorMessage) {
   try {
     return await response.json();

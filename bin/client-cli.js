@@ -3,7 +3,7 @@
 import { Command, ValidationError } from "jsr:@cliffy/command";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { CliError, connectSession, daemonUrlOf, defaultHost, defaultPort, ensureDaemonHealth, launchIntentOf, normalizeDaemonUrl, operateSession } from "../libs/sokoban/client-cli-core.js";
+import { CliError, connectSession, daemonUrlOf, defaultHost, defaultPort, ensureDaemonHealth, normalizeDaemonUrl, sessionIntentOf, operateSession } from "../libs/sokoban/client-cli-core.js";
 import { showRequestedHelp } from "../libs/sokoban/command-line.js";
 import { connect as connectInteractive } from "../libs/sokoban/daemon-client.js";
 import { runTui } from "../libs/sokoban/tui.js";
@@ -49,7 +49,7 @@ async function runOperation(options, request) {
   printEnvelope(await operateSession(url, { sessionId: options.sessionId, apiKey: options.apiKey, ...request }));
 }
 
-async function runSession(options) {
+async function runSession(options, mode) {
   if (options.kbd && !options.interactive) {
     throw new CliError("--kbd requires -i interactive mode.");
   }
@@ -58,12 +58,12 @@ async function runSession(options) {
       throw new CliError("Interactive mode needs a terminal; run without -i for intermittent JSON operations.");
     }
   }
+  const intent = sessionIntentOf(options, mode);
   const url = await daemonUrlFor(options);
   if (!options.interactive) {
-    console.log(JSON.stringify(await connectSession(url, launchIntentOf(options))));
+    console.log(JSON.stringify(await connectSession(url, intent)));
     return;
   }
-  const intent = launchIntentOf(options);
   let sessionId = intent.sessionId ?? null;
   let apiKey = intent.apiKey ?? null;
   if (intent.mode === "new") {
@@ -89,6 +89,21 @@ async function runSession(options) {
   }
 }
 
+function sessionGroup() {
+  const group = new Command()
+    .description("Session lifecycle, by explicit verb: session new creates and loads a session; session join attaches to an existing one. With -i, the chosen verb attaches the interactive TUI instead of one intermittent operation.");
+  group
+    .command("new", "Create and load a new session; prints credentials, state, and concurrency.")
+    .option("--file <path:string>", "Source file path resolved by the daemon.")
+    .option("--from <from:number>", "First level of the requested range (1-based, inclusive).")
+    .option("--to <to:number>", "Last level of the requested range (1-based, inclusive).")
+    .option("--level <level:number>", "Starting level (1-based) within the requested range.")
+    .action(guarded(options => runSession(options, "new")))
+    .command("join", "Join an existing session bare via --session-id (minting a new identity, or reusing the retained one with --api-key); prints credentials, state, and concurrency.")
+    .action(guarded(options => runSession(options, "join")));
+  return group;
+}
+
 function guarded(action) {
   return async function (...args) {
     try {
@@ -108,17 +123,17 @@ if (import.meta.main) {
 
 The verb leads the invocation and its immediate parameters follow it; flags only modify. Domain actions are data: command and query take one quoted command-line string, exactly as typed interactively, and the daemon parses and validates it. Commands mutate (move <direction...>, next, prev, reset, undo, redo); queries report facts configured by their own flags/arguments (status, moves [--info] [--illegal], reachable, path <x> <y>, pushes [x y], deadlocks, solve [--cache-bust]). Reading state is the meta-level state subcommand, not a query. Operational subcommands (session, disconnect, ping, close) live apart from the domain.
 
-session creates and loads a new session when --session-id is absent, or joins an existing session bare when it is present (with --api-key it reuses the retained identity). Operations and lifecycle subcommands require explicit --session-id and --api-key; commands also take --concurrency <tok> from the previous response. Moves return events and the new token; undo/redo/reset/state return state and token.
+session new creates and loads a new session; session join --session-id <id> joins an existing session bare (with --api-key it reuses the retained identity). Operations and lifecycle subcommands require explicit --session-id and --api-key; commands also take --concurrency <tok> from the previous response. Moves return events and the new token; undo/redo/reset/state return state and token.
 
 The intermittent path uses no SSE. -i is a global modifier on session for the interactive TUI over the same grammar (add --kbd for keypress driving). Without --endpoint, reuse the local host/port or start a daemon there if absent; the daemon survives client exit.
 
 Success: session data JSON on stdout, exit 0. Failure: stderr, nonzero exit.`)
-    .example("Create a session", "client-cli session")
-    .example("Join a session bare", "client-cli session --session-id s7h1q8")
+    .example("Create a session", "client-cli session new")
+    .example("Join a session bare", "client-cli session join --session-id s7h1q8")
     .example("Move", "client-cli command \"move up\" --session-id s7h1q8 --api-key <key> --concurrency <tok>")
     .example("Status", "client-cli query \"status\" --session-id s7h1q8 --api-key <key>")
-    .example("Start at level 3 of a range", "client-cli session --from 2 --to 5 --level 3")
-    .example("Interactive TUI", "client-cli session -i --session-id s7h1q8 --api-key <key>")
+    .example("Start at level 3 of a range", "client-cli session new --from 2 --to 5 --level 3")
+    .example("Interactive TUI", "client-cli session join -i --session-id s7h1q8 --api-key <key>")
     .globalOption("--agent", "Agent invocation; one JSON result, no prompts or automatic game retries.")
     .globalOption("--endpoint <url:string>", "Existing daemon URL; suppress local self-start.")
     .globalOption("--host <host:string>", "Local daemon host.", { default: defaultHost })
@@ -129,12 +144,7 @@ Success: session data JSON on stdout, exit 0. Failure: stderr, nonzero exit.`)
     .globalOption("--api-key <key:string>", "Retained client identity token for the addressed session.");
 
   cli
-    .command("session", "Create a loaded session, or join --session-id bare; prints credentials, state, and concurrency. With -i, attaches the interactive TUI instead.")
-    .option("--file <path:string>", "With a new session, source file path resolved by the daemon.")
-    .option("--from <from:number>", "With a new session, first level of the requested range (1-based, inclusive).")
-    .option("--to <to:number>", "With a new session, last level of the requested range (1-based, inclusive).")
-    .option("--level <level:number>", "With a new session, starting level (1-based) within the requested range.")
-    .action(guarded(options => runSession(options)))
+    .command("session", sessionGroup())
     .command("command <operation:string>", "Dispatch one raw domain command string (e.g. \"move up right\"), validated by the daemon; returns events or state plus the new concurrency token.")
     .alias("c")
     .option("--concurrency <sha:string>", "Last board token; required for commands.")

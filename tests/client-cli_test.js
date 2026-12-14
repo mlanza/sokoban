@@ -1,4 +1,4 @@
-import { connectSession, ensureDaemonHealth, fetchDaemonHealth, healthUrl, launchIntentOf, normalizeDaemonUrl, operateSession } from "../libs/sokoban/client-cli-core.js";
+import { connectSession, ensureDaemonHealth, fetchDaemonHealth, healthUrl, launchIntentOf, normalizeDaemonUrl, operateSession, sessionIntentOf } from "../libs/sokoban/client-cli-core.js";
 
 function assert(condition, message) {
   if (!condition) {
@@ -163,6 +163,22 @@ Deno.test("client CLI sends status queries to the queries route without concurre
   });
   assert(sent.url === "http://example.test:4317/sessions/s1/queries" && sent.init.method === "POST", "Expected status query POST.");
   assert(sent.init.body === JSON.stringify({ query: "status" }), "Expected the raw query string with no concurrency.");
+});
+
+Deno.test("session verb supplies the mode: new creates, join requires an id", function () {
+  assert(JSON.stringify(sessionIntentOf({ from: 2 }, "new")) === JSON.stringify({ mode: "new", source: { from: 2 } }), "Expected session new to create with source choices.");
+  assert(JSON.stringify(sessionIntentOf({ sessionId: "s1" }, "join")) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: null }), "Expected bare session join to mint a new identity.");
+  assert(JSON.stringify(sessionIntentOf({ sessionId: "s1", apiKey: "k" }, "join")) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected session join with key to reuse the retained identity.");
+  for (const [options, mode, expected] of [
+    [{ sessionId: "s1" }, "new", "--session-id"],
+    [{ apiKey: "k" }, "new", "--api-key"],
+    [{}, "join", "--session-id"],
+    [{ sessionId: "s1", file: "x.sok" }, "join", "Source choices"],
+  ]) {
+    let error = null;
+    try { sessionIntentOf(options, mode); } catch (caught) { error = caught; }
+    assert(error != null && error.message.includes(expected), `Expected session ${mode} to reject ${JSON.stringify(options)}.`);
+  }
 });
 
 Deno.test("client CLI launch intent carries interactive session choices and rejects --kbd without -i", function () {

@@ -18,7 +18,7 @@ async function waitFor(condition, message) {
   throw new Error(message);
 }
 
-function clientCommand(port, args = ["session"]) {
+function clientCommand(port, args = ["session", "new"]) {
   const baseArgs = ["--agent", "--host", "127.0.0.1", "--port", String(port), ...args];
   return Deno.build.os === "windows"
     ? new Deno.Command("cmd", { args: ["/c", "bin\\client-cli.cmd", ...baseArgs], stdout: "piped", stderr: "piped" })
@@ -84,7 +84,7 @@ const port = listener.addr.port;
 listener.close();
 let daemonPid = null;
 try {
-  const created = await runClient(port, ["session"]);
+  const created = await runClient(port, ["session", "new"]);
   const pidMatch = created.stderr.match(/Started local daemon pid (\d+) at/);
   daemonPid = pidMatch == null ? null : Number(pidMatch[1]);
   assert(created.code === 0, `Expected new-session client CLI to succeed: ${created.stderr}`);
@@ -95,7 +95,7 @@ try {
   assert(typeof first.sessionId === "string" && typeof first.clientId === "string" && typeof first.apiKey === "string", "Expected daemon, session, and client identity tokens.");
   assert(first.kind === "cli" && first.mode === "intermittent", "Expected the CLI client model in the session response.");
 
-  const joined = await runClient(port, ["session", "--session-id", first.sessionId, "--api-key", first.apiKey]);
+  const joined = await runClient(port, ["session", "join", "--session-id", first.sessionId, "--api-key", first.apiKey]);
   assert(joined.code === 0, `Expected retained-identity join to succeed: ${joined.stderr}`);
   assert(joined.elapsed < 1000, "Expected retained-identity client to exit in under one second.");
   assert(!joined.stderr.includes("Started local daemon"), "Join must not spawn another daemon.");
@@ -106,7 +106,7 @@ try {
   assert(second.apiKey === first.apiKey, "Retained api-key joins must preserve the same apiKey.");
   assert(second.kind === "cli" && second.mode === "intermittent", "Expected the join response to preserve the client model.");
 
-  const otherOutput = await runClient(port, ["session"]);
+  const otherOutput = await runClient(port, ["session", "new"]);
   assert(otherOutput.code === 0, `Second shell creation failed: ${otherOutput.stderr}`);
   const other = JSON.parse(otherOutput.stdout);
   assert(other.sessionId !== first.sessionId, "Daemon must host multiple sessions.");
@@ -130,7 +130,7 @@ try {
   }
   const untouched = await runClient(port, ["state", "--session-id", other.sessionId, "--api-key", other.apiKey]);
   assert(untouched.code === 0 && JSON.stringify(JSON.parse(untouched.stdout).state) === JSON.stringify(other.state), "The second shell must remain unchanged.");
-  const badKey = await runClient(port, ["session", "--session-id", first.sessionId, "--api-key", other.apiKey]);
+  const badKey = await runClient(port, ["session", "join", "--session-id", first.sessionId, "--api-key", other.apiKey]);
   assert(badKey.code === 1 && badKey.stdout === "" && JSON.parse(badKey.stderr).code === "invalid-api-key", "Wrong-session key must fail without creating a client.");
   console.log("PASS: two independent shells; two moves and snapshots; stale command and wrong-session key rejected");
 
@@ -152,7 +152,7 @@ try {
   assert(JSON.stringify(JSON.parse(afterInspection.stdout)) === JSON.stringify(current), "Admin compaction must leave the shell and its events unchanged.");
   console.log("PASS: admin --atom / --compact expose shell state without mutating it");
 
-  const sourced = await runClient(port, ["session", "--from", "2", "--to", "3", "--level", "3"]);
+  const sourced = await runClient(port, ["session", "new", "--from", "2", "--to", "3", "--level", "3"]);
   assert(sourced.code === 0, `Source-selected session failed: ${sourced.stderr}`);
   const sourcedData = JSON.parse(sourced.stdout);
   assert(sourcedData.state.level === 2 && sourcedData.state.from === 2 && sourcedData.state.to === 3, "Wrapper --from/--to/--level must select the requested window and starting level.");
@@ -195,7 +195,7 @@ try {
   await browser.close();
   console.log("PASS: browser adapter mirrors CLI moves over SSE and its own writes reach the daemon; other session unchanged");
 
-  const extra = await runClient(port, ["session", "--session-id", first.sessionId]);
+  const extra = await runClient(port, ["session", "join", "--session-id", first.sessionId]);
   assert(extra.code === 0, `Extra join failed: ${extra.stderr}`);
   const extraData = JSON.parse(extra.stdout);
   const blockedClose = await runClient(port, ["close", "--soft", "--session-id", first.sessionId, "--api-key", first.apiKey]);

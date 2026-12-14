@@ -502,7 +502,7 @@ Invalid ranges and a starting level outside the selected range return HTTP `400 
 
 All mishandled argument combinations use the generic HTTP-style status `400` and error code `invalid-arguments`. The message explains the particular mistake.
 This covers missing required flags, mutually exclusive flags, malformed values, and similar invocation errors when no more specific validation applies.
-Unknown commands or queries also use `400` / `invalid-arguments`, with a message naming the unsupported operation. For example, a bare `session` either creates a session or joins one identified by `--session-id`, never both.
+Unknown commands or queries also use `400` / `invalid-arguments`, with a message naming the unsupported operation. For example, `session new` creates a session and `session join` joins one identified by `--session-id`, never both.
 CLI argument validation can fail before any HTTP request: write the error JSON to stderr, leave stdout empty, and exit `1`.
 
 ```json
