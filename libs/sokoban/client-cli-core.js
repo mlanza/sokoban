@@ -176,10 +176,3 @@ export async function operateSession(url, request, fetcher = fetch) {
   return await parseEnvelope(response, "The endpoint is not a compatible Sokoban daemon.");
 }
 
-export function interactiveIntentOf(options = {}) {
-  if (options.command != null || options.query != null || options.concurrency != null || lifecycleTypes.includes(options.kind)) {
-    throw new CliError("Interactive mode (-i) cannot combine with an intermittent operation.");
-  }
-  return launchIntentOf(options);
-}
-

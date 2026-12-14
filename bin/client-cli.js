@@ -3,7 +3,7 @@
 import { Command, ValidationError } from "jsr:@cliffy/command";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { CliError, connectSession, daemonUrlOf, defaultHost, defaultPort, ensureDaemonHealth, interactiveIntentOf, launchIntentOf, normalizeDaemonUrl, operateSession } from "../libs/sokoban/client-cli-core.js";
+import { CliError, connectSession, daemonUrlOf, defaultHost, defaultPort, ensureDaemonHealth, launchIntentOf, normalizeDaemonUrl, operateSession } from "../libs/sokoban/client-cli-core.js";
 import { showRequestedHelp } from "../libs/sokoban/command-line.js";
 import { connect as connectInteractive } from "../libs/sokoban/daemon-client.js";
 import { runTui } from "../libs/sokoban/tui.js";
@@ -63,7 +63,7 @@ async function runSession(options) {
     console.log(JSON.stringify(await connectSession(url, launchIntentOf(options))));
     return;
   }
-  const intent = interactiveIntentOf(options);
+  const intent = launchIntentOf(options);
   let sessionId = intent.sessionId ?? null;
   let apiKey = intent.apiKey ?? null;
   if (intent.mode === "new") {

@@ -1,4 +1,4 @@
-import { connectSession, ensureDaemonHealth, fetchDaemonHealth, healthUrl, interactiveIntentOf, launchIntentOf, normalizeDaemonUrl, operateSession } from "../libs/sokoban/client-cli-core.js";
+import { connectSession, ensureDaemonHealth, fetchDaemonHealth, healthUrl, launchIntentOf, normalizeDaemonUrl, operateSession } from "../libs/sokoban/client-cli-core.js";
 
 function assert(condition, message) {
   if (!condition) {
@@ -165,18 +165,13 @@ Deno.test("client CLI sends status queries to the queries route without concurre
   assert(sent.init.body === JSON.stringify({ query: "status" }), "Expected the raw query string with no concurrency.");
 });
 
-Deno.test("client CLI interactive intent reuses launch intent and rejects intermittent operations", function () {
-  assert(JSON.stringify(interactiveIntentOf({ sessionId: "s1", apiKey: "k" })) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected interactive join intent.");
-  assert(JSON.stringify(interactiveIntentOf({ from: 2 })) === JSON.stringify({ mode: "new", source: { from: 2 } }), "Expected interactive create intent with source choices.");
+Deno.test("client CLI launch intent carries interactive session choices and rejects --kbd without -i", function () {
+  assert(JSON.stringify(launchIntentOf({ sessionId: "s1", apiKey: "k" })) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected interactive join intent.");
+  assert(JSON.stringify(launchIntentOf({ from: 2 })) === JSON.stringify({ mode: "new", source: { from: 2 } }), "Expected interactive create intent with source choices.");
   let kbdError = null;
-  try { interactiveIntentOf({ sessionId: "s1", apiKey: "k", kbd: true }); } catch (caught) { kbdError = caught; }
+  try { launchIntentOf({ sessionId: "s1", apiKey: "k", kbd: true }); } catch (caught) { kbdError = caught; }
   assert(kbdError != null && kbdError.message.includes("--kbd requires -i"), "Expected --kbd without -i to be rejected.");
-  assert(JSON.stringify(interactiveIntentOf({ sessionId: "s1", apiKey: "k", interactive: true, kbd: true })) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected --kbd accepted with -i.");
-  for (const options of [{ sessionId: "s1", apiKey: "k", command: "move up" }, { sessionId: "s1", apiKey: "k", query: "status" }, { sessionId: "s1", apiKey: "k", kind: "state" }]) {
-    let error = null;
-    try { interactiveIntentOf(options); } catch (caught) { error = caught; }
-    assert(error != null && error.message.includes("cannot combine"), "Expected intermittent operations to be rejected with -i.");
-  }
+  assert(JSON.stringify(launchIntentOf({ sessionId: "s1", apiKey: "k", interactive: true, kbd: true })) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected --kbd accepted with -i.");
 });
 
 Deno.test("client CLI sends source choices in the new-session request body", async function () {
