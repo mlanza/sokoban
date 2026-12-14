@@ -13,7 +13,11 @@ async function transition(effects, wait = sleep) {
     effects.hide();
     await wait(effects.hideWait);
     await effects.perform();
-    await wait(effects.settleWait);
+    if (effects.walk != null) {
+      await effects.walk();
+    } else {
+      await wait(effects.settleWait);
+    }
     effects.show();
     await wait(effects.showWait);
   } finally {
@@ -40,6 +44,7 @@ export function levelTransition(effects, wait = sleep) {
     hide: effects.hide,
     hideWait: resetTiming.fade,
     perform: effects.perform,
+    walk: effects.walk,
     settleWait: resetTiming.settle,
     show: effects.show,
     showWait: resetTiming.fade,

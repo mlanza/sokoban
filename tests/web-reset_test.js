@@ -59,3 +59,16 @@ Deno.test("level transitions reuse the same fade timing without the reset slump"
   await sequence;
   assert(JSON.stringify(steps) === JSON.stringify(["hide", 150, "next-start", "next-end", 500, "show", 150, "cleanup"]), "Level transitions must settle before fading back in.");
 });
+
+Deno.test("level transitions with a walk wait for the walk instead of the fixed settle", async () => {
+  const steps = [];
+  await levelTransition({
+    hide() { steps.push("hide"); },
+    async perform() { steps.push("perform"); },
+    async walk() { steps.push("walk-start"); steps.push("walk-end"); },
+    show() { steps.push("show"); },
+    cleanup() { steps.push("cleanup"); },
+  }, async ms => { steps.push(ms); });
+  assert(JSON.stringify(steps) === JSON.stringify(["hide", 150, "perform", "walk-start", "walk-end", "show", 150, "cleanup"]),
+    "The walk replaces the settle wait and completes before fade-in.");
+});

@@ -6,6 +6,7 @@ import * as s from "./libs/sokoban/core.js";
 import { connect, configFromSearch, rememberDaemonApiKey, stripApiKey } from "./libs/sokoban/main/client-selection.js";
 import { historyCommand } from "./libs/sokoban/main/controls.js";
 import { levelTransition, resetTransition } from "./libs/sokoban/main/reset.js";
+import { levelWalkEffects } from "./libs/sokoban/main/level-walk.js";
 
 const div = dom.tag('div');
 
@@ -90,11 +91,29 @@ function submit(command, history = null) {
         walkingTimer = null;
         dom.addClass(board, "resetting");
         dom.removeClass(worker, "walk", "rewind");
+        const perform = () => _.act($s, command);
+        // Level changes walk the worker to the incoming board's start
+        // tile when that tile is known ahead (level selection is pure
+        // core data, not world state the transition keeps); otherwise
+        // they keep the plain whole-board fade. Reset is unchanged.
+        let walkEffects = null;
+        if (command.type === "next" || command.type === "prev") {
+          try {
+            const state = _.deref($s);
+            const target = state.level + (command.type === "next" ? 1 : -1);
+            const dest = s.selection(state, target)?.board?.worker ?? null;
+            if (dest != null) {
+              walkEffects = levelWalkEffects({ board, worker, from: state.board.worker, to: dest, perform });
+            }
+          } catch {
+            walkEffects = null;
+          }
+        }
         const transition = command.type === "reset" ? resetTransition : levelTransition;
-        await transition({
+        await transition(walkEffects ?? {
           slump() { dom.addClass(worker, "slump"); },
           hide() { dom.addClass(board, "reset-hidden"); },
-          perform() { return _.act($s, command); },
+          perform,
           show() {
             dom.removeClass(worker, "slump");
             dom.removeClass(board, "reset-hidden");

@@ -7,5 +7,6 @@ Host-side helpers used only by the root web entry point, [main.js](../../../main
 - `client-selection.js` — URL configuration (`configFromSearch`), apiKey stripping/remembering, and explicit embedded-vs-daemon module selection via `connect(config)`; see [client-selection.js.md](./client-selection.js.md)
 - `controls.js` — pure DOM keyboard-event → undo/redo shortcut mapping (`historyCommand`)
 - `reset.js` — reset/level transition timing and effect sequencing; see [reset.js.md](./reset.js.md)
+- `level-walk.js` — the orthogonal post-fade walk the worker takes between boards on a level change (also used for manual `prev`/`next`); see [level-walk.js.md](./level-walk.js.md)
 
 The interactive CLI uses none of these: it configures `kind: "cli"` itself, maps its own keys in `../tui.js`, and has no transitions.

@@ -112,6 +112,32 @@ h1 {
 .final-level #board > *:not(#worker) {
   opacity: 0;
 }
+/* Level-change walk (level-walk.js): the board fades out around the
+   worker, who rides over the swap as a .traveler and walks to the
+   incoming board's start tile while that board's real worker stays
+   hidden (visibility, so the reveal in cleanup is instant). The
+   traveler ends exactly on the hidden worker's tile, so removing it
+   reveals the real worker with no visible jump. The same .15s fade
+   timing as the reset transition is declared on each phase class so
+   fades animate at that speed instead of the slow final-level one. */
+#board.level-fading > *:not(#worker),
+#board.level-walking > *:not(.traveler),
+#board.level-fading-in > *:not(#worker):not(.traveler) {
+  transition: opacity .15s ease;
+}
+#board.level-fading > *:not(#worker) {
+  opacity: 0;
+}
+#board.level-walking > *:not(.traveler) {
+  opacity: 0;
+}
+#board.level-walking #worker,
+#board.level-fading-in #worker {
+  visibility: hidden;
+}
+#board .traveler {
+  z-index: 10;
+}
 #info, #move-counter {
   position: fixed;
   top: 5px;
@@ -468,6 +494,35 @@ body.final-level #worker[data-facing="left"] {
 }
 #worker.slump {
   animation: slump .5s steps(5) forwards;
+}
+/* The level-walk traveler is the outgoing worker node with its id
+   removed while it crosses to the next board (level-walk.js), so it
+   needs the #worker sprite rules mirrored under .traveler. The
+   #board prefix outranks the [data-what] tileset rules. */
+#board .traveler {
+  background-image: url(./images/hazmat/dudeset.png);
+  background-position: 0px 0px;
+  height: 20px;
+  width: 20px;
+  margin-top: -5px;
+  margin-left: -1px;
+  overflow: visible;
+}
+body.skin-cave #board .traveler {
+  background-image: url(./images/cave/dudeset.png);
+}
+body.skin-auto52 #board .traveler {
+  background-image: url(./images/auto52/dudeset.png);
+}
+#board .traveler[data-facing="left"] {
+  transform: scaleX(-1);
+  margin-left: -2px;
+}
+#board .traveler[data-facing="right"] {
+  transform: scaleX(1);
+}
+#board .traveler.walk {
+  animation: walk .3s steps(5) infinite;
 }
 [data-what="crate"] {
   background-position: 0 -64px;
