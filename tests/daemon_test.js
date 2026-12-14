@@ -82,6 +82,40 @@ Deno.test("daemon tracer bullet answers health requests and rejects unknown path
   }), "Expected unknown routes to preserve the envelope.");
 });
 
+Deno.test("daemon answers the full query grammar, configured per query string", async function () {
+  const handler = requestHandler("127.0.0.1", 4317, "d3k9p2");
+  const created = await handler(new Request("http://127.0.0.1:4317/sessions", { method: "POST" }));
+  const { data: session } = await created.json();
+  async function query(text) {
+    const response = await handler(new Request(`http://127.0.0.1:4317/sessions/${session.sessionId}/queries`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${session.apiKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ query: text }),
+    }));
+    return { status: response.status, body: await response.json() };
+  }
+  const statusResult = await query("status");
+  assert(statusResult.status === 200 && statusResult.body.data.match === true, "Expected status facts.");
+  const moves = await query("moves --info --illegal");
+  assert(moves.status === 200 && Array.isArray(moves.body.data) && moves.body.data.some(entry => entry.info != null), "Expected moves facts with partially applied flags.");
+  const reach = await query("reachable");
+  assert(reach.status === 200 && reach.body.data.count > 0 && Array.isArray(reach.body.data.tiles), "Expected reachable facts.");
+  const pathResult = await query("path 1 1");
+  assert(pathResult.status === 200 && pathResult.body.data.reachable === true && pathResult.body.data.distance === 0, "Expected path facts to the worker tile.");
+  const pushes = await query("pushes");
+  assert(pushes.status === 200 && Array.isArray(pushes.body.data), "Expected pushes facts.");
+  const locks = await query("deadlocks");
+  assert(locks.status === 200 && locks.body.data.deadlocked === false, "Expected deadlock facts at the opened level.");
+  const solved = await query("solve");
+  assert(solved.status === 200 && solved.body.data.solved === true && solved.body.data.cached === true, "Expected cached solve facts.");
+  const searched = await query("solve --cache-bust");
+  assert(searched.status === 200 && searched.body.data.solved === true && searched.body.data.cached !== true, "Expected --cache-bust to configure the solve query.");
+  const rejected = await query("teleport");
+  assert(rejected.status === 400 && rejected.body.error.code === "invalid-arguments", "Expected unknown queries to be rejected by the holder.");
+  const commandAsQuery = await query("MOVE UP");
+  assert(commandAsQuery.status === 400, "Expected case-insensitive commands still not to parse as queries.");
+});
+
 Deno.test("daemon shutdown acknowledges before invoking process cleanup", async function () {
   let stopped = false;
   function shutdown() {

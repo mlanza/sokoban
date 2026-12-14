@@ -33,6 +33,6 @@
     "demo": "deno run --allow-read --allow-write --allow-run --allow-net --allow-env=SPEAK_PORT,SPEAK_VOICE tests/demo.js --levels 1,2,3,6",
 
     // Gate: source checks, Deno tests, and every check-* gate above.
-    "check": "deno check main.js libs/sokoban/main/reset.js libs/sokoban/main/level-walk.js libs/sokoban/main/client-selection.js libs/sokoban/main/controls.js libs/sokoban/embedded-client.js libs/sokoban/daemon-client.js libs/sokoban/load.js libs/sokoban/shell.js libs/sokoban/core.js libs/sokoban/catalog.js libs/sokoban/tui.js libs/sokoban/tui-views.js libs/sokoban/client-cli-core.js bin/sokoban.js bin/sokoban-daemon.js bin/client-cli.js bin/daemon-admin.js && deno task test && deno task check-cli-agent && deno task check-client-cli && deno task check-demo-plans && deno task check-level-data"
+    "check": "deno check main.js libs/sokoban/main/reset.js libs/sokoban/main/level-walk.js libs/sokoban/main/client-selection.js libs/sokoban/main/controls.js libs/sokoban/embedded-client.js libs/sokoban/daemon-client.js libs/sokoban/load.js libs/sokoban/shell.js libs/sokoban/core.js libs/sokoban/catalog.js libs/sokoban/tui.js libs/sokoban/tui-views.js libs/sokoban/command-line.js libs/sokoban/client-cli-core.js bin/sokoban.js bin/sokoban-daemon.js bin/client-cli.js bin/daemon-admin.js && deno task test && deno task check-cli-agent && deno task check-client-cli && deno task check-demo-plans && deno task check-level-data"
   }
 }

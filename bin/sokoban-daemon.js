@@ -4,7 +4,8 @@ import { Command } from "jsr:@cliffy/command";
 import { createHash } from "node:crypto";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { init, status as boardStatus } from "../libs/sokoban/core.js";
+import { init } from "../libs/sokoban/core.js";
+import { configuredQuery, normalizeQuery, parseCommandString, QUERY_USAGE } from "../libs/sokoban/command-line.js";
 import { sokoban } from "../libs/sokoban/shell.js";
 import load from "../libs/sokoban/load.js";
 
@@ -237,30 +238,9 @@ function closeSession(registry, sessionId, request, body, now = () => Date.now()
 
 const directions = ["up", "down", "left", "right"];
 
-// Intermittent callers supply domain actions as one raw command-line string; the daemon owns translating and validating it. Structured commands from interactive clients are normalized to the same shape.
-function wordsOf(text) {
-  return typeof text === "string" && text.trim() !== "" ? text.trim().split(/\s+/) : null;
-}
-
-function commandFromString(text) {
-  const words = wordsOf(text);
-  if (words == null) return null;
-  const [head, ...rest] = words;
-  if (head === "move") {
-    return rest.length > 0 && rest.every(direction => directions.includes(direction))
-      ? { type: "move", details: { directions: [...rest] } }
-      : null;
-  }
-  return ["next", "prev", "reset", "undo", "redo"].includes(head) && rest.length === 0 ? { type: head } : null;
-}
-
-function queryFromString(text) {
-  const words = wordsOf(text);
-  return words != null && words.length === 1 && words[0] === "status" ? { type: "status" } : null;
-}
-
+// Intermittent callers supply domain actions as one raw command-line string; the daemon owns translating and validating it through the one shared grammar (command-line.js). Structured commands from interactive clients are normalized to the same shape.
 function normalizeCommand(command) {
-  if (typeof command === "string") return commandFromString(command);
+  if (typeof command === "string") return parseCommandString(command);
   if (command?.type !== "move") return command;
   const list = Array.isArray(command.details?.directions) ? command.details.directions
     : command.details?.direction != null ? [command.details.direction]
@@ -276,15 +256,18 @@ function querySession(registry, sessionId, request, body, now = () => Date.now()
     return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
   }
   touch(client, now());
-  const query = typeof body.query === "string" ? queryFromString(body.query) : body.query;
-  if (query?.type !== "status") {
-    return errorEnvelope(400, "invalid-arguments", "Queries are status.");
+  const query = normalizeQuery(body.query);
+  if (query == null) {
+    return errorEnvelope(400, "invalid-arguments", `Queries are ${QUERY_USAGE}.`);
   }
   const board = _.deref(session.game).board;
   if (board == null) {
     return errorEnvelope(400, "invalid-arguments", "No board is loaded.");
   }
-  return makeEnvelope(boardStatus(board));
+  // A query is a configured pure function awaiting only the payload: the
+  // flags/arguments entered with it partially apply the core query, and
+  // running it is deref + that function, returning facts (JSON) only.
+  return makeEnvelope(configuredQuery(query)(board));
 }
 
 function operateSession(registry, sessionId, request, body, action, now = () => Date.now()) {

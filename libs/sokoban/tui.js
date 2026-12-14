@@ -5,6 +5,9 @@
 import { ansi } from "jsr:@cliffy/ansi";
 import { parse as parseKeyCode } from "jsr:@cliffy/keycode";
 import { defaultViews } from "./tui-views.js";
+import { parseCommandLine } from "./command-line.js";
+
+export { parseCommandLine };
 
 // Cliffy core ansi has no alternate-screen or home sequences; these two
 // portable VT sequences stay literal. Everything else goes through Cliffy.
@@ -18,25 +21,9 @@ const directions = { up: "up", down: "down", left: "left", right: "right" };
 
 export const CURSOR_BLINK_MS = 530;
 
-export function parseCommandLine(text) {
-  const trimmed = text.trim();
-  if (trimmed === "") return null;
-  const [head, ...rest] = trimmed.split(/\s+/);
-  const word = head.toLowerCase();
-  if (word === "quit" || word === "exit") return { type: "quit" };
-  if (word === "help") return { type: "help" };
-  if (word === "move") {
-    const dirs = rest.map(direction => direction.toLowerCase());
-    if (dirs.length > 0 && dirs.every(direction => direction in directions)) {
-      return { type: "move", details: { directions: dirs } };
-    }
-    throw new Error("Usage: move <up|down|left|right>...");
-  }
-  if (["next", "prev", "reset", "undo", "redo"].includes(word) && rest.length === 0) {
-    return { type: word };
-  }
-  throw new Error(`Unknown command "${head}". Try: move <direction...>, next, prev, reset, undo, redo, quit`);
-}
+// Typed lines parse through the one shared grammar (command-line.js):
+// parseCommandLine above is re-exported from there so TUI, daemon, and
+// intermittent clients accept exactly the same entered commands.
 
 // Default key source: raw stdin chunks parsed by Cliffy keycode. Reading
 // chunks ourselves (rather than a key-event iterator) keeps every key in a

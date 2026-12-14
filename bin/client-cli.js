@@ -104,7 +104,7 @@ if (import.meta.main) {
     .name("sokoban-client")
     .description(`Intermittent Sokoban client: one subcommand, one JSON result, then exit.
 
-The verb leads the invocation and its immediate parameters follow it; flags only modify. Domain actions are data: command and query take one quoted command-line string, exactly as typed interactively, and the daemon parses and validates it. Commands mutate (move <direction...>, next, prev, reset, undo, redo); queries report facts (status). Reading state is the meta-level state subcommand, not a query. Operational subcommands (session, disconnect, ping, close) live apart from the domain.
+The verb leads the invocation and its immediate parameters follow it; flags only modify. Domain actions are data: command and query take one quoted command-line string, exactly as typed interactively, and the daemon parses and validates it. Commands mutate (move <direction...>, next, prev, reset, undo, redo); queries report facts configured by their own flags/arguments (status, moves [--info] [--illegal], reachable, path <x> <y>, pushes [x y], deadlocks, solve [--cache-bust]). Reading state is the meta-level state subcommand, not a query. Operational subcommands (session, disconnect, ping, close) live apart from the domain.
 
 session creates and loads a new session when --session-id is absent, or joins an existing session bare when it is present (with --api-key it reuses the retained identity). Operations and lifecycle subcommands require explicit --session-id and --api-key; commands also take --concurrency <tok> from the previous response. Moves return events and the new token; undo/redo/reset/state return state and token.
 
@@ -137,7 +137,7 @@ Success: session data JSON on stdout, exit 0. Failure: stderr, nonzero exit.`)
     .alias("c")
     .option("--concurrency <sha:string>", "Last board token; required for commands.")
     .action(guarded((options, operation) => runOperation(options, { kind: "command", command: operation, concurrency: options.concurrency })))
-    .command("query <operation:string>", "Run one raw domain query string (e.g. \"status\") against the session; returns facts with no concurrency token.")
+    .command("query <operation:string>", "Run one raw domain query string (e.g. \"status\", \"path 3 4\", \"solve --cache-bust\") against the session; returns facts with no concurrency token.")
     .alias("q")
     .action(guarded((options, operation) => runOperation(options, { kind: "query", query: operation })))
     .command("state", "Meta-level state read: returns the authenticated session state and concurrency token.")
