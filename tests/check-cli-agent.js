@@ -42,6 +42,18 @@ function stripAnsi(text) {
   return text.replace(/\x1B\[[0-9;]*m/g, "");
 }
 
+const bogus = await run(["--bogus"]);
+assert(bogus.code === 64, "Expected parser failure to exit 64.");
+assert(bogus.stdout === "", "Expected parser failure to leave stdout clean.");
+const bogusDiagnostic = JSON.parse(bogus.stderr);
+assert(bogusDiagnostic.status === 400 && bogusDiagnostic.code === "invalid-arguments" && /--bogus/.test(bogusDiagnostic.message), "Expected parser failure as a JSON diagnostic.");
+
+const agentHelp = await run(["--agent", "--help"]);
+assert(agentHelp.code === 0 && stripAnsi(agentHelp.stdout).includes("Usage:") && stripAnsi(agentHelp.stdout).includes("sokoban"), "Expected --agent --help to show root help.");
+
+const pathHelp = await run(["query", "path", "--help"]);
+assert(pathHelp.code === 0 && stripAnsi(pathHelp.stdout).includes("query path"), "Expected nested subcommand --help despite required arguments.");
+
 const help = await run(["--help"]);
 assert(help.code === 0, "Expected --help to exit successfully.");
 assert(stripAnsi(help.stdout).includes("--agent"), "Expected help to advertise --agent.");

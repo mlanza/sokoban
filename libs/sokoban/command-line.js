@@ -20,6 +20,34 @@ const movesFlags = { "--info": "info", "-i": "info", "--illegal": "illegal", "-l
 export const COMMAND_USAGE = "move <up|down|left|right>..., next, prev, reset, undo, redo";
 export const QUERY_USAGE = "status, moves [--info] [--illegal], reachable, path <x> <y>, pushes [x y], deadlocks, solve [--cache-bust]";
 
+// CLI entry points register Cliffy's help option non-standalone so that
+// `--agent --help` combines; the side effect is that `cmd --help` on a
+// command with required arguments fails validation after Cliffy declines
+// to handle help itself. Entry points call this from their parse-error
+// path: when help was requested, walk the leading verb words to the
+// targeted (sub)command and show its help. Duck-typed over Cliffy
+// commands (getCommands/getName/getAliases/showHelp) to stay import-free.
+// Returns true when help was shown (caller exits 0).
+export async function showRequestedHelp(cli, args) {
+  if (!args.some(arg => arg === "-h" || arg === "--help")) {
+    return false;
+  }
+  let current = cli;
+  for (const word of args) {
+    if (word.startsWith("-")) {
+      continue;
+    }
+    const next = current.getCommands?.().find(command =>
+      command.getName() === word || command.getAliases?.().includes(word));
+    if (next == null) {
+      break;
+    }
+    current = next;
+  }
+  await current.showHelp();
+  return true;
+}
+
 function isIntegerWord(word) {
   return /^-?\d+$/.test(word);
 }

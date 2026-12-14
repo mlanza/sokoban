@@ -1,6 +1,7 @@
 import {
   configuredQuery,
   normalizeQuery,
+  showRequestedHelp,
   parseCommandString,
   parseLine,
   parseQueryString,
@@ -49,6 +50,17 @@ Deno.test("shared grammar parses queries with their configuring flags and argume
   equal(normalizeQuery({ type: "path", target: [1, 2] }), { type: "path", target: [1, 2] }, "Expected structured queries to normalize.");
   equal(normalizeQuery({ type: "path" }), null, "Expected structured path without target to be rejected.");
   equal(normalizeQuery({ type: "teleport" }), null, "Expected unknown structured query to be rejected.");
+});
+
+Deno.test("requested help walks leading verbs to the targeted command", async () => {
+  const shown = [];
+  const leaf = { getName: () => "path", getAliases: () => [], showHelp: async () => shown.push("path") };
+  const group = { getName: () => "query", getAliases: () => ["q"], getCommands: () => [leaf], showHelp: async () => shown.push("query") };
+  const root = { getName: () => "app", getAliases: () => [], getCommands: () => [group], showHelp: async () => shown.push("root") };
+  assert(await showRequestedHelp(root, ["query", "path", "--help"]) === true, "Expected help to be shown for a nested request.");
+  assert(await showRequestedHelp(root, ["--agent", "--help"]) === true, "Expected root help to combine with --agent.");
+  assert(await showRequestedHelp(root, ["query", "status"]) === false, "Expected no help without a help flag.");
+  equal(shown, ["path", "root"], "Expected the targeted command help, then root help.");
 });
 
 Deno.test("configured queries partially apply config and await only the board", async () => {

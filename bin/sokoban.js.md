@@ -38,7 +38,7 @@ The top-level `legend` query explains source-map tokens. `--agent` / `-a` marks 
 
 Successful commands, queries, and initialization print JSON on stdout. The CLI itself performs no persistence.
 Missing, empty, or malformed stdin state is rejected rather than treated as a world. Errors are reported on stderr with a nonzero process exit code.
-The current implementation uses `64` for CLI usage/recognized validation errors and `70` for other failures, as plain diagnostic text. These existing rules are distinct from the daemon client's JSON error/data envelopes and `0` / `1` exit contract. The recorded direction (see the failure-contract recommendation in [Atomic CLI](../atomic-cli.md)) is convergence on one JSON diagnostic shape (`{status, code, message}`) across bindings, with Cliffy parser errors normalized into the same shape instead of the current usage wall and exit `2`; stdout stays reserved for results alone, and explicit `--help` stays the human-text path. Adopting exit-code convergence waits until that single scheme is chosen deliberately.
+Every failure — parser errors included — reports one JSON diagnostic `{status, code, message}` on stderr, with stdout left clean for results: `400 invalid-arguments` with exit `64` for usage, parser, and recognized validation failures, and `500 internal-error` with exit `70` otherwise. Cliffy runs with thrown errors (its usage-wall/exit-`2` path is off); help is registered non-standalone so `--agent --help` combines at any level, and a help-flagged parse failure resolves to the targeted command's help (`showRequestedHelp` in [command-line.js](../libs/sokoban/command-line.js)) at exit `0`. The diagnostic shape matches the daemon client's envelopes; exit codes remain binding-specific (`64`/`70` here, `0`/`1` there) until a single scheme is chosen deliberately — see [Atomic CLI](../atomic-cli.md).
 Multi-move errors identify the move index and direction. The CLI produces no successful world output for a failed invocation.
 
 ## Design decisions
@@ -62,4 +62,3 @@ The shared [replay tests](../tests/replay_test.js) and [Journal tests](../tests/
 ## TODOs
 
 - TODO Expand direct CLI command/query coverage beyond the current agent contract checks
-- TODO Normalize Cliffy parser errors into the shared JSON diagnostic (see failure-contract recommendation)

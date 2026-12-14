@@ -1,11 +1,12 @@
 #!/usr/bin/env -S deno run --allow-read --allow-net
 
-import { Command } from "jsr:@cliffy/command";
+import { Command, ValidationError } from "jsr:@cliffy/command";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import * as core from "../libs/sokoban/core.js";
 import load from "../libs/sokoban/load.js";
 import { parse } from "../sok/parse.js";
+import { showRequestedHelp } from "../libs/sokoban/command-line.js";
 import * as shell from "../libs/sokoban/shell.js";
 
 async function readText(file) {
@@ -76,17 +77,23 @@ function restore(state){
 const print = _.comp(console.log, JSON.stringify);
 
 function isValidationError(err) {
-  return err != null && (err.name === "ValidationError" || err.name === "UnknownTypeError");
+  return err instanceof ValidationError
+    || (err != null && (err.name === "ValidationError" || err.name === "UnknownTypeError"));
 }
 
 function exitWithError(err) {
-  const code = err instanceof CliError
-    ? err.code
-    : isValidationError(err)
-      ? 64
-      : 70;
+  const usage = err instanceof CliError ? err.code === 64 : isValidationError(err);
+  const code = err instanceof CliError ? err.code : usage ? 64 : 70;
   const message = err?.message ?? String(err);
-  console.error(message);
+  // One JSON diagnostic for every failure (parser errors included), on
+  // stderr only, so stdout never loses its machine-readable result stream
+  // and agents parse failures the same way in both Atomic CLI bindings.
+  // Exit codes stay binding-specific (64 usage / 70 internal here).
+  console.error(JSON.stringify({
+    status: usage ? 400 : 500,
+    code: usage ? "invalid-arguments" : "internal-error",
+    message,
+  }));
   Deno.exit(code);
 }
 
@@ -290,6 +297,8 @@ Returns:
 
 try {
   const cli = new Command()
+    .throwErrors()
+    .helpOption("-h, --help", "Show this help.", { standalone: false })
     .name("sokoban")
     .globalOption("-a, --agent", "Mark this invocation as agent-run.")
     .description("Get started by reviewing the legend, then choosing a level.\nUse commands to change 🤚 state. Use queries to inspect 👀 it.\nWritten for humans and robots alike.\nUse --agent for machine-run invocations.");
@@ -317,7 +326,14 @@ try {
     .command("command", commands()).alias("c")
     .command("query", queries()).alias("q");
 
-  await cli.parse(Deno.args);
+  try {
+    await cli.parse(Deno.args);
+  } catch (err) {
+    if (err instanceof ValidationError && await showRequestedHelp(cli, Deno.args)) {
+      Deno.exit(0);
+    }
+    throw err;
+  }
 } catch (err) {
   exitWithError(err);
 }

@@ -1,9 +1,10 @@
 #!/usr/bin/env -S deno run --allow-net --allow-run
 
-import { Command } from "jsr:@cliffy/command";
+import { Command, ValidationError } from "jsr:@cliffy/command";
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
 import { CliError, connectSession, daemonUrlOf, defaultHost, defaultPort, ensureDaemonHealth, interactiveIntentOf, launchIntentOf, normalizeDaemonUrl, operateSession } from "../libs/sokoban/client-cli-core.js";
+import { showRequestedHelp } from "../libs/sokoban/command-line.js";
 import { connect as connectInteractive } from "../libs/sokoban/daemon-client.js";
 import { runTui } from "../libs/sokoban/tui.js";
 import { interactiveViews } from "../libs/sokoban/tui-views.js";
@@ -100,6 +101,7 @@ function guarded(action) {
 
 if (import.meta.main) {
   const cli = new Command()
+    .throwErrors()
     .helpOption("-h, --help", "Show usage, examples, and current limitations.", { standalone: false })
     .name("sokoban-client")
     .description(`Intermittent Sokoban client: one subcommand, one JSON result, then exit.
@@ -154,5 +156,22 @@ Success: session data JSON on stdout, exit 0. Failure: stderr, nonzero exit.`)
       return runOperation(options, { kind: "close", mode: options.hard ? "hard" : "soft" });
     }));
 
-  await cli.parse(Deno.args);
+  try {
+    await cli.parse(Deno.args);
+  } catch (err) {
+    // Parser failures are ordinary failures for agents: same JSON diagnostic
+    // as every other failure (stderr, exit 1), never a usage wall. Explicit
+    // --help is Cliffy's human-text path and is unaffected.
+    if (err instanceof ValidationError) {
+      if (await showRequestedHelp(cli, Deno.args)) {
+        Deno.exitCode = 0;
+      } else {
+        const error = new CliError(err.message);
+        error.diagnostic = { status: 400, code: "invalid-arguments", message: err.message };
+        exitWithError(error);
+      }
+    } else {
+      throw err;
+    }
+  }
 }

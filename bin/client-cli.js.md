@@ -63,7 +63,7 @@ Accepted current shape, kept visible here so the TODO list below can stay light:
 - **`--file` resolves on the daemon**, relative to its working directory — the holder resolves source paths, so a client-local relative path can misresolve across machines/directories. Documented in help; surprising in practice. Sending source *text* instead of a path is the alternative, deferred.
 - **Self-start asymmetry:** without `--endpoint` the client reuses or spawns a local daemon on `--host/--port`; with an explicit `--endpoint` it never spawns, even for a local URL. The TODO below owns defining the explicit-endpoint behaviour.
 - **`-i`/`--interactive` and `--kbd` are global options**, so they show in every subcommand's help and are rejected at runtime when combined with intermittent operations (`rejectIntermittentConflict`), rather than being structurally session-only. The placement freedom (either side of the verb) is why they are global; the runtime guards are the accepted cost. `interactiveIntentOf`'s extra checks on `options.command/query/kind` never fire through Cliffy (those fields are not how subcommands arrive) and are retained only as belt-and-braces — the effective guards are in `runOperation`/`runSession` and the launch-intent validation.
-- **Failure shape:** domain and transport failures already emit the JSON envelope on stderr with exit `1`; Cliffy *parser* errors (unknown option, missing argument) still print a usage wall and exit `2`. The recorded direction is the shared JSON diagnostic recommended in [Atomic CLI](../atomic-cli.md) (parser errors normalized into `{status, code, message}`; explicit `--help` stays human text) — see the TODO below.
+- **Failure shape:** domain, transport, and Cliffy *parser* failures alike emit the one JSON diagnostic (`{status, code, message}`; parser failures are `400 invalid-arguments`) on stderr with exit `1`, stdout clean. Help is registered non-standalone so `--agent --help` combines at any level, and a help-flagged parse failure (e.g. `query --help`, whose required argument is absent) resolves to the targeted command's help at exit `0` via `showRequestedHelp` in [command-line.js](../libs/sokoban/command-line.js) rather than an error. Explicit `--help` remains the only human-text path.
 - **Discoverability trade-off of entry-as-data:** because the domain grammar travels as one opaque string, this CLI cannot offer per-query help or completion the way the stateless subcommand path can; `--help` examples carry that burden. This is the accepted price of one grammar across hosts.
 
 ## Validation
@@ -72,6 +72,6 @@ Accepted current shape, kept visible here so the TODO list below can stay light:
 
 ## TODOs
 
-- TODO Normalize Cliffy parser errors and incompatible-service classifications
+- TODO Normalize incompatible-service classifications into the shared diagnostic statuses
 - TODO Define self-start behavior for explicit local endpoints
 - TODO Reconsider `-i`/`--kbd` as session-local options (see Recorded surface concerns)

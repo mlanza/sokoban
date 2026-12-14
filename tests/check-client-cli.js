@@ -68,6 +68,16 @@ for (const [name, args, expected] of [
 }
 console.log("PASS: all wrapper root/subcommand help works with --agent");
 
+{
+  const bogus = await new Deno.Command("bin/client-cli", { args: ["--agent", "--bogus"], stdout: "piped", stderr: "piped" }).output();
+  const diagnostic = JSON.parse(dec.decode(bogus.stderr));
+  assert(bogus.code === 1 && bogus.stdout.length === 0, "client-cli parser failure must leave stdout clean and exit 1.");
+  assert(diagnostic.status === 400 && diagnostic.code === "invalid-arguments" && /--bogus/.test(diagnostic.message), "client-cli parser failure must be a JSON diagnostic.");
+  const queryHelp = await new Deno.Command("bin/client-cli", { args: ["query", "--help"], stdout: "piped", stderr: "piped" }).output();
+  assert(queryHelp.code === 0 && dec.decode(queryHelp.stdout).replaceAll(/\x1B\[[0-9;]*m/g, "").includes("query <operation>"), "client-cli query --help must show subcommand help despite the required argument.");
+}
+console.log("PASS: client-cli parser errors are JSON diagnostics; subcommand --help needs no argument");
+
 // Choose a free local port rather than assuming a fixed demo port is unused.
 const listener = Deno.listen({ hostname: "127.0.0.1", port: 0 });
 const port = listener.addr.port;
