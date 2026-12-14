@@ -2,7 +2,7 @@
 //
 // Usage:
 //   deno run --allow-read --allow-run --allow-net tests/watch-solve.js \
-//     --session <id> --api-key <key> [--fps <moves-per-second>] [--continuous]
+//     --session-id <id> --api-key <key> [--fps <moves-per-second>] [--continuous]
 //
 // Each move is a separate client-cli invocation carrying the latest
 // concurrency token, so an attached browser mirrors progress over SSE.
@@ -18,12 +18,12 @@ function argValue(name) {
   return index >= 0 ? args[index + 1] : null;
 }
 
-const sessionId = argValue("--session") ?? Deno.env.get("SOKOBAN_SESSION");
+const sessionId = argValue("--session-id") ?? Deno.env.get("SOKOBAN_SESSION");
 const apiKey = argValue("--api-key") ?? Deno.env.get("SOKOBAN_API_KEY");
 const fps = Number(argValue("--fps") ?? 4);
 const continuous = args.includes("--continuous");
 if (!sessionId || !apiKey || !(fps > 0)) {
-  console.error("Usage: watch-solve.js --session <id> --api-key <key> [--fps <moves-per-second>] [--continuous]");
+  console.error("Usage: watch-solve.js --session-id <id> --api-key <key> [--fps <moves-per-second>] [--continuous]");
   Deno.exit(2);
 }
 const delayMs = Math.round(1000 / fps);
@@ -32,7 +32,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function runClient(argv) {
   const output = await new Deno.Command("bin/client-cli", {
-    args: ["--agent", "--session", sessionId, "--api-key", apiKey, ...argv],
+    args: ["--agent", ...argv, "--session-id", sessionId, "--api-key", apiKey],
     stdout: "piped",
     stderr: "piped",
   }).output();
@@ -44,7 +44,7 @@ async function runClient(argv) {
 
 let lastLevel = null;
 for (;;) {
-  const snapshot = await runClient(["--snapshot"]);
+  const snapshot = await runClient(["state"]);
   const { state } = snapshot;
   if (state.level !== lastLevel) {
     lastLevel = state.level;
@@ -60,7 +60,7 @@ for (;;) {
       break;
     }
     console.log(`level ${state.level + 1} solved; advancing`);
-    await runClient(["--next", "--concurrency", snapshot.concurrency]);
+    await runClient(["command", "next", "--concurrency", snapshot.concurrency]);
     await sleep(delayMs);
     continue;
   }
@@ -70,7 +70,7 @@ for (;;) {
   console.log(`solving level ${state.level + 1} in ${solution.length} moves at ${fps} fps`);
   let concurrency = snapshot.concurrency;
   for (let i = 0; i < solution.length; i++) {
-    const result = await runClient(["--move", solution[i], "--concurrency", concurrency]);
+    const result = await runClient(["command", `move ${solution[i]}`, "--concurrency", concurrency]);
     if (!result.events || result.events.length === 0) {
       throw new Error(`move ${i + 1} (${solution[i]}) made no change on level ${state.level + 1}; aborting`);
     }

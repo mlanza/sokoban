@@ -365,7 +365,7 @@ console.log(`daemon fresh on ${daemon} (id ${info.daemonId}, 0 sessions)`);
 const sessions = [];
 for (let slot = 1; slot <= 4; slot++) {
   const level = levels[slot - 1];
-  const created = await clientCli(["--new", "--file", "./level-data/boxxle.sok", "--from", String(level), "--to", String(level), "--level", String(level)]);
+  const created = await clientCli(["session", "--file", "./level-data/boxxle.sok", "--from", String(level), "--to", String(level), "--level", String(level)]);
   const cred = { sessionId: created.sessionId, apiKey: created.apiKey, concurrency: created.concurrency, daemon };
   await Deno.writeTextFile(`${DEMO_DIR}/cred${slot}.json`, JSON.stringify(cred));
   sessions.push({ ...cred, level, slot, i: 0, isFinal: slot === 4 });
@@ -385,7 +385,7 @@ for (const s of sessions) {
   if (!moves && overridePlans[s.level]) { moves = overridePlans[s.level]; source = `--solutions ${solutionsPath}`; }
   if (!moves && !s.isFinal) throw new Error(`L${s.level} has no plan from the solve query and no override; aborting before any move`);
   if (!moves) {
-    const snap = await clientCli(["--session", s.sessionId, "--api-key", s.apiKey, "--snapshot"]);
+    const snap = await clientCli(["state", "--session-id", s.sessionId, "--api-key", s.apiKey]);
     moves = exploratoryMoves(snap.state.board);
     source = "exploratory (no guaranteed plan)";
     console.log(`L${s.level}: no guaranteed plan; final board will be driven exploratorily (${moves.length} moves)`);
@@ -471,12 +471,12 @@ while (active) {
     if (s.isFinal && s.moves.length - s.i === 5 && !beat4Spoken) { beat4Spoken = true; await speak(beat4, "beat4-nearly-done"); }
     const dir = s.moves[s.i];
     const moveStartedAt = Date.now();
-    const r = await clientCli(["--session", s.sessionId, "--api-key", s.apiKey, "--move", dir, "--concurrency", s.concurrency]);
+    const r = await clientCli(["command", `move ${dir}`, "--session-id", s.sessionId, "--api-key", s.apiKey, "--concurrency", s.concurrency]);
     if (!r?.events?.length) throw new Error(`no-change L${s.level} move ${s.i + 1} ${dir}`);
     s.concurrency = r.concurrency; s.i++;
     console.log(`L${s.level} ${s.i}/${s.moves.length} ${dir}`);
     if (!s.isFinal && s.i === s.moves.length) {
-      const st = await clientCli(["--session", s.sessionId, "--api-key", s.apiKey, "--status"]);
+      const st = await clientCli(["query", "status", "--session-id", s.sessionId, "--api-key", s.apiKey]);
       console.log(`L${s.level} status`, JSON.stringify(st));
       if (!st.solved) throw new Error(`L${s.level} not solved`);
       s.solvedAt = Date.now();
@@ -494,7 +494,7 @@ if (closeError) throw closeError;
 console.log("all solved windows closed + resized in flow; closedCount=", closedCount);
 
 const s4 = sessions[3];
-const st4 = await clientCli(["--session", s4.sessionId, "--api-key", s4.apiKey, "--status"]);
+const st4 = await clientCli(["query", "status", "--session-id", s4.sessionId, "--api-key", s4.apiKey]);
 console.log(`L${s4.level} stopped short:`, JSON.stringify(st4), s4.i, "of", s4.moves.length);
 if (st4.solved) throw new Error("final level solved — script violation");
 await speak(ending, "ending-undo");
@@ -503,11 +503,11 @@ await speak(ending, "ending-undo");
 // So undo at least eight moves, and keep going until the crates are
 // back at different cells than where the board stopped.
 const cratesKey = crates => JSON.stringify([...crates].sort((a, b) => a[0] - b[0] || a[1] - b[1]));
-const stoppedCrates = cratesKey((await clientCli(["--session", s4.sessionId, "--api-key", s4.apiKey, "--snapshot"])).state.board.crates);
+const stoppedCrates = cratesKey((await clientCli(["state", "--session-id", s4.sessionId, "--api-key", s4.apiKey])).state.board.crates);
 let undos = 0;
 for (;;) {
   const undoStartedAt = Date.now();
-  const r = await clientCli(["--session", s4.sessionId, "--api-key", s4.apiKey, "--undo", "--concurrency", s4.concurrency]);
+  const r = await clientCli(["command", "undo", "--session-id", s4.sessionId, "--api-key", s4.apiKey, "--concurrency", s4.concurrency]);
   if (!r?.state) { console.log("undo exhausted at", undos, "pushReversed=", undos > 0); break; }
   s4.concurrency = r.concurrency; undos++;
   const pushReversed = cratesKey(r.state.board.crates) !== stoppedCrates;
@@ -515,7 +515,7 @@ for (;;) {
   if (undos > 300) throw new Error("undo exceeded");
   await paceSince(undoStartedAt, 1);
 }
-const snap4 = await clientCli(["--session", s4.sessionId, "--api-key", s4.apiKey, "--snapshot"]);
+const snap4 = await clientCli(["state", "--session-id", s4.sessionId, "--api-key", s4.apiKey]);
 s4.concurrency = snap4.concurrency;
 console.log(`L${s4.level} after undo moves=`, snap4.state.moves);
 await speak(closing, "close");

@@ -18,7 +18,7 @@ async function waitFor(condition, message) {
   throw new Error(message);
 }
 
-function clientCommand(port, args = ["--new"]) {
+function clientCommand(port, args = ["session"]) {
   const baseArgs = ["--agent", "--host", "127.0.0.1", "--port", String(port), ...args];
   return Deno.build.os === "windows"
     ? new Deno.Command("cmd", { args: ["/c", "bin\\client-cli.cmd", ...baseArgs], stdout: "piped", stderr: "piped" })
@@ -74,7 +74,7 @@ const port = listener.addr.port;
 listener.close();
 let daemonPid = null;
 try {
-  const created = await runClient(port, ["--new"]);
+  const created = await runClient(port, ["session"]);
   const pidMatch = created.stderr.match(/Started local daemon pid (\d+) at/);
   daemonPid = pidMatch == null ? null : Number(pidMatch[1]);
   assert(created.code === 0, `Expected new-session client CLI to succeed: ${created.stderr}`);
@@ -85,7 +85,7 @@ try {
   assert(typeof first.sessionId === "string" && typeof first.clientId === "string" && typeof first.apiKey === "string", "Expected daemon, session, and client identity tokens.");
   assert(first.kind === "cli" && first.mode === "intermittent", "Expected the CLI client model in the session response.");
 
-  const joined = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey]);
+  const joined = await runClient(port, ["session", "--session-id", first.sessionId, "--api-key", first.apiKey]);
   assert(joined.code === 0, `Expected retained-identity join to succeed: ${joined.stderr}`);
   assert(joined.elapsed < 1000, "Expected retained-identity client to exit in under one second.");
   assert(!joined.stderr.includes("Started local daemon"), "Join must not spawn another daemon.");
@@ -96,31 +96,31 @@ try {
   assert(second.apiKey === first.apiKey, "Retained api-key joins must preserve the same apiKey.");
   assert(second.kind === "cli" && second.mode === "intermittent", "Expected the join response to preserve the client model.");
 
-  const otherOutput = await runClient(port, ["--new"]);
+  const otherOutput = await runClient(port, ["session"]);
   assert(otherOutput.code === 0, `Second shell creation failed: ${otherOutput.stderr}`);
   const other = JSON.parse(otherOutput.stdout);
   assert(other.sessionId !== first.sessionId, "Daemon must host multiple sessions.");
   let current = first;
   for (let step = 0; step < 2; step++) {
     const command = moves(current.state.board).find(command => command.type === "move");
-    const moved = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey,
-      "--move", command.details.direction, "--concurrency", current.concurrency]);
+    const moved = await runClient(port, ["command", `move ${command.details.directions[0]}`, "--session-id", first.sessionId, "--api-key", first.apiKey,
+      "--concurrency", current.concurrency]);
     assert(moved.code === 0, `Move failed: ${moved.stderr}`);
     const events = JSON.parse(moved.stdout);
     assert(events.events.length === 1 && !events.state, "Move must return shell events, not a snapshot.");
-    const snapshot = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--snapshot"]);
+    const snapshot = await runClient(port, ["state", "--session-id", first.sessionId, "--api-key", first.apiKey]);
     assert(snapshot.code === 0, `Snapshot failed: ${snapshot.stderr}`);
     const next = JSON.parse(snapshot.stdout);
     assert(next.concurrency === events.concurrency && next.concurrency !== current.concurrency, "Board token must advance.");
-    const stale = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey,
-      "--move", command.details.direction, "--concurrency", current.concurrency]);
+    const stale = await runClient(port, ["command", `move ${command.details.directions[0]}`, "--session-id", first.sessionId, "--api-key", first.apiKey,
+      "--concurrency", current.concurrency]);
     assert(stale.code === 1 && JSON.parse(stale.stderr).code === "concurrency-mismatch", "Stale command must return JSON failure.");
     assert(JSON.stringify(JSON.parse(stale.stdout).state) === JSON.stringify(next.state), "Failure must return unchanged current state.");
     current = next;
   }
-  const untouched = await runClient(port, ["--session", other.sessionId, "--api-key", other.apiKey, "--snapshot"]);
+  const untouched = await runClient(port, ["state", "--session-id", other.sessionId, "--api-key", other.apiKey]);
   assert(untouched.code === 0 && JSON.stringify(JSON.parse(untouched.stdout).state) === JSON.stringify(other.state), "The second shell must remain unchanged.");
-  const badKey = await runClient(port, ["--session", first.sessionId, "--api-key", other.apiKey]);
+  const badKey = await runClient(port, ["session", "--session-id", first.sessionId, "--api-key", other.apiKey]);
   assert(badKey.code === 1 && badKey.stdout === "" && JSON.parse(badKey.stderr).code === "invalid-api-key", "Wrong-session key must fail without creating a client.");
   console.log("PASS: two independent shells; two moves and snapshots; stale command and wrong-session key rejected");
 
@@ -138,28 +138,28 @@ try {
   const compactAtom = await runAdmin("inspect", first.endpoint, ["--atom", "--compact"]);
   assert(compactAtom.code === 0 && !dec.decode(compactAtom.stdout).includes('"levels":'), "Admin --compact must omit all level collections.");
   assert(JSON.stringify(JSON.parse(dec.decode(compactAtom.stdout)).sessions[0].atom.board) === JSON.stringify(current.state.board), "Admin atom must agree with the actual moved shell.");
-  const afterInspection = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--snapshot"]);
+  const afterInspection = await runClient(port, ["state", "--session-id", first.sessionId, "--api-key", first.apiKey]);
   assert(JSON.stringify(JSON.parse(afterInspection.stdout)) === JSON.stringify(current), "Admin compaction must leave the shell and its events unchanged.");
   console.log("PASS: admin --atom / --compact expose shell state without mutating it");
 
-  const sourced = await runClient(port, ["--new", "--from", "2", "--to", "3", "--level", "3"]);
+  const sourced = await runClient(port, ["session", "--from", "2", "--to", "3", "--level", "3"]);
   assert(sourced.code === 0, `Source-selected session failed: ${sourced.stderr}`);
   const sourcedData = JSON.parse(sourced.stdout);
   assert(sourcedData.state.level === 2 && sourcedData.state.from === 2 && sourcedData.state.to === 3, "Wrapper --from/--to/--level must select the requested window and starting level.");
-  const sourcedClose = await runClient(port, ["--session", sourcedData.sessionId, "--api-key", sourcedData.apiKey, "--close", "soft"]);
+  const sourcedClose = await runClient(port, ["close", "--soft", "--session-id", sourcedData.sessionId, "--api-key", sourcedData.apiKey]);
   assert(sourcedClose.code === 0 && sourcedClose.stdout === "" && sourcedClose.stderr === "", "Soft close of a lone client must be silent success.");
-  const sourcedGhost = await runClient(port, ["--session", sourcedData.sessionId, "--api-key", sourcedData.apiKey, "--snapshot"]);
+  const sourcedGhost = await runClient(port, ["state", "--session-id", sourcedData.sessionId, "--api-key", sourcedData.apiKey]);
   assert(sourcedGhost.code === 1 && JSON.parse(sourcedGhost.stderr).code === "invalid-api-key", "Closed session keys must be invalid.");
 
-  const pinged = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--ping"]);
+  const pinged = await runClient(port, ["ping", "--session-id", first.sessionId, "--api-key", first.apiKey]);
   assert(pinged.code === 0 && pinged.stdout === "" && pinged.stderr === "", "Ping must be silent success.");
-  const undone = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--undo", "--concurrency", current.concurrency]);
+  const undone = await runClient(port, ["command", "undo", "--session-id", first.sessionId, "--api-key", first.apiKey, "--concurrency", current.concurrency]);
   assert(undone.code === 0, `Undo failed: ${undone.stderr}`);
   const undoneData = JSON.parse(undone.stdout);
   assert(JSON.stringify(undoneData.state.board) !== JSON.stringify(current.state.board), "Undo must move the board back.");
-  const afterUndo = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--snapshot"]);
+  const afterUndo = await runClient(port, ["state", "--session-id", first.sessionId, "--api-key", first.apiKey]);
   assert(JSON.stringify(JSON.parse(afterUndo.stdout)) === JSON.stringify(undoneData), "Undo snapshot must match the shell snapshot.");
-  const redone = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--redo", "--concurrency", undoneData.concurrency]);
+  const redone = await runClient(port, ["command", "redo", "--session-id", first.sessionId, "--api-key", first.apiKey, "--concurrency", undoneData.concurrency]);
   assert(redone.code === 0 && JSON.stringify(JSON.parse(redone.stdout).state.board) === JSON.stringify(current.state.board), "Redo must restore the moved board.");
   console.log("PASS: source selection, silent ping, and undo/redo snapshots agree with the shell");
 
@@ -167,35 +167,35 @@ try {
   assert(browser.backend === "daemon" && browser.capabilities.includes("move"), "Browser adapter must attach as a writable daemon client.");
   assert(JSON.stringify(_.deref(browser).board) === JSON.stringify(current.state.board), "Browser mirror must start at the existing session snapshot.");
   const cliMove = moves(current.state.board).find(command => command.type === "move");
-  const cliMoved = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--move", cliMove.details.direction, "--concurrency", current.concurrency]);
+  const cliMoved = await runClient(port, ["command", `move ${cliMove.details.directions[0]}`, "--session-id", first.sessionId, "--api-key", first.apiKey, "--concurrency", current.concurrency]);
   assert(cliMoved.code === 0, `CLI move for browser proof failed: ${cliMoved.stderr}`);
   const cliEvents = JSON.parse(cliMoved.stdout);
   await waitFor(() => _.deref(browser).events.at(-1)?.eventId === cliEvents.events[0].eventId, "Browser mirror did not receive the CLI move over SSE.");
   const browserMove = moves(_.deref(browser).board).find(command => command.type === "move");
   await _.act(browser, browserMove);
-  const afterBrowserMove = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--snapshot"]);
+  const afterBrowserMove = await runClient(port, ["state", "--session-id", first.sessionId, "--api-key", first.apiKey]);
   assert(afterBrowserMove.code === 0, `Snapshot after browser move failed: ${afterBrowserMove.stderr}`);
   assert(JSON.stringify(JSON.parse(afterBrowserMove.stdout).state.board) === JSON.stringify(_.deref(browser).board), "Browser write must land in the daemon shell.");
   const atomView = await runAdmin("inspect", first.endpoint, ["--atom"]);
   assert(atomView.code === 0, `Admin atom inspection after browser move failed: ${dec.decode(atomView.stderr)}`);
   const atomSession = JSON.parse(dec.decode(atomView.stdout)).sessions.find(session => session.sessionId === first.sessionId);
   assert(JSON.stringify(atomSession.atom.board) === JSON.stringify(_.deref(browser).board), "Admin atom must agree with the browser-moved board.");
-  const untouchedAgain = await runClient(port, ["--session", other.sessionId, "--api-key", other.apiKey, "--snapshot"]);
+  const untouchedAgain = await runClient(port, ["state", "--session-id", other.sessionId, "--api-key", other.apiKey]);
   assert(untouchedAgain.code === 0 && JSON.stringify(JSON.parse(untouchedAgain.stdout).state) === JSON.stringify(other.state), "Browser activity must not disturb the other session.");
   await browser.close();
   console.log("PASS: browser adapter mirrors CLI moves over SSE and its own writes reach the daemon; other session unchanged");
 
-  const extra = await runClient(port, ["--session", first.sessionId]);
+  const extra = await runClient(port, ["session", "--session-id", first.sessionId]);
   assert(extra.code === 0, `Extra join failed: ${extra.stderr}`);
   const extraData = JSON.parse(extra.stdout);
-  const blockedClose = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--close", "soft"]);
+  const blockedClose = await runClient(port, ["close", "--soft", "--session-id", first.sessionId, "--api-key", first.apiKey]);
   assert(blockedClose.code === 1 && JSON.parse(blockedClose.stderr).code === "session-in-use", "Soft close must be blocked by the extra attached client.");
   assert(JSON.parse(blockedClose.stdout).clients.length === 1 && JSON.parse(blockedClose.stdout).clients[0].clientId === extraData.clientId, "Blocked close must list the blocking client.");
-  const extraDisc = await runClient(port, ["--session", first.sessionId, "--api-key", extraData.apiKey, "--disconnect"]);
+  const extraDisc = await runClient(port, ["disconnect", "--session-id", first.sessionId, "--api-key", extraData.apiKey]);
   assert(extraDisc.code === 0 && extraDisc.stdout === "" && extraDisc.stderr === "", "Disconnect must be silent success.");
-  const extraGhost = await runClient(port, ["--session", first.sessionId, "--api-key", extraData.apiKey, "--snapshot"]);
+  const extraGhost = await runClient(port, ["state", "--session-id", first.sessionId, "--api-key", extraData.apiKey]);
   assert(extraGhost.code === 1 && JSON.parse(extraGhost.stderr).code === "invalid-api-key", "Disconnected key must be invalid.");
-  const firstClose = await runClient(port, ["--session", first.sessionId, "--api-key", first.apiKey, "--close", "soft"]);
+  const firstClose = await runClient(port, ["close", "--soft", "--session-id", first.sessionId, "--api-key", first.apiKey]);
   assert(firstClose.code === 0 && firstClose.stdout === "", "Soft close must succeed after the blocker disconnects.");
   console.log("PASS: blocked soft close lists blockers; disconnect unblocks; close is silent");
   console.log(`PASS: client new ${created.elapsed.toFixed(0)}ms; retained-identity join ${joined.elapsed.toFixed(0)}ms; admin inspect ${elapsed.toFixed(0)}ms; same daemonId ${first.daemonId}`);
