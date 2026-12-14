@@ -140,11 +140,11 @@ Say this during the demo, as the boards fall. As each of the first three levels'
 
 *(Stage direction: over this board's final five moves, slow the pace down deliberately — roughly half a second between moves. Stop with about three moves left, board unsolved. Pause once, then say, as one passage:)*
 
-> "I was just about to solve this board, but stopped. This is to show you a feature that the architecture gives us: undo. It was there for the taking. No extra effort required. Watch as I undo several moves."
+> "I was just about to solve this board. But instead I wanted to show you a feature that comes with the architecture, no extra effort required: undo. Watch as I undo several moves."
 
 *(Stage direction, not spoken: by now the three solved boards' windows have closed (each left up at least 10s after its win) and this remaining window has been resized full-screen. Undo several moves (about eight, and at least until a crate push visibly reverses — otherwise the audience sees only the worker retracing steps and undo looks like a no-op) through the intermittent CLI, one `--undo` per call carrying each fresh token — not back to the start. Its browser window mirrors every step in reverse, crates sliding back off their destinations.)*
 
-> "And that is the demonstration. The final board is still playable — it's yours to finish if you like."
+> "And that is the demonstration. The final board is still playable — it's yours to finish, if you like."
 
 Then stop talking. Leave the remaining window up.
 
