@@ -19,7 +19,7 @@ An Atomic CLI, in either binding:
 - Applies each command to the whole world through the application's atom/component model (`swap`-style), never as partial in-place edits smuggled past the model
 - Returns the new whole world after a successful command: the complete replacement value in the stateless binding; in the stateful binding, the recorded events that realize it plus the new version token (or a snapshot, for meta commands)
 - Returns facts after a query, never a replacement world, and a query never mutates
-- Begins a world by initialization that returns a seed world value (stateless) or creates and loads a held session (stateful)
+- Begins a world by initialization that returns the begun, loaded world (stateless; loading is part of initialization, still recording its loaded event where the model has events) or creates and loads a held session (stateful)
 - Makes the identity and version of the world being operated on explicit: the supplied world value itself (stateless), or session id plus credentials plus concurrency token (stateful). Neither binding silently resumes an ambiguous previous world
 - Leaves domain logic with the holder of the world: adapters and clients supply command/query data and do not duplicate the application's rules or validation
 
@@ -28,7 +28,7 @@ An Atomic CLI, in either binding:
 Conceptually, in both bindings:
 
 ```text
-init                    → seed or begun world
+init                    → begun world (loaded at initialization)
 command(world, intent)  → new world          (mutations only)
 query(world, question)  → facts              (never mutates)
 state(world)            → world + version    (meta-level read, not a query)
@@ -39,7 +39,7 @@ state(world)            → world + version    (meta-level read, not a query)
 | Who holds the world | The caller, between invocations | A daemon session, across invocations |
 | How an operation addresses it | The complete world value is the input | Session id + API key address it; a concurrency token names its version |
 | Command result | The complete replacement world | Recorded events + new token realizing the new world (snapshot + token for meta commands) |
-| Initialization | `init` returns a seed world value | `session` creates and loads a held session, or joins one bare |
+| Initialization | `init` returns the begun, loaded world | `session` creates and loads a held session, or joins one bare |
 | Concurrency | None inherent; independently supplied worlds are simply separate branches | Optimistic: compare-and-dispatch against the token; a stale command is rejected without mutation |
 | Clients | One-shot invocations | Intermittent one-shot clients and long-lived interactive clients share the same session, commands, and events |
 
@@ -67,7 +67,9 @@ Formation rules:
 - **The verb leads and its immediate parameters follow it.** `command "move up right"` promotes the verb and its directions to first-order values; in the stateless binding the same words are the subcommand path (`command move up right`).
 - **Flags are modifiers or tagalongs, never the driver of the main action.** `--concurrency`, `--session-id`, `--api-key`, `--agent`, and inner modifiers such as a query's own flags modify an action; they do not name it. `--help` is just a flag. A surface that drives domain actions with options (`--move up`, `--status`, `--new`) is the anti-pattern this pattern replaces: it promotes domain concepts into the CLI's option space, making actions more than command data and forking the grammar per host.
 - **One canonical grammar per operation.** Legacy alternate spellings (a bare direction, a `--`-prefixed verb typed at an interactive line) are not a second grammar; both bindings and the interactive host accept the same entered forms.
-- **The client supplies raw data; the holder validates.** Adapters tokenize and classify at most. Parsing into structured command/query data and validating arity, values, and flags belong to the boundary that holds the world (the reconstituted component statelessly, the daemon statefully), so domain rules exist in exactly one place.
+- **The client supplies raw data; the holder validates.** Adapters tokenize and classify at most. Parsing into structured command/query data and validating arity, values, and flags belong to the boundary that holds the world (the reconstituted component statelessly, the daemon statefully), so domain rules exist in exactly one place. This repository keeps one shared canonical parser for the entered grammar (`libs/sokoban/command-line.js`); every host (stateless subcommand path, daemon string, interactive line) accepts the same entered forms through it or its typed equivalent, and validation happens once at the holder.
+- **Configure the function, then let it await only the payload.** This is the preferred execution shape, especially for queries. A query's own flags and arguments (`moves --info --illegal`, `path 3 4`, `solve --cache-bust`) and a command's immediate parameters (`move up right`) are configuration: entered once, they *partially apply* the pure domain function, leaving a configured function that awaits only the common input — the dereferenced held world (statelessly the supplied world, statefully the session board). Running a query is therefore deliberately uncomplicated: deref the world, apply the configured function, return its JSON facts. Adapters stop at parsing and configuration; they do not re-implement, wrap, or post-process domain logic. (In `libs/sokoban/command-line.js` this is `configuredQuery(query)(board)`.)
+- **`--agent` is a standard flag, accepted even when it currently does nothing.** Every CLI in this repository accepts `--agent` as a reserved invocation marker. A binding whose agent behaviour is presently identical to its human behaviour (the intermittent client: one JSON result, no prompts) still accepts it, because the flag is the agreed pivot point where a binding *may* later diverge — agent-only commands, quieter diagnostics, different defaults — without changing the command/query grammar or the JSON result contract. Accepting a flag with no operative difference today is intentional, not vestigial; removing it would force a breaking surface change the day a binding needs the pivot.
 - **Commands divide by what they mutate, and meta commands are still commands.** Ordinary commands change domain state and record events. Meta commands (`undo`, `redo`) operate over the abstraction that holds the world — its history or Journal — rather than the domain event stack; they are commands because they mutate the held world (its cursor), emit no new domain events, and return the resulting snapshot form. `reset` sits with the snapshot-returning forms in current implementations.
 - **Queries return facts, including command-shaped facts.** A query may return viable command descriptions or solutions (for example, the move sequence that solves from the current position) without executing them. Query discovery is separate from any state-dependent list of possible commands.
 - **Reading the whole held world is meta-level, not a query.** A `state` read returns the world plus its version token, generically across domains; in the stateless binding the caller already holds it. It is not a domain query and consumes no token.
@@ -80,15 +82,17 @@ Stateless                          Stateful
 app                                client
 ├─ init <n>                        ├─ session [--session-id <id>]   (create, or join bare)
 ├─ command (c)                     ├─ command (c) "<command>"       (operational: connect/disconnect…)
-│  ├─ load                         ├─ query (q) "<question>"
-│  ├─ move <direction...>          ├─ state                          (meta-level)
-│  ├─ reset / next / prev          ├─ disconnect / ping / close      (operational)
-│  └─ undo / redo                  └─ session -i                     (interactive host, same grammar)
+│  ├─ move <direction...>          ├─ query (q) "<question>"
+│  ├─ reset / next / prev          ├─ state                          (meta-level)
+│  │  (undo / redo: see below)     ├─ disconnect / ping / close      (operational)
+│  │                               └─ session -i                     (interactive host, same grammar)
 └─ query (q)
    ├─ status
    ├─ moves / reachable / path
    └─ pushes / deadlocks / solve
 ```
+
+`undo`/`redo` appear only where the holder retains the history they move over. The stateful holder retains its Journal, so both bindings' interactive and intermittent stateful surfaces expose them. The stateless holder is reconstituted per invocation from the caller-held world, which carries no Journal between invocations; exposing undo/redo there would require serializing history into the piped world, which is overkill for now — in the stateless binding the caller's own retained previous world values *are* the history (re-piping an earlier capture is the undo). The tree therefore omits them statelessly; this is a holder-capability difference, not a grammar difference.
 
 Application-specific arguments and the complete operation surface belong in each implementation's specification, not in these defining requirements.
 
@@ -105,6 +109,8 @@ An internal wrapper such as a Journal may coordinate the holder — reconstructe
 World values, events, and query facts must be machine-readable JSON in this repository's implementations.
 A successful no-op command still succeeds as a command: statelessly it returns the complete unchanged world; statefully it is reported as an informational no-change with no events. A failed invocation reports failure and must not offer a successful replacement world or events; the held world is unchanged — the caller retains its previous captured value statelessly, and statefully a stale-token rejection returns a compensating current snapshot and token without applying anything, for reconsideration rather than automatic retry.
 Diagnostics must not corrupt the machine-readable result stream. Exact error shapes and exit-code choices belong in each binding's contract.
+
+Recommended convergence for the failure contract (direction recorded here; bindings adopt it in their own contracts): one JSON diagnostic shape on stderr in both bindings — `{status, code, message}` as the daemon envelope already uses — with stdout reserved for results alone. CLI *parser* errors (unknown option, missing argument) must normalize into that same diagnostic rather than a usage wall on a separate exit path, because for agent callers a parse error is an ordinary failure, not a help request; explicit `--help` remains the one human-text path (stdout, exit 0). Process exit codes may for now stay binding-specific inside that shared shape (stateful: `1`; stateless: `64` usage/validation, `70` other) until a single scheme is chosen deliberately — the shape converges first, the codes second.
 
 The stateless CLI does not make shell redirection safe automatically. The caller is responsible for avoiding destructive capture patterns and deciding when to replace its stored value.
 

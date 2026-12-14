@@ -29,9 +29,9 @@ Intermittent model:
 - `-i` follows the Cliffy normal: register it as a global option like `--agent`, accepted before or after the subcommand, so placement never has to be fought over
 - Old operation flags die outright; there is no compatibility shim in either mode. Interactive spelled-out legacy forms (bare direction, `--move up` typing) die with them, leaving one canonical grammar for both hosts
 
-Anticipated but **not** in the initial transformation — backlog TODOs below, to be delivered only on the Director's say-so:
+Query parity is delivered: `query` accepts the full domain query grammar — `status`, `moves` (with `--info`/`--illegal`), `reachable`, `path <x> <y>`, `pushes [x y]`, `deadlocks`, `solve [--cache-bust]` — parsed and validated by the daemon through the one shared canonical parser ([command-line.js](../libs/sokoban/command-line.js)) that the TUI entry line also uses, so an entered line means the same thing in every host (case-insensitively). Query flags/arguments *partially apply* the pure core query at the holder: configuration is entered with the string, and running the query is deref the session board plus that configured function returning JSON facts — deliberately deref-and-a-function, with no adapter logic in between beyond parsing and configuration.
 
-- Fuller atomic query parity behind `query`, including `solve`, which returns the move sequence from the current position that solves the level
+`--agent` is a standard flag this CLI accepts even though it currently changes nothing operative: the intermittent path always emits one JSON result with no prompts or retries, agent or not. That is the design, not vestige — `--agent` is the reserved pivot (see [Atomic CLI](../atomic-cli.md)) where a binding may later diverge for agents without disturbing the grammar or result contract, and removing it now would be a breaking change later. The flag is parsed and ignored; its acceptance is the contract.
 
 ## Current contract
 
@@ -40,7 +40,7 @@ Launch through [bin/client-cli](../bin/client-cli.md) or its Windows sibling. Th
 - `session`: without `--session-id`, the daemon creates and loads an independent shell; stdout contains endpoint, daemonId, sessionId, clientId, apiKey, kind, mode, state, and concurrency. `--file <path>`, `--from <n>`, `--to <n>`, and `--level <n>` (1-based) choose the daemon-resolved source window and starting level for a created session; omitted values default daemon-side (file `./level-data/boxxle.sok`, whole file, first level of the range). Source choices with `--session-id` are rejected before any request
 - `session --session-id <id>`: attach a new intermittent CLI identity; adding `--api-key <key>` reuses the same retained identity; invalid keys never create a replacement client
 - `command "<string>" --concurrency <token>` (alias `c`): dispatch one raw domain command string (`move <direction...>`, `next`, `prev`, `reset`, `undo`, `redo`), parsed and validated by the daemon. Moves/navigation return shell events and new token; undo/redo/reset return state and token; boundary or unavailable-history operations return the informational `no-change` diagnostic on stderr with empty stdout and exit 0
-- `query "status"` (alias `q`): board status facts via the queries route; no concurrency token required or returned
+- `query "<question>"` (alias `q`): domain query facts via the queries route — `status`, `moves [--info] [--illegal]`, `reachable`, `path <x> <y>`, `pushes [x y]`, `deadlocks`, `solve [--cache-bust]` — parsed/validated by the daemon from the one shared grammar; no concurrency token required or returned, and a query never mutates
 - `state`: meta-level authenticated shell snapshot and concurrency token (see the model above)
 
 Operations require `--session-id` and `--api-key`, and exactly one subcommand runs per invocation. `disconnect --session-id <id>` invalidates the retained key; `close --session-id <id>` ends the session (soft by default, failing while other clients remain attached; `--hard` overrides); both are silent on success (HTTP 204): empty streams, exit 0. Process exit alone never disconnects. `ping --session-id <id>` refreshes daemon-stamped presence (204, silent); between invocations the retained identity simply goes idle at the daemon. Credentials travel in `Authorization: Bearer <key>`. A stale command fails without mutation; its compensating state/token go to stdout and the error object goes to stderr. No-change commands emit informational JSON stderr, empty stdout, and exit 0. Session/operation failures emit JSON diagnostics and exit 1; Cliffy parser errors remain a normalization TODO.
@@ -55,12 +55,23 @@ The daemon survives client exit. The spawned child is unreferenced with null out
 
 All CLIs support `--agent --help` without starting a server. Default client identities are intermittent CLI clients; `-i` identities are interactive.
 
+## Recorded surface concerns
+
+Accepted current shape, kept visible here so the TODO list below can stay light:
+
+- **Session create/join is flag-presence-driven** (`--session-id` absent creates, present joins; `--api-key` present reuses the retained identity, absent mints a new one). Sanctioned by the Atomic CLI tree, but it is the least task-like verb on this surface: one subcommand whose mode flips on flag presence, including silently minting a fresh identity on a bare join. Permission to do better (e.g. an explicit mode verb) is a Director call, not a refactor to drift into.
+- **`--file` resolves on the daemon**, relative to its working directory — the holder resolves source paths, so a client-local relative path can misresolve across machines/directories. Documented in help; surprising in practice. Sending source *text* instead of a path is the alternative, deferred.
+- **Self-start asymmetry:** without `--endpoint` the client reuses or spawns a local daemon on `--host/--port`; with an explicit `--endpoint` it never spawns, even for a local URL. The TODO below owns defining the explicit-endpoint behaviour.
+- **`-i`/`--interactive` and `--kbd` are global options**, so they show in every subcommand's help and are rejected at runtime when combined with intermittent operations (`rejectIntermittentConflict`), rather than being structurally session-only. The placement freedom (either side of the verb) is why they are global; the runtime guards are the accepted cost. `interactiveIntentOf`'s extra checks on `options.command/query/kind` never fire through Cliffy (those fields are not how subcommands arrive) and are retained only as belt-and-braces — the effective guards are in `runOperation`/`runSession` and the launch-intent validation.
+- **Failure shape:** domain and transport failures already emit the JSON envelope on stderr with exit `1`; Cliffy *parser* errors (unknown option, missing argument) still print a usage wall and exit `2`. The recorded direction is the shared JSON diagnostic recommended in [Atomic CLI](../atomic-cli.md) (parser errors normalized into `{status, code, message}`; explicit `--help` stays human text) — see the TODO below.
+- **Discoverability trade-off of entry-as-data:** because the domain grammar travels as one opaque string, this CLI cannot offer per-query help or completion the way the stateless subcommand path can; `--help` examples carry that burden. This is the accepted price of one grammar across hosts.
+
 ## Validation
 
-[Unit tests](../tests/client-cli_test.js) exercise intent (including interactive intent), injected transport, and operation selection. [Wrapper checks](../tests/check-client-cli.js) prove cold startup, retained identity, two independent shells, successive moves/snapshots, rejection behavior, admin views, and cleanup. [TUI tests](../tests/tui_test.js) cover the interactive shell and shared-client `cli/interactive` minting; a spawned-daemon smoke with injected keys proved the real TUI path end to end.
+[Unit tests](../tests/client-cli_test.js) exercise intent (including interactive intent), injected transport, and operation selection. [command-line tests](../tests/command-line_test.js) pin the shared grammar and query configuration, and the [daemon tests](../tests/daemon_test.js) prove every query string through the queries route including `--cache-bust` and holder-side rejection. [Wrapper checks](../tests/check-client-cli.js) prove cold startup, retained identity, two independent shells, successive moves/snapshots, rejection behavior, admin views, and cleanup. [TUI tests](../tests/tui_test.js) cover the interactive shell and shared-client `cli/interactive` minting; a spawned-daemon smoke with injected keys proved the real TUI path end to end.
 
 ## TODOs
 
 - TODO Normalize Cliffy parser errors and incompatible-service classifications
 - TODO Define self-start behavior for explicit local endpoints
-- TODO [#C] Add atomic-parity queries behind query (moves, reachable, path, pushes, deadlocks, solve with inner flags) only on the Director's say-so
+- TODO Reconsider `-i`/`--kbd` as session-local options (see Recorded surface concerns)
