@@ -235,13 +235,49 @@ function closeSession(registry, sessionId, request, body, now = () => Date.now()
   return null;
 }
 
+const directions = ["up", "down", "left", "right"];
+
+// Intermittent callers supply domain actions as one raw command-line string; the daemon owns translating and validating it. Structured commands from interactive clients are normalized to the same shape.
+function wordsOf(text) {
+  return typeof text === "string" && text.trim() !== "" ? text.trim().split(/\s+/) : null;
+}
+
+function commandFromString(text) {
+  const words = wordsOf(text);
+  if (words == null) return null;
+  const [head, ...rest] = words;
+  if (head === "move") {
+    return rest.length > 0 && rest.every(direction => directions.includes(direction))
+      ? { type: "move", details: { directions: [...rest] } }
+      : null;
+  }
+  return ["next", "prev", "reset", "undo", "redo"].includes(head) && rest.length === 0 ? { type: head } : null;
+}
+
+function queryFromString(text) {
+  const words = wordsOf(text);
+  return words != null && words.length === 1 && words[0] === "status" ? { type: "status" } : null;
+}
+
+function normalizeCommand(command) {
+  if (typeof command === "string") return commandFromString(command);
+  if (command?.type !== "move") return command;
+  const list = Array.isArray(command.details?.directions) ? command.details.directions
+    : command.details?.direction != null ? [command.details.direction]
+    : null;
+  return list != null && list.length > 0 && list.every(direction => directions.includes(direction))
+    ? { type: "move", details: { directions: [...list] } }
+    : null;
+}
+
 function querySession(registry, sessionId, request, body, now = () => Date.now()) {
   const { session, client } = clientOf(registry, sessionId, request);
   if (client == null) {
     return errorEnvelope(401, "invalid-api-key", "A valid API key is required.");
   }
   touch(client, now());
-  if (body.query?.type !== "status") {
+  const query = typeof body.query === "string" ? queryFromString(body.query) : body.query;
+  if (query?.type !== "status") {
     return errorEnvelope(400, "invalid-arguments", "Queries are status.");
   }
   const board = _.deref(session.game).board;
@@ -267,11 +303,10 @@ function operateSession(registry, sessionId, request, body, action, now = () => 
   if (body.concurrency !== snapshot.concurrency) {
     return errorEnvelope(409, "concurrency-mismatch", "The board has changed.", { events: null, ...snapshot });
   }
-  const command = body.command;
+  const command = normalizeCommand(body.command);
   const known = ["move", "next", "prev", "reset", "undo", "redo"];
-  if (!known.includes(command?.type)
-      || (command.type === "move" && !["up", "down", "left", "right"].includes(command.details?.direction))) {
-    return errorEnvelope(400, "invalid-arguments", "Commands are move (with up, down, left, or right direction), next, prev, reset, undo, or redo.");
+  if (!known.includes(command?.type)) {
+    return errorEnvelope(400, "invalid-arguments", "Commands are move <direction...>, next, prev, reset, undo, or redo.");
   }
   // Synchronous compare and dispatch: no request can intervene between them.
   const before = _.deref(session.game).events.length;

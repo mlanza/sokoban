@@ -330,6 +330,42 @@ Deno.test("daemon mints browser identities, answers CORS preflight, and streams 
   await reader.cancel();
 });
 
+Deno.test("raw string commands and queries are parsed and validated at the daemon", async () => {
+  const handler = requestHandler("127.0.0.1", 4317, "test-daemon");
+  async function request(path, method = "GET", key = null, body = null) {
+    const response = await handler(new Request(`http://127.0.0.1:4317${path}`, {
+      method,
+      headers: { "content-type": "application/json", ...(key == null ? {} : { authorization: `Bearer ${key}` }) },
+      ...(body == null ? {} : { body: JSON.stringify(body) }),
+    }));
+    return { status: response.status, ...await response.json() };
+  }
+  const created = (await request("/sessions", "POST", null, { source: { file: "./level-data/levels.sok" } })).data;
+  const path = `/sessions/${created.sessionId}`;
+  // levels.sok level 1 opens with the solution's first steps: up, then right.
+  const moved = await request(`${path}/commands`, "POST", created.apiKey, { concurrency: created.concurrency, command: "move up right" });
+  assert(moved.status === 200 && moved.error == null, "Raw plural move succeeds.");
+  assert(moved.data.events.length === 1, "Raw plural move realizes exactly one event.");
+  assert(JSON.stringify(moved.data.events[0].details) === JSON.stringify({ directions: ["up", "right"] }), "The event mirrors the raw command directions.");
+  const afterMove = (await request(path, "GET", created.apiKey)).data;
+  assert(afterMove.state.events.length === created.state.events.length + 1, "One event was recorded for the whole command.");
+  const snapshot = (await request(path, "GET", created.apiKey)).data;
+  const blocked = await request(`${path}/commands`, "POST", created.apiKey, { concurrency: snapshot.concurrency, command: "move left left left left left" });
+  assert(blocked.status === 200 && blocked.error?.code === "no-change", "A blocked step rejects the raw move as no-change.");
+  assert(JSON.stringify((await request(path, "GET", created.apiKey)).data.state) === JSON.stringify(afterMove.state), "A rejected raw move applies nothing.");
+  const invalid = await request(`${path}/commands`, "POST", created.apiKey, { concurrency: snapshot.concurrency, command: "move sideways" });
+  assert(invalid.status === 400 && invalid.error.code === "invalid-arguments", "An invalid raw direction is rejected by the daemon.");
+  const extra = await request(`${path}/commands`, "POST", created.apiKey, { concurrency: snapshot.concurrency, command: "next please" });
+  assert(extra.status === 400 && extra.error.code === "invalid-arguments", "Extra tokens on a bare verb are rejected.");
+  assert(JSON.stringify((await request(path, "GET", created.apiKey)).data.state) === JSON.stringify(afterMove.state), "Rejected raw commands apply nothing.");
+  const undone = await request(`${path}/commands`, "POST", created.apiKey, { concurrency: snapshot.concurrency, command: "undo" });
+  assert(undone.status === 200 && JSON.stringify(undone.data.state) === JSON.stringify(created.state), "One undo steps back the whole raw plural command.");
+  const status = await request(`${path}/queries`, "POST", created.apiKey, { query: "status" });
+  assert(status.status === 200 && status.data.solved === false && status.data.worker != null, "Raw status query succeeds.");
+  const badQuery = await request(`${path}/queries`, "POST", created.apiKey, { query: "status please" });
+  assert(badQuery.status === 400 && badQuery.error.code === "invalid-arguments", "Malformed raw query is rejected.");
+});
+
 Deno.test("snapshot SHA depends only on board and does not leak or modify top-level levels", () => {
   const seed = init();
   seed.levels = [{ internal: true }];
