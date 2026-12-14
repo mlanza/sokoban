@@ -1225,6 +1225,9 @@ The next work is interactive daemon-backed browser play, driven in the order bel
 - TODO [#C] multiple transport protocols
 - TODO [#C] base URL / base path routing
 - TODO [#C] optional session labels at launch
+- TODO Accept move `details.directions` as an always-plural array, reject the whole command when any direction is invalid or blocked, and compose the directions as one transactional swap under one concurrency check
+- TODO Record one realized `moved` event carrying the directions array, and teach replay to apply it as one composed transition so one undo steps back the whole command
+- TODO [#C] Add queries-route operations beyond status (moves, reachable, path, pushes, deadlocks, solve returning the solving move sequence from the current position) only on the Director's say-so
 
 # Staged, Unmerged
 
