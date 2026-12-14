@@ -33,25 +33,21 @@ export function launchIntentOf(options = {}) {
   if (options.kbd && !options.interactive) {
     throw new CliError("--kbd requires -i interactive mode.");
   }
-  const hasSession = options.session != null && options.session !== "";
-  const hasNew = options.new === true;
-
-  if (hasSession === hasNew) {
-    throw new CliError("Supply exactly one of --session <id> or --new.");
-  }
-  if (hasNew && options.apiKey != null) {
-    throw new CliError("Do not combine --new with --api-key.");
-  }
+  const sessionId = options.sessionId != null && options.sessionId !== "" ? String(options.sessionId) : null;
   const source = Object.fromEntries(["file", "from", "to", "level"]
     .filter(key => options[key] != null)
     .map(key => [key, key === "file" ? String(options[key]) : options[key]]));
-  if (!hasNew && Object.keys(source).length > 0) {
-    throw new CliError("Source choices (--file, --from, --to, --level) require --new.");
-  }
 
-  return hasNew
-    ? { mode: "new", ...(Object.keys(source).length > 0 ? { source } : {}) }
-    : { mode: "join", sessionId: String(options.session), apiKey: options.apiKey != null ? String(options.apiKey) : null };
+  if (sessionId == null) {
+    if (options.apiKey != null) {
+      throw new CliError("Do not combine creating a session with --api-key.");
+    }
+    return { mode: "new", ...(Object.keys(source).length > 0 ? { source } : {}) };
+  }
+  if (Object.keys(source).length > 0) {
+    throw new CliError("Source choices (--file, --from, --to, --level) require creating a session.");
+  }
+  return { mode: "join", sessionId, apiKey: options.apiKey != null ? String(options.apiKey) : null };
 }
 
 async function parseEnvelope(response, errorMessage) {
@@ -145,55 +141,44 @@ export async function connectSession(url, intent, fetcher = fetch) {
   return envelope.data;
 }
 
-export function commandOf(options = {}) {
-  if (options.close != null && !["soft", "hard"].includes(options.close)) {
-    throw new CliError("--close mode must be soft or hard.");
+const lifecycleTypes = ["state", "disconnect", "ping", "close"];
+
+function requireSession(request) {
+  if (request.sessionId == null || request.sessionId === "" || request.apiKey == null || request.apiKey === "") {
+    throw new CliError("Operations require --session-id and --api-key.");
   }
-  const operations = [
-    ...(options.snapshot ? ["snapshot"] : []),
-    ...(options.status ? ["status"] : []),
-    ...(options.move != null ? ["move"] : []),
-    ...["reset", "next", "prev", "undo", "redo", "disconnect", "ping"].filter(type => options[type]),
-    ...(options.close != null ? ["close"] : []),
-  ];
-  if (operations.length > 1) {
-    throw new CliError("Use exactly one operation: --snapshot, --move, --reset, --next, --prev, --undo, --redo, --disconnect, --ping, or --close.");
-  }
-  if (operations.length === 0) return null;
-  if (options.new || options.session == null || options.apiKey == null) {
-    throw new CliError("Operations require --session and --api-key.");
-  }
-  const type = operations[0];
-  return type === "snapshot" ? { type }
-    : type === "move" ? { type, details: { direction: options.move } }
-    : type === "close" ? { type, mode: options.close }
-    : { type };
 }
 
-export async function operateSession(url, options, fetcher = fetch) {
-  const command = commandOf(options);
-  const isCommand = command != null && !["snapshot", "status"].includes(command.type);
-  const isQuery = command?.type === "status";
-  const suffix = isQuery ? "/queries"
-    : !isCommand ? ""
-    : ["disconnect", "close", "ping"].includes(command.type) ? `/${command.type}`
-    : "/commands";
-  const route = `/sessions/${encodeURIComponent(options.session)}${suffix}`;
+// The client validates only its own surface (addressing and credentials). Domain strings travel raw; the daemon parses and validates them.
+export async function operateSession(url, request, fetcher = fetch) {
+  requireSession(request);
+  const { kind } = request;
+  if (kind !== "command" && kind !== "query" && !lifecycleTypes.includes(kind)) {
+    throw new CliError(`Unknown operation kind: ${kind}`);
+  }
+  const suffix = kind === "command" ? "/commands"
+    : kind === "query" ? "/queries"
+    : kind === "state" ? ""
+    : `/${kind}`;
+  const route = `/sessions/${encodeURIComponent(request.sessionId)}${suffix}`;
+  const method = kind === "state" ? "GET" : "POST";
+  const body = kind === "command" ? { concurrency: request.concurrency, command: request.command }
+    : kind === "query" ? { query: request.query }
+    : kind === "close" ? { mode: request.mode ?? "soft" }
+    : kind === "state" ? null
+    : {};
   const response = await fetcher(new URL(route, url), {
-    method: isCommand || isQuery ? "POST" : "GET",
-    headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
-    ...(isQuery ? { body: JSON.stringify({ query: { type: "status" } }) }
-      : isCommand ? { body: JSON.stringify(command.type === "close" ? { mode: command.mode }
-        : ["disconnect", "ping"].includes(command.type) ? {}
-        : { concurrency: options.concurrency, command }) } : {}),
+    method,
+    headers: { authorization: `Bearer ${request.apiKey}`, "content-type": "application/json" },
+    ...(body == null ? {} : { body: JSON.stringify(body) }),
   });
   if (response.status === 204) return { error: null, data: null };
   return await parseEnvelope(response, "The endpoint is not a compatible Sokoban daemon.");
 }
 
 export function interactiveIntentOf(options = {}) {
-  if (commandOf(options) != null) {
-    throw new CliError("Interactive mode (-i) cannot combine with an intermittent operation flag.");
+  if (options.command != null || options.query != null || options.concurrency != null || lifecycleTypes.includes(options.kind)) {
+    throw new CliError("Interactive mode (-i) cannot combine with an intermittent operation.");
   }
   return launchIntentOf(options);
 }

@@ -1,4 +1,4 @@
-import { commandOf, connectSession, ensureDaemonHealth, fetchDaemonHealth, healthUrl, interactiveIntentOf, launchIntentOf, normalizeDaemonUrl, operateSession } from "../libs/sokoban/client-cli-core.js";
+import { connectSession, ensureDaemonHealth, fetchDaemonHealth, healthUrl, interactiveIntentOf, launchIntentOf, normalizeDaemonUrl, operateSession } from "../libs/sokoban/client-cli-core.js";
 
 function assert(condition, message) {
   if (!condition) {
@@ -9,28 +9,18 @@ function assert(condition, message) {
 Deno.test("client CLI normalizes daemon URLs and launch intent", function () {
   assert(normalizeDaemonUrl("http://127.0.0.1:4317/") === "http://127.0.0.1:4317", "Expected trailing slash removal.");
   assert(healthUrl("http://127.0.0.1:4317") === "http://127.0.0.1:4317/health", "Expected health URL generation.");
-  assert(JSON.stringify(launchIntentOf({ new: true })) === JSON.stringify({ mode: "new" }), "Expected --new intent.");
-  assert(JSON.stringify(launchIntentOf({ session: "s7h1q8" })) === JSON.stringify({ mode: "join", sessionId: "s7h1q8", apiKey: null }), "Expected --session intent.");
+  assert(JSON.stringify(launchIntentOf({})) === JSON.stringify({ mode: "new" }), "Expected create intent without --session-id.");
+  assert(JSON.stringify(launchIntentOf({ sessionId: "s7h1q8" })) === JSON.stringify({ mode: "join", sessionId: "s7h1q8", apiKey: null }), "Expected join intent with --session-id.");
 });
 
-Deno.test("client CLI rejects ambiguous launch intent", function () {
-  for (const options of [{}, { new: true, session: "s7h1q8" }]) {
-    let error = null;
-    try {
-      launchIntentOf(options);
-    } catch (caught) {
-      error = caught;
-    }
-    assert(error != null && error.message.includes("--session <id> or --new"), "Expected launch intent validation.");
-  }
-
+Deno.test("client CLI rejects invalid launch intent", function () {
   let apiKeyError = null;
   try {
-    launchIntentOf({ new: true, apiKey: "ak_1" });
+    launchIntentOf({ apiKey: "ak_1" });
   } catch (caught) {
     apiKeyError = caught;
   }
-  assert(apiKeyError != null && apiKeyError.message.includes("--new with --api-key"), "Expected --api-key to be reserved for joins.");
+  assert(apiKeyError != null && apiKeyError.message.includes("creating a session with --api-key"), "Expected --api-key to be reserved for joins.");
 });
 
 Deno.test("client CLI extracts daemon health data from an envelope", async function () {
@@ -94,89 +84,79 @@ Deno.test("client CLI starts a local daemon when the default endpoint is absent"
   }), "Expected the client to retry health after starting the daemon.");
 });
 
-Deno.test("client CLI carries --new source choices and rejects them on join", function () {
-  assert(JSON.stringify(launchIntentOf({ new: true, file: "./x.sok", from: 2, to: 5, level: 3 })) === JSON.stringify({ mode: "new", source: { file: "./x.sok", from: 2, to: 5, level: 3 } }), "Expected source choices on new-session intent.");
+Deno.test("client CLI carries session source choices and rejects them on join", function () {
+  assert(JSON.stringify(launchIntentOf({ file: "./x.sok", from: 2, to: 5, level: 3 })) === JSON.stringify({ mode: "new", source: { file: "./x.sok", from: 2, to: 5, level: 3 } }), "Expected source choices on create intent.");
   let error = null;
   try {
-    launchIntentOf({ session: "s7h1q8", from: 2 });
+    launchIntentOf({ sessionId: "s7h1q8", from: 2 });
   } catch (caught) {
     error = caught;
   }
-  assert(error != null && error.message.includes("require --new"), "Expected source choices to require --new.");
+  assert(error != null && error.message.includes("require creating a session"), "Expected source choices to require creating a session.");
 });
 
-Deno.test("client CLI selects exactly one operation and sends meta commands", async function () {
-  assert(commandOf({}) === null, "No operation flag means connect-only.");
-  assert(JSON.stringify(commandOf({ session: "s1", apiKey: "k", undo: true })) === JSON.stringify({ type: "undo" }), "Expected undo command.");
-  assert(JSON.stringify(commandOf({ session: "s1", apiKey: "k", move: "up" })) === JSON.stringify({ type: "move", details: { direction: "up" } }), "Expected move command.");
-  for (const options of [
-    { session: "s1", apiKey: "k", snapshot: true, undo: true },
-    { session: "s1", apiKey: "k", move: "up", next: true },
-    { session: "s1", undo: true },
-    { new: true, undo: true },
+Deno.test("client CLI sends raw command strings with concurrency and requires addressing", async function () {
+  for (const request of [
+    { kind: "command", command: "undo", concurrency: "abc123" },
+    { kind: "command", sessionId: "s1", command: "undo", concurrency: "abc123" },
   ]) {
     let error = null;
     try {
-      commandOf(options);
+      await operateSession("http://example.test:4317", request, async function () { return { ok: true, json: async function () { return { error: null, data: {} }; } }; });
     } catch (caught) {
       error = caught;
     }
-    assert(error != null, `Expected rejection for ${JSON.stringify(options)}.`);
+    assert(error != null && error.message.includes("--session-id and --api-key"), `Expected addressing rejection for ${JSON.stringify(request)}.`);
   }
   let sent = null;
-  await operateSession("http://example.test:4317", { session: "s1", apiKey: "k", redo: true, concurrency: "abc123" }, async function (url, init) {
+  await operateSession("http://example.test:4317", { kind: "command", sessionId: "s1", apiKey: "k", command: "move up right", concurrency: "abc123" }, async function (url, init) {
     sent = { url: String(url), init };
     return { ok: true, json: async function () { return { error: null, data: {} }; } };
   });
-  assert(sent.url === "http://example.test:4317/sessions/s1/commands" && sent.init.method === "POST", "Expected meta command POST.");
-  assert(sent.init.body === JSON.stringify({ concurrency: "abc123", command: { type: "redo" } }), "Expected redo body with concurrency.");
+  assert(sent.url === "http://example.test:4317/sessions/s1/commands" && sent.init.method === "POST", "Expected command POST.");
+  assert(sent.init.body === JSON.stringify({ concurrency: "abc123", command: "move up right" }), "Expected the raw command string with concurrency, unvalidated by the client.");
 });
 
-Deno.test("client CLI sends disconnect and close operations and treats 204 as silent success", async function () {
-  assert(JSON.stringify(commandOf({ session: "s1", apiKey: "k", close: "hard" })) === JSON.stringify({ type: "close", mode: "hard" }), "Expected close command.");
-  assert(JSON.stringify(commandOf({ session: "s1", apiKey: "k", disconnect: true })) === JSON.stringify({ type: "disconnect" }), "Expected disconnect command.");
-  let error = null;
-  try {
-    commandOf({ session: "s1", apiKey: "k", close: "explode" });
-  } catch (caught) {
-    error = caught;
-  }
-  assert(error != null && error.message.includes("soft or hard"), "Expected close mode validation.");
+Deno.test("client CLI sends state and lifecycle operations and treats 204 as silent success", async function () {
   const calls = [];
   const fetcher = async function (url, init) {
     calls.push({ url: String(url), init });
-    return { status: 204 };
+    return { status: 204, json: async function () { return { error: null, data: {} }; } };
   };
-  const closed = await operateSession("http://example.test:4317", { session: "s1", apiKey: "k", close: "soft" }, fetcher);
+  const closed = await operateSession("http://example.test:4317", { kind: "close", sessionId: "s1", apiKey: "k" }, fetcher);
   assert(JSON.stringify(closed) === JSON.stringify({ error: null, data: null }), "Expected silent-success envelope for 204.");
-  assert(calls[0].url === "http://example.test:4317/sessions/s1/close" && calls[0].init.body === JSON.stringify({ mode: "soft" }), "Expected soft-close request.");
-  await operateSession("http://example.test:4317", { session: "s1", apiKey: "k", ping: true }, fetcher);
-  assert(calls[1].url === "http://example.test:4317/sessions/s1/ping" && calls[1].init.body === "{}", "Expected ping request.");
-  await operateSession("http://example.test:4317", { session: "s1", apiKey: "k", disconnect: true }, fetcher);
-  assert(calls[2].url === "http://example.test:4317/sessions/s1/disconnect" && calls[2].init.body === "{}", "Expected disconnect request.");
+  assert(calls[0].url === "http://example.test:4317/sessions/s1/close" && calls[0].init.body === JSON.stringify({ mode: "soft" }), "Expected default soft-close request.");
+  await operateSession("http://example.test:4317", { kind: "close", sessionId: "s1", apiKey: "k", mode: "hard" }, fetcher);
+  assert(calls[1].init.body === JSON.stringify({ mode: "hard" }), "Expected hard-close request.");
+  await operateSession("http://example.test:4317", { kind: "ping", sessionId: "s1", apiKey: "k" }, fetcher);
+  assert(calls[2].url === "http://example.test:4317/sessions/s1/ping" && calls[2].init.body === "{}", "Expected ping request.");
+  await operateSession("http://example.test:4317", { kind: "disconnect", sessionId: "s1", apiKey: "k" }, fetcher);
+  assert(calls[3].url === "http://example.test:4317/sessions/s1/disconnect" && calls[3].init.body === "{}", "Expected disconnect request.");
+  await operateSession("http://example.test:4317", { kind: "state", sessionId: "s1", apiKey: "k" }, fetcher);
+  assert(calls[4].url === "http://example.test:4317/sessions/s1" && calls[4].init.method === "GET" && !("body" in calls[4].init), "Expected meta-level state GET with no body.");
 });
 
 Deno.test("client CLI sends status queries to the queries route without concurrency", async function () {
   let sent = null;
-  await operateSession("http://example.test:4317", { session: "s1", apiKey: "k", status: true }, async function (url, init) {
+  await operateSession("http://example.test:4317", { kind: "query", sessionId: "s1", apiKey: "k", query: "status" }, async function (url, init) {
     sent = { url: String(url), init };
     return { ok: true, json: async function () { return { error: null, data: {} }; } };
   });
   assert(sent.url === "http://example.test:4317/sessions/s1/queries" && sent.init.method === "POST", "Expected status query POST.");
-  assert(sent.init.body === JSON.stringify({ query: { type: "status" } }), "Expected status query body with no concurrency.");
+  assert(sent.init.body === JSON.stringify({ query: "status" }), "Expected the raw query string with no concurrency.");
 });
 
 Deno.test("client CLI interactive intent reuses launch intent and rejects intermittent operations", function () {
-  assert(JSON.stringify(interactiveIntentOf({ session: "s1", apiKey: "k" })) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected interactive join intent.");
-  assert(JSON.stringify(interactiveIntentOf({ new: true, from: 2 })) === JSON.stringify({ mode: "new", source: { from: 2 } }), "Expected interactive new-session intent with source choices.");
+  assert(JSON.stringify(interactiveIntentOf({ sessionId: "s1", apiKey: "k" })) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected interactive join intent.");
+  assert(JSON.stringify(interactiveIntentOf({ from: 2 })) === JSON.stringify({ mode: "new", source: { from: 2 } }), "Expected interactive create intent with source choices.");
   let kbdError = null;
-  try { interactiveIntentOf({ session: "s1", apiKey: "k", kbd: true }); } catch (caught) { kbdError = caught; }
+  try { interactiveIntentOf({ sessionId: "s1", apiKey: "k", kbd: true }); } catch (caught) { kbdError = caught; }
   assert(kbdError != null && kbdError.message.includes("--kbd requires -i"), "Expected --kbd without -i to be rejected.");
-  assert(JSON.stringify(interactiveIntentOf({ session: "s1", apiKey: "k", interactive: true, kbd: true })) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected --kbd accepted with -i.");
-  for (const options of [{ session: "s1", apiKey: "k", move: "up" }, { session: "s1", apiKey: "k", snapshot: true }]) {
+  assert(JSON.stringify(interactiveIntentOf({ sessionId: "s1", apiKey: "k", interactive: true, kbd: true })) === JSON.stringify({ mode: "join", sessionId: "s1", apiKey: "k" }), "Expected --kbd accepted with -i.");
+  for (const options of [{ sessionId: "s1", apiKey: "k", command: "move up" }, { sessionId: "s1", apiKey: "k", query: "status" }, { sessionId: "s1", apiKey: "k", kind: "state" }]) {
     let error = null;
     try { interactiveIntentOf(options); } catch (caught) { error = caught; }
-    assert(error != null && error.message.includes("cannot combine"), "Expected intermittent flags to be rejected with -i.");
+    assert(error != null && error.message.includes("cannot combine"), "Expected intermittent operations to be rejected with -i.");
   }
 });
 
