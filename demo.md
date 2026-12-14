@@ -130,11 +130,11 @@ Say this during the demo, as the boards fall. As each of the first three levels'
 
 **Third board falls:**
 
-> "And because the running game announces its changes instead of owning a screen, any interface can attach to it. Your browser window is one: it renders tiles, watches for updates and animates changes to world state. Out here, I operate a command line interface: I send one move at a time and read back structured answers. Same game, different seats. And that clean split makes recruiting agents a sane job: the agent is not impersonating you, and it's not reaching inside into your program. It has its own proper surface, issues the same commands, gets the same answers, and controls the very same session. That clean separation of concerns is the real prize."
+> "And because the running game announces its changes instead of owning a screen, any interface can attach to it. Your browser window is one: it renders tiles, watches for updates and animates changes to app state. Out here, I operate a command line interface: I send one move at a time and read back structured answers. Same game, different seats. And that clean split makes recruiting agents a sane job: the agent is not impersonating you, and it's not reaching inside into your program. It has its own proper surface, issues the same commands, gets the same answers, and controls the very same session. That clean separation of concerns is the real prize."
 
 **Fourth board, nearly done:**
 
-> "That is the whole idea — and Sokoban was small on purpose, an easy demo. Build the logic once, as a headless core, and then wrap it with different clients with different APIs. You drive the game from the keyboard. The agent drives it with text-based commands. It doesn't reach into the human's game from outside — and yet it has exactly what it needs to participate in the same session."
+> "That is the whole idea — and Sokoban was small on purpose, an easy demo. Build the logic once, as a headless core, and then wrap it with different clients with different APIs. The human drives the game from the keyboard. The agent drives it with text-based commands. It doesn't reach into the human's game from outside — and yet it has exactly what it needs to participate in the same session."
 
 **A few moves from the end — pause, do not finish it:**
 
