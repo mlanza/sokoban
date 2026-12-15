@@ -128,16 +128,21 @@ function cachedMoves(state) {
   const moves = [];
   let current = state;
   for (const entry of list) {
-    const direction = typeof entry === "string" ? entry : entry?.details?.direction ?? entry?.direction;
-    if (!direction || !Object.hasOwn(vectors, direction)) {
-      return null;
+    const dirs = typeof entry === "string" ? [entry]
+      : Array.isArray(entry?.details?.directions) ? entry.details.directions
+      : Array.isArray(entry?.directions) ? entry.directions
+      : [];
+    for (const direction of dirs) {
+      if (!Object.hasOwn(vectors, direction)) {
+        return null;
+      }
+      const next = move(current, direction);
+      if (next === current) {
+        return null;
+      }
+      moves.push(direction);
+      current = next;
     }
-    const next = move(current, direction);
-    if (next === current) {
-      return null;
-    }
-    moves.push(direction);
-    current = next;
   }
   return moves.length > 0 && solved(current) ? moves : null;
 }

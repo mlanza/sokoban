@@ -98,7 +98,7 @@ export function describeEvent(event, state) {
 }
 
 function movedDirections(event) {
-  return event.details?.directions?.join(" ") ?? event.details?.direction ?? "";
+  return event.details?.directions?.join(" ") ?? "";
 }
 
 export function eventView(state) {

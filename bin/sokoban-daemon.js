@@ -250,9 +250,7 @@ const directions = ["up", "down", "left", "right"];
 function normalizeCommand(command) {
   if (typeof command === "string") return parseCommandString(command);
   if (command?.type !== "move") return command;
-  const list = Array.isArray(command.details?.directions) ? command.details.directions
-    : command.details?.direction != null ? [command.details.direction]
-    : null;
+  const list = Array.isArray(command.details?.directions) ? command.details.directions : null;
   return list != null && list.length > 0 && list.every(direction => directions.includes(direction))
     ? { type: "move", details: { directions: [...list] } }
     : null;

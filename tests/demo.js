@@ -216,7 +216,7 @@ async function cliSolveMoves(level) {
   const plan = JSON.parse(solve.stdout);
   console.log(`L${level}: query solve solved=${plan.solved} steps=${plan.steps ?? 0} explored=${plan.explored ?? "?"} in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   if (!plan.solved) return null;
-  return plan.moves.map(m => typeof m === "string" ? m : m.details?.direction ?? m.direction);
+  return plan.moves.flatMap(m => typeof m === "string" ? [m] : m.details?.directions ?? m.directions ?? []);
 }
 
 // Exploratory worker-only moves for a final board with no guaranteed

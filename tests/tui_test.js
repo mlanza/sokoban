@@ -23,7 +23,7 @@ const fixtureState = {
   },
   events: [
     { eventId: "ev001", type: "loaded" },
-    { eventId: "ev002", type: "moved", details: { direction: "up" } },
+    { eventId: "ev002", type: "moved", details: { directions: ["up"] } },
   ],
 };
 
@@ -38,7 +38,7 @@ Deno.test("TUI views render the .sok ASCII legend, status facts, and the last ev
 Deno.test("event list view shows the most recent events that fit with a displayed/total count", () => {
   equal(eventListView.placement, "right", "Event list docks in the right column.");
   equal(eventListView(fixtureState), ["events 2/2", "1. loaded", "2. moved up"], "Short history lists every event with its global number.");
-  const many = { ...fixtureState, events: Array.from({ length: 30 }, (_u, i) => ({ eventId: `e${i}`, type: "moved", details: { direction: "up" } })) };
+  const many = { ...fixtureState, events: Array.from({ length: 30 }, (_u, i) => ({ eventId: `e${i}`, type: "moved", details: { directions: ["up"] } })) };
   const capped = eventListView(many);
   assert(capped[0] === "events 25/30" && capped.length === 26, "List caps at 25 entries.");
   assert(capped[1].startsWith("6."), "Capped list starts at the oldest shown event number.");

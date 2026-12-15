@@ -66,7 +66,7 @@ for (;;) {
   }
   const plan = solve(state.board);
   if (!plan.solved) throw new Error(`level ${state.level + 1} has no solution from here: ${plan.reason}`);
-  const solution = plan.moves.map(move => typeof move === "string" ? move : move.details?.direction ?? move.direction);
+  const solution = plan.moves.flatMap(move => typeof move === "string" ? [move] : move.details?.directions ?? move.directions ?? []);
   console.log(`solving level ${state.level + 1} in ${solution.length} moves at ${fps} fps`);
   let concurrency = snapshot.concurrency;
   for (let i = 0; i < solution.length; i++) {

@@ -97,7 +97,7 @@ Deno.test("both dynamically selected web adapters share a contract; daemon fixtu
   }
   assert(daemon.capabilities.length === 0, "Fixture must not pretend to support remote writes.");
   let unsupported;
-  try { await _.act(daemon, { type: "move", details: { direction: "up" } }); } catch (error) { unsupported = error; }
+  try { await _.act(daemon, { type: "move", details: { directions: ["up"] } }); } catch (error) { unsupported = error; }
   assert(unsupported?.message.includes("Unsupported daemon"), "Unsupported commands reject without local execution.");
   await daemon.close();
   await daemon.close();
@@ -147,7 +147,7 @@ Deno.test("daemon adapter mints a browser identity and mirrors snapshot, event, 
   equalWorlds(_.deref(client), world, "Adapter attaches at the session snapshot without loading a local game.");
   assert(client.capabilities.includes("move"), "Real transport advertises remote writes.");
   const command = moves(world.board).find(command => command.type === "move");
-  const event = { eventId: "ev001", type: "moved", details: { direction: command.details.direction } };
+  const event = { eventId: "ev001", type: "moved", details: { directions: command.details.directions } };
   streamController.enqueue(encoder.encode(`data: ${JSON.stringify({ kind: "event", sessionId: "s1", event })}\n\n`));
   for (let i = 0; i < 100 && _.deref(client).events.at(-1)?.eventId !== "ev001"; i++) {
     await new Promise(resolve => setTimeout(resolve, 5));
@@ -181,7 +181,7 @@ Deno.test("daemon adapter writes through HTTP with tracked concurrency and adopt
   let mode = "ok";
   let streamController = null;
   const move = moves(world.board).find(command => command.type === "move");
-  const writeEvent = { eventId: "evw01", type: "moved", details: { direction: move.details.direction } };
+  const writeEvent = { eventId: "evw01", type: "moved", details: { directions: move.details.directions } };
   function frame(object) { return encoder.encode(`data: ${JSON.stringify(object)}\n\n`); }
   const fetcher = async function (url, init = {}) {
     const path = String(url);
