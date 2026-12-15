@@ -68,7 +68,6 @@ Queries return facts or possible command descriptions; returning a command descr
 - Loaded levels replace the redundant `initial` board and support reset and navigation consistently
 - Navigation preserves progression instead of clearing earlier events
 - Undo/redo belong to the shell's Journal, not to domain-event reduction; restored worlds still obey the folding invariant
-- `checkpoint(event)` (loaded/selected level entries) is the single source for the history-boundary policy the shell applies when swapping actuated worlds over its Journal
 - Purity is about observable behavior: temporary local working data is acceptable, but caller-owned inputs must remain unchanged
 
 ## Validation

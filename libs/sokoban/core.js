@@ -460,15 +460,6 @@ export function actuate(state, event) {
   return { ...next, events: (state.events ?? []).concat([event]) };
 }
 
-// Level-entry events establish a history checkpoint: actuating one flushes
-// the Journal to the new world, and undo refuses to reverse past one.
-// This list is the single source for both policies.
-const checkpointTypes = ["loaded", "selected"];
-
-export function checkpoint(event) {
-  return event != null && _.includes(checkpointTypes, event.type);
-}
-
 // The act half of the actor pair, pure apart from throwing on rejection:
 // validate a command against the current world and translate it into its
 // past-tense event, or return null when the command is an accepted no-op.
