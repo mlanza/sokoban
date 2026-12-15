@@ -48,7 +48,6 @@ Invalid domain inputs can be rejected by the pure functions without modifying th
 Any sequence of recorded events folds through `actuate` (`events.reduce(actuate, seed)`); there is no dedicated replay function. The seed can be the original initialized world or a later captured world followed by only its subsequent events. The invariant is that a seed plus its subsequent perfect event records reproduces the complete resulting world, including its event record, without file access.
 Events are not filtered or rewritten to make folding convenient. They contain the facts necessary to reproduce their transitions. Journal reset restores an earlier world together with its matching event record; it does not append a forward reset event.
 
-`checkpointWorld(state)` reconstructs the latest loaded/selected baseline from a transported world's level-entry event prefix, using only pure reduction. It preserves configuration and historical records, restores the entry board/metadata, and performs no I/O. Seeds without a level-entry record remain their own baseline. The shell uses this for externally held world state; live Journal reset simply restores its retained revision.
 
 ## Stored move counter
 

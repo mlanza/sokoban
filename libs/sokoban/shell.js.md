@@ -38,9 +38,7 @@ Compaction remains undoable within an attempt; resetting after compaction restor
 
 ## Transported world seeds
 
-A shell constructed from a transported world uses the pure `checkpointWorld` transform to reconstruct the most recent loaded/selected baseline from its records. The transported current world is retained as a later revision when it differs. This preserves reset semantics for the externally state-held Atomic CLI without serializing private Journal history. It does not recreate each lost intermediate undo revision. A seed without level-entry records is itself the baseline.
-
-Live shells retain their exact checkpoint revision; reset does not perform loading or folding. Reconstructed baselines and restored live checkpoints retain world/event consistency under folding. Folding from a later captured seed requires a history-consistent suffix; a reset that discards records after that capture requires the restored checkpoint snapshot rather than pretending it appended a forward reset event.
+A shell constructed from a transported world starts its Journal at that world as the sole revision — no baseline is reconstructed from its records. Undo cannot cross construction, and reset has no earlier revision to revert to, so a transported world's selection and records are unchanged by reset. Externally held state (the Atomic CLI) thereby loses live-shell reset-to-level-entry semantics across invocations, while a live shell retains its exact entry revision and reset does not perform loading or folding. Folding from a later captured seed requires a history-consistent suffix; a reset that discards records after that capture requires the restored entry snapshot rather than pretending it appended a forward reset event.
 
 ## Browser behavior
 

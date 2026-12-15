@@ -5,9 +5,10 @@ import * as s from "./core.js";
 const validTriggers = ["load", "loaded", "selected"];
 
 function Sokoban(seed, load = null) {
-  const baseline = s.checkpointWorld(seed);
-  const journal = _.journal(baseline);
-  this.$state = $.atom(_.eq(baseline, seed) ? journal : _.fmap(journal, () => seed));
+  // The seed world is the Journal's sole initial revision: a transported
+  // world starts at its floor, so undo cannot cross construction and there
+  // is no earlier revision (or selection) to revert to.
+  this.$state = $.atom(_.journal(seed));
   this.$load = load;
   this.$world = $.map(_.deref, this.$state);
   this.$hist = $.hist(this.$world);

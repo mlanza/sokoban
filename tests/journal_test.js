@@ -83,8 +83,9 @@ Deno.test("subscriptions and transported worlds preserve plain checkpoint state"
   moveOnce(game);
   const moved = _.deref(game);
   const transported = sokoban(JSON.parse(JSON.stringify(moved)));
+  assert(!_.undoable(transported), "A transported shell starts at its sole-revision floor; undo cannot cross construction.");
   _.act(transported, { type: "reset" });
-  assert(JSON.stringify(_.deref(transported)) === JSON.stringify(checkpoint), "Restored shells reconstruct the level-entry baseline without serialized Journal history.");
+  assert(JSON.stringify(_.deref(transported)) === JSON.stringify(moved), "Transported reset has no earlier revision to revert to; world and selection are unchanged.");
   _.act(game, { type: "reset" });
   assert(seen.at(-1)[0] === checkpoint && seen.at(-1)[1] === moved, "Reset publishes the restored world and prior world.");
   assert(seen.flat().every(state => state == null || !(state instanceof _.Journal)), "Subscriptions never expose Journal.");

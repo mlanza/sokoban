@@ -530,25 +530,6 @@ export function act(state, command) {
   }
 }
 
-// Rehydrate a level-entry baseline from a transported world, not Journal data.
-export function checkpointWorld(state) {
-  const records = state?.events ?? [];
-  const boundary = records.findLastIndex(checkpoint);
-  if (boundary < 0) return state;
-  const event = records[boundary];
-  const seed = {
-    ...state,
-    level: event.type === "selected" ? event.details.level : state.level,
-    board: null,
-    levels: null,
-    source: null,
-    prev: null,
-    next: null,
-    events: [],
-  };
-  return records.slice(0, boundary + 1).reduce(actuate, seed);
-}
-
 function walkTiles(state) {
   const origin = state.worker;
   const queue = [origin];
