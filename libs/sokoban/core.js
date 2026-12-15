@@ -462,6 +462,78 @@ export function actuateWorld(state, event) {
   return { ...next, events: (state.events ?? []).concat([event]) };
 }
 
+// Level-entry events establish a history checkpoint: actuating one flushes
+// the Journal to the new world, and undo refuses to reverse past one.
+// This list is the single source for both policies.
+const checkpointTypes = ["loaded", "selected"];
+
+export function checkpoint(event) {
+  return event != null && _.includes(checkpointTypes, event.type);
+}
+
+// The act half of the actor pair, pure apart from throwing on rejection:
+// validate a command against the current world and translate it into its
+// past-tense event, or return null when the command is an accepted no-op.
+// actuateWorld folds the resulting event; replay never reruns act. Effects
+// arrive as facts in the command (load carries adapter-supplied levels), so
+// the core performs no I/O. Meta-commands (undo/redo/reset) are Journal
+// operations, not domain commands, and are rejected here.
+export function act(state, command) {
+  const { type, details } = command ?? {};
+  switch (type) {
+    case "load": {
+      const levels = details?.levels;
+      if (levels == null) {
+        throw new Error("Load requires levels.");
+      }
+      return { type: "loaded", details: { levels } };
+    }
+    case "move": {
+      const plural = Array.isArray(details?.directions);
+      const directions = plural ? details.directions : [details?.direction];
+      if (plural && directions.length === 0) {
+        throw new Error("Move requires at least one direction.");
+      }
+      for (const direction of directions) {
+        if (vectors[direction] == null) {
+          throw new Error(`Invalid move direction: ${direction}`);
+        }
+      }
+      if (state.board == null) {
+        throw new Error("No board loaded.");
+      }
+      // Compose the whole command against the board first: any blocked step rejects a plural move whole, before anything is recorded.
+      let board = state.board;
+      for (const direction of directions) {
+        const next = actuate(board, { type: "moved", details: { direction } });
+        if (next === board) {
+          if (plural) throw new RangeError("Move made no change.");
+          return null;
+        }
+        board = next;
+      }
+      return plural
+        ? { type: "moved", details: { directions: [...directions] } }
+        : { type: "moved", details: { direction: directions[0] } };
+    }
+    case "next":
+    case "prev": {
+      const level = state.level + (type === "next" ? 1 : -1);
+      if (selection(state, level) == null) {
+        return null;
+      }
+      return { type: "selected", details: { level } };
+    }
+    case "compact":
+      if (!["source", "levels", "prev", "next"].some(key => key in state)) {
+        return null;
+      }
+      return { type: "compacted" };
+    default:
+      throw new Error(`Invalid command: ${type}`);
+  }
+}
+
 export function replayWorld(seed, events = []) {
   return events.reduce(actuateWorld, seed);
 }
@@ -469,7 +541,7 @@ export function replayWorld(seed, events = []) {
 // Rehydrate a level-entry baseline from a transported world, not Journal data.
 export function checkpointWorld(state) {
   const records = state?.events ?? [];
-  const boundary = records.findLastIndex(event => event.type === "loaded" || event.type === "selected");
+  const boundary = records.findLastIndex(checkpoint);
   if (boundary < 0) return state;
   const event = records[boundary];
   const seed = {
