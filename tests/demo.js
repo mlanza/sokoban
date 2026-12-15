@@ -41,8 +41,9 @@
 //
 // A full run does the whole setup itself, live: it speaks the
 // hang-on line,
-// closes leftover demo tabs for the chosen daemon port, stops any
-// daemon already on that port, starts a fresh daemon, creates the
+// closes leftover demo tabs for the chosen daemon port, attaches to
+// any daemon already running on the chosen demo endpoint (or starts a
+// fresh one there), creates the
 // four single-level sessions, obtains a move plan per level, opens
 // and focuses one Vivaldi window per quadrant, verifies the browser
 // attachments, speaks the opening line, then drives the boards in
@@ -242,7 +243,7 @@ function exploratoryMoves(board) {
   return moves;
 }
 
-// ---------- setup: fresh daemon, four sessions, plans, windows ----------
+// ---------- setup: attached-or-fresh daemon, four sessions, plans, windows ----------
 
 // Spoken lines live only in demo.md (the §1 blockquotes, then the six
 // Summation quotes, in order). Read them from there so edits to the
@@ -342,23 +343,28 @@ if (solutionsPath) {
   console.log(`override plans loaded from ${solutionsPath}: levels ${Object.keys(overridePlans).join(",")}`);
 }
 
-// Close leftover demo tabs for this daemon port, then freshen the daemon.
+// Close leftover demo tabs for this daemon port, then attach to the
+// daemon already running on the chosen demo endpoint if there is one
+// (the endpoint is the demo's own, distinct from the static server on
+// 8080); only start a fresh daemon when nothing is listening there.
+// Attaching also preserves the previous run's left-live take-over
+// session until its tab is closed above; new sessions are created
+// fresh below either way.
 if (platform.supportsTabCleanup) {
   console.log("closing leftover demo tabs for port", port);
   console.log((await browserCmd(["tabs", "close", "--browser", "Vivaldi", "--url", `127.0.0.1%3A${port}`])).split("\n")[0]);
 } else {
   console.log("Windows: leaving existing browser windows alone; only solved windows from this run will close");
 }
-if (await daemonInspect()) {
-  const stop = await run("bin/daemon-admin", ["--agent", "stop", "--endpoint", daemon]);
-  console.log("stopped existing daemon on", daemon, "rc=", stop.code);
-  for (let i = 0; i < 25 && await daemonInspect(); i++) await sleep(200);
+let info = await daemonInspect();
+if (info) {
+  console.log(`daemon already running on ${daemon} (id ${info.daemonId}, ${info.sessionCount} sessions); attaching`);
+} else {
+  await platform.startDaemon(port, DEMO_DIR);
+  for (let i = 0; i < 25 && !info; i++) { info = await daemonInspect(); if (!info) await sleep(200); }
+  if (!info || info.sessionCount !== 0) throw new Error(`fresh daemon on ${daemon} did not come up clean: ${JSON.stringify(info)}`);
+  console.log(`daemon fresh on ${daemon} (id ${info.daemonId}, 0 sessions)`);
 }
-await platform.startDaemon(port, DEMO_DIR);
-let info = null;
-for (let i = 0; i < 25 && !info; i++) { info = await daemonInspect(); if (!info) await sleep(200); }
-if (!info || info.sessionCount !== 0) throw new Error(`fresh daemon on ${daemon} did not come up clean: ${JSON.stringify(info)}`);
-console.log(`daemon fresh on ${daemon} (id ${info.daemonId}, 0 sessions)`);
 
 const sessions = [];
 for (let slot = 1; slot <= 4; slot++) {
