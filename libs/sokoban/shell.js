@@ -6,6 +6,14 @@ import { up, down, right, left, actuate as applyEvent, actuateWorld, selection, 
 const moveByDirection = { up, down, right, left };
 const validTriggers = ["load", "loaded", "selected"];
 const validCommands = ["load", "move", "reset", "compact", "next", "prev"];
+// Level-entry events establish a Journal checkpoint: actuating one flushes
+// history to the new world, and undone() refuses to reverse past one.
+// This list is the single source for both policies.
+const checkpointTypes = ["loaded", "selected"];
+
+function checkpoint(event) {
+  return event != null && _.includes(checkpointTypes, event.type);
+}
 
 function Sokoban(seed, load = null) {
   const checkpoint = checkpointWorld(seed);
@@ -31,11 +39,17 @@ function trigger(self, key, options) {
   emit(self, key, options);
 }
 
-function applyWorldEvent(self, event) {
+// The actuate half of IActor: fold a verified event into the Journal (the
+// event list) exactly once. act() validates and builds the event; actuate
+// trusts it, stamps a short eventId on newly recorded events (replay keeps
+// its own), folds it through the pure core reducer, and flushes the Journal
+// when the event establishes a level-entry checkpoint. The fold happens in a
+// single swap, so a reducer rejection records nothing.
+function actuate(self, event) {
   const recorded = event.eventId == null ? { eventId: String(uid()), ...event } : event;
   $.swap(self.$state, journal => {
     const revised = _.fmap(journal, state => actuateWorld(state, recorded));
-    return ["loaded", "selected"].includes(recorded.type) ? _.flush(revised) : revised;
+    return checkpoint(recorded) ? _.flush(revised) : revised;
   });
   return deref(self);
 }
@@ -68,7 +82,7 @@ function move(self, details) {
   const event = plural
     ? { type: "moved", details: { directions: [...directions] } }
     : { type: "moved", details: { direction: directions[0] } };
-  return applyWorldEvent(self, event);
+  return _.actuate(self, event);
 }
 
 async function load(self) {
@@ -79,9 +93,9 @@ async function load(self) {
   }
   emit(self, "load");
   const { levels } = await adapter.load(state);
-  applyWorldEvent(self, { type: "loaded", details: { levels } });
+  const actuated = _.actuate(self, { type: "loaded", details: { levels } });
   emit(self, "loaded");
-  return deref(self);
+  return actuated;
 }
 
 function reset(self) {
@@ -96,7 +110,7 @@ function compact(self) {
   if (!["source", "levels", "prev", "next"].some(key => key in state)) {
     return state;
   }
-  return applyWorldEvent(self, { type: "compacted" });
+  return _.actuate(self, { type: "compacted" });
 }
 
 function navigate(self, offset) {
@@ -105,7 +119,7 @@ function navigate(self, offset) {
   if (selection(state, level) == null) {
     return state;
   }
-  const nextState = applyWorldEvent(self, { type: "selected", details: { level } });
+  const nextState = _.actuate(self, { type: "selected", details: { level } });
   emit(self, "selected");
   return nextState;
 }
@@ -165,7 +179,7 @@ function act(self, command) {
 }
 
 function dispatch(self, command) {
-  return act(self, command);
+  return _.act(self, command);
 }
 
 function events(self) {
@@ -173,8 +187,8 @@ function events(self) {
 }
 
 function undone(self, event) {
-  // Loaded is a history boundary; policy is checked dynamically, not recorded.
-  return event != null && !["loaded", "selected"].includes(event.type);
+  // A level entry is a history boundary; policy is checked dynamically, not recorded.
+  return event != null && !checkpoint(event);
 }
 
 function on(self, key, callback) {
@@ -196,7 +210,7 @@ function deref(self) {
 
 $.doto(Sokoban,
   _.implement(_.IDeref, { deref }),
-  _.implement(IActor, { act, actuate: applyWorldEvent, undone, events }),
+  _.implement(IActor, { act, actuate, undone, events }),
   _.implement(ICompactible, { compact }),
   _.implement(IRevertible, { undo, redo, undoable, redoable }),
   _.implement($.ISubscribe, { sub }),
