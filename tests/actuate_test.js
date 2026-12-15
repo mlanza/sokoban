@@ -28,7 +28,7 @@ function assertReplay(seed, game) {
 function moveOnce(game) {
   const command = moves(_.deref(game).board).find(command => command.type === "move");
   assert(command != null, "Fixture must have a legal move.");
-  _.act(game, command);
+  $.dispatch(game, command);
 }
 
 Deno.test("load records levels and establishes the selected board in one event", async function () {
@@ -40,7 +40,7 @@ Deno.test("load records levels and establishes the selected board in one event",
     assert(_.deref(game).board != null, "Board must exist before loaded notification.");
     notifications++;
   });
-  await _.act(game, { type: "load" });
+  await $.dispatch(game, { type: "load" });
   const state = _.deref(game);
   assert(state.events.length === 1, "Load must record exactly one event.");
   const event = state.events[0];
@@ -52,31 +52,27 @@ Deno.test("load records levels and establishes the selected board in one event",
   equal(seed, original, "Load must not mutate its seed.");
   assertReplay(seed, game);
 
-  // Component event actuation has no adapter or file reader.
-  const restored = sokoban(transported(seed));
-  _.actuate(restored, transported(event));
-  equal(_.deref(restored), state, "Component and direct folding must use the same reduction.");
 });
 
 Deno.test("load, moves, next, prev, and reset form a foldable progression", async function () {
   const seed = init({ file: "./tests/fixtures/journal.sok", from: 1, to: 2 });
   const game = sokoban(seed, load);
-  await _.act(game, { type: "load" });
+  await $.dispatch(game, { type: "load" });
   assertReplay(seed, game);
   moveOnce(game);
   assertReplay(seed, game);
   const captured = transported(_.deref(game));
-  _.act(game, { type: "next" });
+  $.dispatch(game, { type: "next" });
   equal(_.deref(game).events.at(-1), { type: "selected", details: { level: 1 } },
     "Next must record selection, not clear history.");
   assertReplay(seed, game);
   moveOnce(game);
   assertReplay(seed, game);
-  _.act(game, { type: "prev" });
+  $.dispatch(game, { type: "prev" });
   equal(_.deref(game).board, levelAt(_.deref(game).levels, 0), "Prev must start the selected level afresh.");
   assertReplay(seed, game);
   moveOnce(game);
-  _.act(game, { type: "reset" });
+  $.dispatch(game, { type: "reset" });
   equal(_.deref(game).board, levelAt(_.deref(game).levels, 0), "Reset must restore from levels.");
   assertReplay(seed, game);
   const state = _.deref(game);
@@ -90,50 +86,47 @@ Deno.test("load, moves, next, prev, and reset form a foldable progression", asyn
 Deno.test("recorded events carry no ids and folding preserves them as-is", async function () {
   const seed = init({ file: "./tests/fixtures/journal.sok", from: 1, to: 2 });
   const game = sokoban(seed, load);
-  await _.act(game, { type: "load" });
+  await $.dispatch(game, { type: "load" });
   moveOnce(game);
-  _.act(game, { type: "next" });
+  $.dispatch(game, { type: "next" });
   const state = _.deref(game);
   assert(state.events.every(event => !("eventId" in event)),
     "Loaded, moved, and selected records carry no event ids.");
-  const restored = sokoban(transported(seed));
-  for (const event of transported(state.events)) {
-    _.actuate(restored, event);
-  }
-  equal(_.deref(restored), state, "Direct actuation must reproduce the recorded worlds exactly.");
+  equal(transported(state.events).reduce(actuate, transported(seed)), state,
+    "Folding the records must reproduce the recorded world exactly.");
 });
 
 Deno.test("blocked movement and out-of-range navigation do not add events", async function () {
   const game = sokoban(init({ file: "./tests/fixtures/journal.sok", from: 1, to: 1 }), load);
-  await _.act(game, { type: "load" });
+  await $.dispatch(game, { type: "load" });
   const state = _.deref(game);
-  _.act(game, { type: "next" });
-  _.act(game, { type: "prev" });
-  _.act(game, { type: "reset" });
+  $.dispatch(game, { type: "next" });
+  $.dispatch(game, { type: "prev" });
+  $.dispatch(game, { type: "reset" });
   assert(_.deref(game) === state, "Boundary navigation and pristine reset must do nothing.");
   const seed = init();
   const board = { fixtures: [["#", "#", "#"], ["#", " ", "#"], ["#", "#", "#"]], worker: [1, 1], crates: [], dests: [] };
   const enclosed = sokoban({ ...seed, board });
   const before = _.deref(enclosed);
-  _.act(enclosed, { type: "move", details: { directions: ["up"] } });
+  $.dispatch(enclosed, { type: "move", details: { directions: ["up"] } });
   assert(_.deref(enclosed) === before, "Blocked movement must not record an event.");
 });
 
 Deno.test("compacted worlds can reset and navigate using recorded loaded levels", async function () {
   const seed = init({ file: "./tests/fixtures/journal.sok", from: 1, to: 2 });
   const game = sokoban(seed, load);
-  await _.act(game, { type: "load" });
-  _.compact(game);
+  await $.dispatch(game, { type: "load" });
+  $.dispatch(game, { type: "compact" });
   assert(!("levels" in _.deref(game)), "Compaction must still remove the top-level collection.");
   assertReplay(seed, game);
   const compacted = _.deref(game);
-  _.compact(game);
+  $.dispatch(game, { type: "compact" });
   assert(_.deref(game) === compacted, "Repeated compaction must be a no-op.");
   moveOnce(game);
-  _.act(game, { type: "reset" });
+  $.dispatch(game, { type: "reset" });
   assert("levels" in _.deref(game), "Reset restores the entire pre-compaction checkpoint.");
   assertReplay(seed, game);
-  _.act(game, { type: "next" });
+  $.dispatch(game, { type: "next" });
   assert(_.deref(game).level === 1, "Record supplies the levels needed after compaction.");
   assertReplay(seed, game);
 });
@@ -144,7 +137,7 @@ Deno.test("invalid commands and failed load leave the seeded state unchanged", a
   for (const type of ["boot", "nonsense"]) {
     let rejected = false;
     try {
-      _.act(game, { type });
+      $.dispatch(game, { type });
     } catch {
       rejected = true;
     }
@@ -155,7 +148,7 @@ Deno.test("invalid commands and failed load leave the seeded state unchanged", a
   const invalid = sokoban(seed, adapter);
   let rejected = false;
   try {
-    await _.act(invalid, { type: "load" });
+    await $.dispatch(invalid, { type: "load" });
   } catch {
     rejected = true;
   }

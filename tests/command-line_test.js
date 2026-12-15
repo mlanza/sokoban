@@ -10,6 +10,7 @@ import { init, reachable, status } from "../libs/sokoban/core.js";
 import load from "../libs/sokoban/load.js";
 import { sokoban } from "../libs/sokoban/shell.js";
 import _ from "../libs/atomic_/core.js";
+import $ from "../libs/atomic_/shell.js";
 
 function assert(condition, message) {
   if (!condition) {
@@ -65,7 +66,7 @@ Deno.test("requested help walks leading verbs to the targeted command", async ()
 
 Deno.test("configured queries partially apply config and await only the board", async () => {
   const game = sokoban(init({ file: "./level-data/boxxle.sok", level: 0, from: 1, to: 1 }), load);
-  await _.act(game, { type: "load" });
+  await $.dispatch(game, { type: "load" });
   const board = _.deref(game).board;
   equal(configuredQuery({ type: "status" })(board), status(board), "Expected configured status to match the core function.");
   equal(configuredQuery({ type: "reachable" })(board), reachable(board), "Expected configured reachable to match the core function.");

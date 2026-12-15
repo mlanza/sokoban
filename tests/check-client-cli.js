@@ -1,4 +1,5 @@
 import _ from "../libs/atomic_/core.js";
+import $ from "../libs/atomic_/shell.js";
 import { connect, configFromSearch } from "../libs/sokoban/main/client-selection.js";
 import { moves } from "../libs/sokoban/core.js";
 
@@ -194,7 +195,7 @@ try {
   const cliEvents = JSON.parse(cliMoved.stdout);
   await waitFor(() => JSON.stringify(_.deref(browser).events.at(-1)) === JSON.stringify(cliEvents.events[0]), "Browser mirror did not receive the CLI move over SSE.");
   const browserMove = moves(_.deref(browser).board).find(command => command.type === "move");
-  await _.act(browser, browserMove);
+  await $.dispatch(browser, browserMove);
   const afterBrowserMove = await runClient(port, ["state", "--session-id", first.sessionId, "--api-key", first.apiKey]);
   assert(afterBrowserMove.code === 0, `Snapshot after browser move failed: ${afterBrowserMove.stderr}`);
   assert(JSON.stringify(JSON.parse(afterBrowserMove.stdout).state.board) === JSON.stringify(_.deref(browser).board), "Browser write must land in the daemon shell.");

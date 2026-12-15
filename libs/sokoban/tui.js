@@ -1,6 +1,6 @@
 // Interactive terminal shell: owns stdin keys, the alternate screen, and
 // frame rendering. It knows nothing about HTTP or game rules — the injected
-// client supplies getState/onChange/act, and the injected views turn state
+// client supplies getState/onChange/dispatch, and the injected views turn state
 // into lines. Rendering is whole-frame redraws only; there is no animation.
 import { ansi } from "jsr:@cliffy/ansi";
 import { parse as parseKeyCode } from "jsr:@cliffy/keycode";
@@ -148,7 +148,7 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
       if (kbd && (ctrl || meta) && (lowered === "z" || lowered === "y") && (lowered === "z" || !event.shiftKey)) {
         notice = "";
         try {
-          await client.act({ type: lowered === "z" && !event.shiftKey ? "undo" : "redo" });
+          await client.dispatch({ type: lowered === "z" && !event.shiftKey ? "undo" : "redo" });
         } catch (error) {
           notice = error.message;
         }
@@ -158,7 +158,7 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
       if (kbd && key in directions && !ctrl && !meta) {
         notice = "";
         try {
-          await client.act({ type: "move", details: { directions: [key] } });
+          await client.dispatch({ type: "move", details: { directions: [key] } });
         } catch (error) {
           notice = error.message;
         }
@@ -189,7 +189,7 @@ export async function runTui({ client, keys, write, size = defaultSize, views = 
         }
         notice = "";
         try {
-          await client.act(command);
+          await client.dispatch(command);
         } catch (error) {
           notice = error.message;
         }

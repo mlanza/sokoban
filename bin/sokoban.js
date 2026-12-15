@@ -115,7 +115,7 @@ function commands() {
     .command("reset", "Reset the current game state and print the updated world state as JSON.")
     .action(function () {
       return cmd(function($s){
-        _.act($s, {type: "reset"});
+        $.dispatch($s, {type: "reset"});
       });
     });
 
@@ -124,7 +124,7 @@ function commands() {
     .action(function (_options, ...directions) {
       return cmd(function($s){
         try {
-          _.act($s, {type: "move", details: {directions}});
+          $.dispatch($s, {type: "move", details: {directions}});
         } catch (err) {
           // A blocked step rejects the whole command before anything applies; atomic keeps its successful no-op contract by returning the unchanged world.
           if (err instanceof RangeError) return;
@@ -140,7 +140,7 @@ function commands() {
       .command("compact", "Agent-only: drop parsed level data after a level is in play and print the updated world state as JSON.")
       .action(function () {
         return cmd(function($s){
-          _.compact($s);
+          $.dispatch($s, { type: "compact" });
         });
       });
   }
@@ -149,7 +149,7 @@ function commands() {
     .command("next", "Load the next level and print the updated world state as JSON.")
     .action(function () {
       return cmd(function($s){
-        _.act($s, {type: "next"});
+        $.dispatch($s, {type: "next"});
       });
     });
 
@@ -157,7 +157,7 @@ function commands() {
     .command("prev", "Load the previous level and print the updated world state as JSON.")
     .action(function () {
       return cmd(function($s){
-        _.act($s, {type: "prev"});
+        $.dispatch($s, {type: "prev"});
       });
     });
 
@@ -301,7 +301,7 @@ try {
       const seed = core.init({ file, level: level - 1, from: options.from ?? null, to: options.to ?? null });
       const fromText = { load: async function () { return { levels: core.structureSok(parse(text)).levels }; } };
       const $s = shell.sokoban(seed, fromText);
-      await _.act($s, { type: "load" });
+      await $.dispatch($s, { type: "load" });
       print(_.deref($s));
     });
 

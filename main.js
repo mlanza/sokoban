@@ -91,7 +91,7 @@ function submit(command, history = null) {
         walkingTimer = null;
         dom.addClass(board, "resetting");
         dom.removeClass(worker, "walk", "rewind");
-        const perform = () => _.act($s, command);
+        const perform = () => $.dispatch($s, command);
         // Level changes walk the worker to the incoming board's start
         // tile when that tile is known ahead (level selection is pure
         // core data, not world state the transition keeps); otherwise
@@ -124,7 +124,7 @@ function submit(command, history = null) {
           },
         });
       } else {
-        await _.act($s, command);
+        await $.dispatch($s, command);
       }
     } catch (error) {
       // Unavailable embedded history stays deliberately silent.

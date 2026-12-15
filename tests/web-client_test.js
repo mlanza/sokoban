@@ -47,7 +47,7 @@ Deno.test("embedded adapter preserves shell state, history, navigation, reset, a
   const config = configFromSearch("?level=1&from=1&to=2");
   const client = await connect(config);
   const game = sokoban(init(config.embedded), load);
-  await _.act(game, { type: "load" });
+  await $.dispatch(game, { type: "load" });
   equalWorlds(_.deref(client), _.deref(game), "connect returns a loaded world identical to the shell.");
   const seen = [];
   const unsubscribe = $.sub(client, pair => seen.push(pair));
@@ -55,21 +55,21 @@ Deno.test("embedded adapter preserves shell state, history, navigation, reset, a
   const command = moves(_.deref(game).board).find(command => command.type === "move");
   for (const operation of [command, { type: "undo" }, { type: "redo" }, { type: "reset" }, { type: "next" }, { type: "prev" }]) {
     const previous = _.deref(client);
-    const pending = _.act(client, operation);
+    const pending = $.dispatch(client, operation);
     assert(pending instanceof Promise, "Client commands have async completion.");
     await pending;
-    await _.act(game, operation);
+    await $.dispatch(game, operation);
     equalWorlds(_.deref(client), _.deref(game), `Adapter preserves ${operation.type}.`);
     assert(seen.at(-1)[1] === previous, "Subscriptions preserve current/prior identity for animation.");
   }
   unsubscribe();
   const count = seen.length;
-  await _.act(client, command);
+  await $.dispatch(client, command);
   assert(seen.length === count, "Unsubscribe stops notifications.");
   await client.close();
   await client.close();
   let error;
-  try { await _.act(client, command); } catch (caught) { error = caught; }
+  try { await $.dispatch(client, command); } catch (caught) { error = caught; }
   assert(error != null, "Closed clients reject commands.");
 });
 
@@ -94,7 +94,7 @@ Deno.test("both dynamically selected web adapters share a contract; daemon fixtu
   }
   assert(daemon.capabilities.length === 0, "Fixture must not pretend to support remote writes.");
   let unsupported;
-  try { await _.act(daemon, { type: "move", details: { directions: ["up"] } }); } catch (error) { unsupported = error; }
+  try { await $.dispatch(daemon, { type: "move", details: { directions: ["up"] } }); } catch (error) { unsupported = error; }
   assert(unsupported?.message.includes("Unsupported daemon"), "Unsupported commands reject without local execution.");
   await daemon.close();
   await daemon.close();
@@ -166,7 +166,7 @@ Deno.test("daemon adapter mints a browser identity and mirrors snapshot, event, 
   assert(streamCancelled, "Close cancels the stream exactly through transport cleanup.");
   assert(disconnectedWith === "Bearer ak_browser", "Close explicitly disconnects the minted browser identity.");
   let closedError;
-  try { await _.act(client, command); } catch (error) { closedError = error; }
+  try { await $.dispatch(client, command); } catch (error) { closedError = error; }
   assert(closedError != null, "Closed daemon adapter rejects commands.");
 });
 
@@ -207,7 +207,7 @@ Deno.test("daemon adapter writes through HTTP with tracked concurrency and adopt
   };
   const client = await connect(configFromSearch("?sessionId=s1&apiKey=k1"), { fetcher });
   assert(client.capabilities.includes("move") && client.capabilities.includes("undo"), "Writes advertise daemon-supported operations.");
-  await _.act(client, move);
+  await $.dispatch(client, move);
   assert(commands[0].concurrency === "tok0" && commands[0].command.type === "move", "First write sends the tracked concurrency token.");
   equal(_.deref(client).events.at(-1), writeEvent, "Write response events apply to the mirror.");
   const echoed = _.deref(client);
@@ -215,17 +215,17 @@ Deno.test("daemon adapter writes through HTTP with tracked concurrency and adopt
   await new Promise(resolve => setTimeout(resolve, 25));
   assert(_.deref(client) === echoed, "SSE echo of the client's own event is deduplicated.");
   mode = "meta";
-  await _.act(client, { type: "undo" });
+  await $.dispatch(client, { type: "undo" });
   assert(commands[1].concurrency === "tok1", "Meta write carries the post-event token.");
   assert(_.deref(client).moves === 42, "Meta response snapshot replaces the mirror.");
   mode = "noop";
   const beforeNoop = _.deref(client);
-  await _.act(client, { type: "redo" });
+  await $.dispatch(client, { type: "redo" });
   assert(commands[2].concurrency === "tok2", "No-change write carries the snapshot token.");
   assert(_.deref(client) === beforeNoop, "Informational no-change leaves the mirror untouched.");
   mode = "stale";
   let staleError;
-  try { await _.act(client, move); } catch (error) { staleError = error; }
+  try { await $.dispatch(client, move); } catch (error) { staleError = error; }
   assert(staleError?.message === "The board has changed.", "Stale write rejects visibly.");
   assert(_.deref(client).moves === 43, "Stale write adopts the compensating snapshot.");
   assert(commands.length === 4, "Stale write is never automatically retried.");

@@ -88,7 +88,7 @@ async function runSession(options, mode) {
     await runTui({ kbd: options.kbd === true, views: interactiveViews(), client: {
       getState: () => _.deref(client),
       onChange: callback => $.sub(client, callback),
-      act: command => _.act(client, command),
+      dispatch: command => $.dispatch(client, command),
     } });
   } finally {
     await client.close();

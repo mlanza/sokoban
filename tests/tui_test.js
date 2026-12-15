@@ -61,7 +61,7 @@ Deno.test("views declare their minimum size from state", () => {
 Deno.test("shell drops the right column when declared minimums exceed the terminal width", async () => {
   const boardStub = Object.assign(() => ["BOARD"], { minimum: () => ({ width: 10, height: 2 }) });
   const sideStub = Object.assign(() => ["EVENTS"], { placement: "right", minimum: () => ({ width: 10, height: 2 }) });
-  const client = { getState: () => fixtureState, onChange: () => () => {}, async act() {} };
+  const client = { getState: () => fixtureState, onChange: () => () => {}, async dispatch() {} };
   async function* quitKeys() {
     for (const ch of "quit") yield { key: ch };
     yield { key: "enter" };
@@ -100,7 +100,7 @@ Deno.test("TUI shell redraws on arrow moves and typed commands, pins input at th
       listeners.add(callback);
       return () => listeners.delete(callback);
     },
-    async act(command) {
+    async dispatch(command) {
       acted.push(command);
       state = {
         ...state,
@@ -146,7 +146,7 @@ Deno.test("TUI shell is command-driven by default and ignores arrow and history 
   const client = {
     getState: () => fixtureState,
     onChange: () => () => {},
-    async act(command) { acted.push(command); },
+    async dispatch(command) { acted.push(command); },
   };
   async function* keys() {
     yield { key: "up" };
@@ -175,7 +175,7 @@ Deno.test("TUI renders external updates while a command is in flight and keeps t
       listeners.add(callback);
       return () => listeners.delete(callback);
     },
-    act(command) {
+    dispatch(command) {
       return new Promise((resolve) => { resolveAct = () => { state = { ...state, moves: state.moves + 1 }; resolve(); }; });
     },
   };
@@ -205,7 +205,7 @@ Deno.test("TUI entry cursor blinks by toggling its block rendering", async () =>
   const client = {
     getState: () => fixtureState,
     onChange: () => () => {},
-    async act() {},
+    async dispatch() {},
   };
   async function* keys() {
     await new Promise(resolve => setTimeout(resolve, 30));
@@ -223,7 +223,7 @@ Deno.test("TUI shell maps Ctrl-Z/Ctrl-Y history keys under --kbd like the browse
   const client = {
     getState: () => fixtureState,
     onChange: () => () => {},
-    async act(command) { acted.push(command); },
+    async dispatch(command) { acted.push(command); },
   };
   async function* keys() {
     yield { key: "z", ctrlKey: true };
