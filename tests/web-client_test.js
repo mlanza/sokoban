@@ -147,16 +147,17 @@ Deno.test("daemon adapter mints a browser identity and mirrors snapshot, event, 
   equalWorlds(_.deref(client), world, "Adapter attaches at the session snapshot without loading a local game.");
   assert(client.capabilities.includes("move"), "Real transport advertises remote writes.");
   const command = moves(world.board).find(command => command.type === "move");
-  const event = { eventId: "ev001", type: "moved", details: { directions: command.details.directions } };
-  streamController.enqueue(encoder.encode(`data: ${JSON.stringify({ kind: "event", sessionId: "s1", event })}\n\n`));
-  for (let i = 0; i < 100 && _.deref(client).events.at(-1)?.eventId !== "ev001"; i++) {
+  const event = { type: "moved", details: { directions: command.details.directions } };
+  const seq = world.events.length;
+  streamController.enqueue(encoder.encode(`data: ${JSON.stringify({ kind: "event", sessionId: "s1", event, seq })}\n\n`));
+  for (let i = 0; i < 100 && _.deref(client).events.length !== seq + 1; i++) {
     await new Promise(resolve => setTimeout(resolve, 5));
   }
-  assert(_.deref(client).events.at(-1)?.eventId === "ev001", "Live event frame applies to the mirror through world actuation.");
+  equal(_.deref(client).events.at(-1), event, "Live event frame applies to the mirror through world actuation.");
   const afterEvent = _.deref(client);
-  streamController.enqueue(encoder.encode(`data: ${JSON.stringify({ kind: "event", sessionId: "s1", event })}\n\n`));
+  streamController.enqueue(encoder.encode(`data: ${JSON.stringify({ kind: "event", sessionId: "s1", event, seq })}\n\n`));
   await new Promise(resolve => setTimeout(resolve, 25));
-  assert(_.deref(client) === afterEvent, "Echoed duplicate eventId is deduplicated without changing the mirror.");
+  assert(_.deref(client) === afterEvent, "Echoed duplicate seq is deduplicated without changing the mirror.");
   const replacement = { ...world, moves: 99 };
   streamController.enqueue(encoder.encode(`data: ${JSON.stringify({ kind: "snapshot", sessionId: "s1", state: replacement, concurrency: "tok9" })}\n\n`));
   for (let i = 0; i < 100 && _.deref(client).moves !== 99; i++) {
@@ -181,7 +182,7 @@ Deno.test("daemon adapter writes through HTTP with tracked concurrency and adopt
   let mode = "ok";
   let streamController = null;
   const move = moves(world.board).find(command => command.type === "move");
-  const writeEvent = { eventId: "evw01", type: "moved", details: { directions: move.details.directions } };
+  const writeEvent = { type: "moved", details: { directions: move.details.directions } };
   function frame(object) { return encoder.encode(`data: ${JSON.stringify(object)}\n\n`); }
   const fetcher = async function (url, init = {}) {
     const path = String(url);
@@ -211,9 +212,9 @@ Deno.test("daemon adapter writes through HTTP with tracked concurrency and adopt
   assert(client.capabilities.includes("move") && client.capabilities.includes("undo"), "Writes advertise daemon-supported operations.");
   await _.act(client, move);
   assert(commands[0].concurrency === "tok0" && commands[0].command.type === "move", "First write sends the tracked concurrency token.");
-  assert(_.deref(client).events.at(-1).eventId === "evw01", "Write response events apply to the mirror.");
+  equal(_.deref(client).events.at(-1), writeEvent, "Write response events apply to the mirror.");
   const echoed = _.deref(client);
-  streamController.enqueue(frame({ kind: "event", sessionId: "s1", event: writeEvent, concurrency: "tok1" }));
+  streamController.enqueue(frame({ kind: "event", sessionId: "s1", event: writeEvent, seq: world.events.length, concurrency: "tok1" }));
   await new Promise(resolve => setTimeout(resolve, 25));
   assert(_.deref(client) === echoed, "SSE echo of the client's own event is deduplicated.");
   mode = "meta";

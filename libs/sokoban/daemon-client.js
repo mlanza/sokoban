@@ -136,11 +136,14 @@ export async function connect(config = {}, dependencies = {}) {
   const state = $.atom(null);
   const history = $.hist(state);
   let connection = null;
-  let seen = new Set();
+  // Records the mirror already holds, by position: event frames carry
+  // their seq (index in the session record), so echoes of records the
+  // mirror has (from a snapshot or its own write response) are ignored.
+  let applied = 0;
   let concurrency = null;
   function applySnapshot(frame) {
     concurrency = frame.concurrency ?? concurrency;
-    seen = new Set((frame.state?.events ?? []).map(event => event.eventId).filter(id => id != null));
+    applied = (frame.state?.events ?? []).length;
     $.swap(state, () => frame.state);
   }
   async function resync() {
@@ -168,10 +171,15 @@ export async function connect(config = {}, dependencies = {}) {
   }
   function applyEvent(event, frame = null) {
     if (frame?.concurrency != null) concurrency = frame.concurrency;
-    if (event?.eventId != null && seen.has(event.eventId)) return;
+    const seq = frame?.seq;
+    if (seq != null && seq < applied) return;
+    if (seq != null && seq > applied) {
+      void resync();
+      return;
+    }
     try {
       $.swap(state, current => actuate(current, event));
-      if (event?.eventId != null) seen.add(event.eventId);
+      applied = seq != null ? seq + 1 : applied + 1;
     } catch {
       void resync();
     }
@@ -188,7 +196,7 @@ export async function connect(config = {}, dependencies = {}) {
   if (state.deref?.() == null && _.deref(state) == null) {
     applySnapshot({ state: connection.state, concurrency: connection.concurrency });
   }
-  seen = new Set((connection.state.events ?? []).map(event => event.eventId).filter(id => id != null));
+  applied = (connection.state.events ?? []).length;
   const pingTimer = connection.ping == null ? null : setInterval(() => { void connection.ping().catch(() => {}); }, 30000);
   pingTimer?.unref?.();
   // The daemon shell is authoritative; this mirror only ever replays its records or adopts its snapshots.

@@ -380,12 +380,12 @@ function streamSession(registry, sessionId, request, now = () => Date.now()) {
         const before = prior.events ?? [];
         const after = curr.events ?? [];
         const appended = after.length > before.length
-          && before.every((event, index) => after[index] === event || (event.eventId != null && after[index].eventId === event.eventId));
+          && before.every((event, index) => after[index] === event);
         if (appended) {
           const token = snapshotOf(session.game).concurrency;
-          for (const event of after.slice(before.length)) {
-            send(controller, { kind: "event", sessionId, event, concurrency: token });
-          }
+          after.slice(before.length).forEach(function (event, offset) {
+            send(controller, { kind: "event", sessionId, event, seq: before.length + offset, concurrency: token });
+          });
         } else {
           send(controller, { kind: "snapshot", sessionId, ...snapshotOf(session.game) });
         }
