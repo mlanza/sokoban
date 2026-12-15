@@ -25,7 +25,7 @@ This repo uses an FC/IS split.
 
 ## CLI
 - Executables live in `bin/` beside their wrappers; reusable libraries they import live in `libs/sokoban/`.
-- `bin/sokoban.js` implements the [Atomic CLI](./atomic-cli.md) pattern: callers hold world state externally; the CLI retains none between invocations.
+- `bin/sokoban.js` implements the [[Atomic CLIs]] pattern: callers hold world state externally; the CLI retains none between invocations.
 - Preserve command/query separation and keep process I/O outside the core.
 - See [Sokoban Atomic CLI](./bin/sokoban.js.md) for responsibilities, state-piping behavior, output/error contracts, and development work.
 

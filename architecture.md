@@ -47,7 +47,7 @@ A few ideas are now better separated:
   - `init` seeds the log empty; load and navigation append records rather than clearing it.
 - Atomic Journal is invisible inside the shell; undo/redo restore revisions without adding game events.
   - `loaded` is the history boundary that cannot be undone.
-- `--agent` marks machine-run invocation of the existing Atomic CLI and exposes its compact operation.
+- `--agent` marks machine-run invocation of the existing Atomic CLI ([[Atomic CLIs]]) and exposes its compact operation.
 
 That separation makes the system easier to read and reason about.
 
@@ -74,6 +74,7 @@ I do not think these are defects, but they are the places I would keep an eye on
 - [`libs/sokoban/shell.js.md`](./libs/sokoban/shell.js.md) documents the current component contract and loading design history.
 - [`tests/replay_test.js`](./tests/replay_test.js) verifies the complete recorded progression and seeded replay.
 - [`tests/check-cli-agent.js`](./tests/check-cli-agent.js) is the contract check for the CLI agent shape.
+- [[Atomic CLIs]] specifies the generic pattern; consult it before shaping any new CLI/host surface, and leave binding specifics in that surface's companion.
 
 ## My read
 

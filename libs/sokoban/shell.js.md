@@ -2,7 +2,7 @@
 
 ## Responsibilities and boundaries
 
-One-session headless component owning mutable world state, command coordination, event recording, subscriptions, and private Journal history. [Shell](../../shell.md) owns the generic component contract. Pure transformations belong in [Core](./core.js.md), file I/O in the injected [load adapter](./load.js), browser presentation in [main.js](../../main.js.md), and session/transport management in the daemon.
+One-session headless component owning mutable world state, command coordination, event recording, subscriptions, and private Journal history. [Shell](../../shell.md) owns the generic component contract. Pure transformations belong in [Core](./core.js.md), file I/O in the injected [load adapter](./load.js), browser presentation in [main.js](../../main.js.md), and session/transport management in the daemon. CLI and daemon hosts expose this component under [[Atomic CLIs]]; their companions own the binding specifics.
 
 ## Commands and events
 

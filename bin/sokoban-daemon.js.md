@@ -10,7 +10,7 @@ The daemon uses `--level-data <path>` for an existing directory or `.sok` file. 
 
 ## Responsibilities
 
-Long-running Deno/Cliffy process managing **one independent [Shell](../libs/sokoban/shell.js.md) component per session ID**, plus HTTP transport and permanently session-bound client identities. The shell remains unchanged and knows nothing about the daemon or other sessions. [daemon.md](../daemon.md) owns the cross-program protocol.
+Long-running Deno/Cliffy process managing **one independent [Shell](../libs/sokoban/shell.js.md) component per session ID**, plus HTTP transport and permanently session-bound client identities. The shell remains unchanged and knows nothing about the daemon or other sessions. [daemon.md](../daemon.md) owns the cross-program protocol. The daemon is the stateful holder in [[Atomic CLIs]] — compare-and-dispatch against the concurrency token is the holder-side enforcement that pattern requires.
 
 ## Current contract
 

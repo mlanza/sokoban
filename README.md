@@ -42,7 +42,7 @@ Undo/redo restore complete game revisions without adding game events. Load and l
 
 ## Sokoban CLI
 
-Run the game via the command line to give agents a useful command surface.  This is an [Atomic CLI](./atomic-cli.md): you supply and keep world state externally; the CLI retains none between invocations. See [Sokoban's implementation](./bin/sokoban.js.md) and the future multi-session note in [daemon.md](./daemon.md).
+Run the game via the command line to give agents a useful command surface.  This implements [[Atomic CLIs]]: you supply and keep world state externally; the CLI retains none between invocations. See [Sokoban's implementation](./bin/sokoban.js.md) and the future multi-session note in [daemon.md](./daemon.md).
 
 Load a level and make a few moves:
 
@@ -96,7 +96,7 @@ General design documents:
 
 - [Architecture](./architecture.md): project overview and layer boundaries
 - [Shell](./shell.md): portable component contracts and “turtles all the way down” composition
-- [Atomic CLI](./atomic-cli.md): externally held world-state pattern and requirements
+- [[Atomic CLIs]]: the generic externally/daemon-held world-state pattern and requirements (specified in Logseq; Sokoban specifics live in the companions above)
 - [Communication](./communication.md): interaction choices, optimizations, and trade-offs
 - [Daemon](./daemon.md): three-program tracer bullet and planned multi-session service; staged notes are explicitly unmerged
 - [Agent instructions](./AGENTS.md): development, test-placement, and documentation conventions

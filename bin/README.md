@@ -22,4 +22,4 @@ daemon-admin inspect --endpoint http://127.0.0.1:4317
 daemon-admin stop --endpoint http://127.0.0.1:4317
 ```
 
-From the repository root without PATH setup, use `./bin/client-cli` on Mac or `.\bin\client-cli.cmd` on Windows. Both CLIs emit JSON and exit; only the daemon stays running.
+From the repository root without PATH setup, use `./bin/client-cli` on Mac or `.\bin\client-cli.cmd` on Windows. Both CLIs emit JSON and exit; only the daemon stays running. The agent-facing CLIs follow [[Atomic CLIs]]; each companion owns its binding's specifics.

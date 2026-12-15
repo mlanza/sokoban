@@ -165,6 +165,7 @@ If the answers point to:
 - one-off execution → job or task
 - persistent interaction → service or session server
 - human or script control → CLI
+- agent/human control over held world state → CLI following [[Atomic CLIs]]
 
 ## WebSocket
 

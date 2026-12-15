@@ -1,6 +1,6 @@
 # Sokoban Libraries
 
-Game core, headless shell, loaders, TUI views, and interactive clients. Interchangeable interactive clients: the facade and daemon transport are host-generic (browser page and interactive CLI), selected for the browser by [client-selection.js](./main/client-selection.js.md) in [`main/`](./main/README.md). They adapt state ownership and communication without changing the game core or shell. Each host configures its own identity kind (`browser` or `cli`) at connect time.
+Game core, headless shell, loaders, TUI views, and interactive clients. Interchangeable interactive clients: the facade and daemon transport are host-generic (browser page and interactive CLI), selected for the browser by [client-selection.js](./main/client-selection.js.md) in [`main/`](./main/README.md). They adapt state ownership and communication without changing the game core or shell. Each host configures its own identity kind (`browser` or `cli`) at connect time. A new host or CLI surface over these clients should follow [[Atomic CLIs]] rather than fork the command/query grammar.
 
 ## Contents
 

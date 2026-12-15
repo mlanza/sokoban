@@ -2,7 +2,7 @@
 
 ## Responsibilities
 
-Covers `interactive-client.js`, `embedded-client.js`, and `daemon-client.js` as one host-generic interactive-client ownership boundary: the same facade and daemon transport serve the browser page and the interactive CLI. Each host configures the client for its own use (identity kind, capabilities come from the transport); the browser selection contract is specified in [Web Client Selection](./main/client-selection.js.md).
+Covers `interactive-client.js`, `embedded-client.js`, and `daemon-client.js` as one host-generic interactive-client ownership boundary: the same facade and daemon transport serve the browser page and the interactive CLI. Each host configures the client for its own use (identity kind, capabilities come from the transport); the browser selection contract is specified in [Web Client Selection](./main/client-selection.js.md). A new host over this facade should follow [[Atomic CLIs]] — one entered grammar across hosts — rather than fork it.
 
 `interactive-client.js` adapts implementation callbacks to Atomic IDeref, IActor, IDispatch, and ISubscribe. It contains no host (browser or terminal) logic. Command completion is asynchronous; unsupported operations reject before delegation. It tracks unsubscribe functions and closes resources exactly once. Dereference remains available after closure for inspection; commands and new subscriptions do not.
 

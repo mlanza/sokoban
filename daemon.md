@@ -1223,7 +1223,7 @@ The next work is interactive daemon-backed browser play, driven in the order bel
 # Staged, Unmerged
 
 Headless session manager, adapter-choice, and concurrency notes from `CLI.md` are staged below without merging them into the settled daemon specification. Their wording remains historical and exploratory; it may conflict with decisions above.
-The Atomic CLI pattern is now specified separately in [atomic-cli.md](./atomic-cli.md). Superseded CLI concepts have been removed at the Director's request, not adopted into this spec.
+The Atomic CLI pattern is now specified separately in [[Atomic CLIs]]. Superseded CLI concepts have been removed at the Director's request, not adopted into this spec.
 
 These concepts are not fully baked.
 

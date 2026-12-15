@@ -35,6 +35,7 @@ The component's operational contract follows command/query separation (CQS):
 
 Different callers should get the same operation meanings and dependable state/event behavior. Configuration and injected dependencies may specialize a use case without making its command model inconsistent or requiring duplicated rules.
 Stable means reliable and explicit, not frozen: the contract can evolve deliberately, but a hosting change alone should not reinvent it.
+When a wrapper exposes the component through a CLI — especially to agents — follow [[Atomic CLIs]]: one verb-first command/query grammar across hosts, flags as modifiers rather than drivers, holder-side validation, and each binding's specifics kept in its own companion.
 
 ## Turtles all the way down
 
