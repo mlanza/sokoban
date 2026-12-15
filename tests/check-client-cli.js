@@ -192,7 +192,7 @@ try {
   const cliMoved = await runClient(port, ["command", `move ${cliMove.details.directions[0]}`, "--session-id", first.sessionId, "--api-key", first.apiKey, "--concurrency", current.concurrency]);
   assert(cliMoved.code === 0, `CLI move for browser proof failed: ${cliMoved.stderr}`);
   const cliEvents = JSON.parse(cliMoved.stdout);
-  await waitFor(() => _.deref(browser).events.at(-1)?.eventId === cliEvents.events[0].eventId, "Browser mirror did not receive the CLI move over SSE.");
+  await waitFor(() => JSON.stringify(_.deref(browser).events.at(-1)) === JSON.stringify(cliEvents.events[0]), "Browser mirror did not receive the CLI move over SSE.");
   const browserMove = moves(_.deref(browser).board).find(command => command.type === "move");
   await _.act(browser, browserMove);
   const afterBrowserMove = await runClient(port, ["state", "--session-id", first.sessionId, "--api-key", first.apiKey]);

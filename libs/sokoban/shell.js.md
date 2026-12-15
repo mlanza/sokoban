@@ -6,7 +6,7 @@ One-session headless component owning mutable world state, command coordination,
 
 ## Commands and events
 
-`load` reads/structures levels through its adapter and actuates one `loaded` event that also installs the active board. `next`/`prev` record `selected` and establish the chosen level's starting board. Moves record `moved`; compaction records `compacted`. No-op moves/navigation/compaction add no revisions or events. Rejected operations leave state/history unchanged. The shell's single world-event funnel stamps each newly recorded event with a five-character string `eventId` from Atomic's `uid` helper; an event that already carries an ID, such as during direct actuation or transported-world reconstruction, keeps that ID.
+`load` reads/structures levels through its adapter and actuates one `loaded` event that also installs the active board. `next`/`prev` record `selected` and establish the chosen level's starting board. Moves record `moved`; compaction records `compacted`. No-op moves/navigation/compaction add no revisions or events. Rejected operations leave state/history unchanged. Recorded events carry no generated ids — they are the record, identified by position; transport-level dedupe uses frame sequence numbers (see the daemon), not event identity.
 
 Recorded events reproduce their world transitions without file access. Worlds retain the loaded collections inside event payloads, even after top-level compaction. There is no separate `initial` board or boot step. Lifecycle notifications are distinct from recorded events.
 
@@ -16,13 +16,13 @@ Recorded events reproduce their world transitions without file access. Worlds re
 
 Following the Meeplitis backgammon table, `act`/`actuate` are pure functions in [Core](./core.js.md); the shell only holds the world in its atom and operates on it via `swap`. Only an accepted command is actuated.
 
-- Core `act(state, command)` validates against the current world, actuates the built event through core `actuate`, and returns the new world (the unchanged world for an accepted no-op: single blocked move, boundary navigation, repeated compaction). Following backgammon, each case in the shell's `act` then calls `_.actuate` on the event core act recorded, folding it into the Journal; a multi-step move with any blocked step rejects whole in core before anything is recorded.
-- The shell's `actuate(self, event)` is Journal mechanics around the one core `actuate`: it stamps a short `eventId` on newly recorded events (directly actuated events keep theirs; random IDs are a shell fact, not a core one), swaps the pure fold over the Journal in a single step so a reducer rejection records nothing, composing a flush onto level changes (`loaded`/`selected`) so changing level clears the Journal to the new world. Direct `_.actuate` uses this same path, without adapter or file access. There is no replay API; folding records is `actuate` reduced over a seed at the call site.
+- Core `act(state, command)` validates against the current world, actuates the built event through core `actuate`, and returns the new world (the unchanged world for an accepted no-op: single blocked move, boundary navigation, repeated compaction). The shell is command-agnostic: `act` routes meta-commands to the Journal, performs the `load` effect, and otherwise hands any command to core `act` and swaps the resulting world into the Journal; a multi-step move with any blocked step rejects whole in core before anything is recorded. Produced events are visible to callers in the returned world's record (and via `events()`), appended by actuation.
+- The shell's `actuate(self, event)` is for event-driven consumers: it folds a verified event through the one core `actuate` and commits the resulting world exactly like a command does — swap in a single step so a reducer rejection records nothing, composing a flush onto level changes (`loaded`/`selected`) so changing level clears the Journal to the new world. Direct `_.actuate` uses this same commit path, without adapter or file access. There is no replay API; folding records is `actuate` reduced over a seed at the call site.
 - `load` is the one effectful command: the shell fetches levels through its adapter and issues the enriched command through the same core `act` path, mirroring backgammon's dice enrichment. Lifecycle notifications (`load`/`loaded`/`selected`/`reset`) are shell concerns emitted around actuation.
 - Internal callers use the public protocol verbs (`_.act`, `_.actuate`, `_.undo`, `_.redo`, `_.undone`) rather than private implementations, so protocol dispatch stays the one road in. `ICompactible.compact` delegates to the `compact` command through `_.act`, whose case actuates like every other.
 - Meta-commands are not events and never actuate: `undo`/`redo` move the Journal cursor through their IRevertible verbs, and `reset` is a Journal restart with no protocol verb and no recorded event (see below).
 
-Two deliberate deviations from backgammon's generic actuate: the shell stamps `eventId` rather than an `undoable` flag, and undo policy at a level change is checked dynamically by `undone` against the same level-change list instead of being recorded on the event.
+One deliberate deviation from backgammon's generic actuate: undo policy at a level change is checked dynamically by `undone` against the level-change list instead of being recorded on the event as an `undoable` flag.
 
 ## Level-entry checkpoints and Journal
 
@@ -48,7 +48,7 @@ Browser reset plays CSS death/hold/fade-out, invokes reset while hidden, waits f
 
 - [Journal tests](../../tests/journal_test.js) verify within-level undo/redo, exact checkpoint reset, both histories flushed, pristine reset, compaction restoration, transported-state recovery, and plain subscriptions
 - [Boundary tests](../../tests/undo-boundary_test.js) verify load/reload/selection baselines and preserved game records without policy decorations
-- [Actuate tests](../../tests/actuate_test.js) verify complete worlds, restored checkpoint records, short eventIds on newly recorded events, and ID preservation under direct actuation without file I/O
+- [Actuate tests](../../tests/actuate_test.js) verify complete worlds, restored level-entry records, id-less recorded events, and exact reproduction under direct actuation without file I/O
 - [Web adapter tests](../../tests/web-client_test.js) compare embedded behavior to the same shell
 - Real headless Chrome checks CSS reset, inability to undo/redo reset, new-level boundaries, ordinary history, complete level-1 play, and automatic progression; receipts live in ignored `.work/`
 

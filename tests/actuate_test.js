@@ -67,9 +67,7 @@ Deno.test("load, moves, next, prev, and reset form a foldable progression", asyn
   assertReplay(seed, game);
   const captured = transported(_.deref(game));
   _.act(game, { type: "next" });
-  const { eventId: selectedId, ...selected } = _.deref(game).events.at(-1);
-  assert(typeof selectedId === "string" && selectedId.length === 5, "Recorded selection must carry a short eventId.");
-  equal(selected, { type: "selected", details: { level: 1 } },
+  equal(_.deref(game).events.at(-1), { type: "selected", details: { level: 1 } },
     "Next must record selection, not clear history.");
   assertReplay(seed, game);
   moveOnce(game);
@@ -89,22 +87,20 @@ Deno.test("load, moves, next, prev, and reset form a foldable progression", asyn
     "Reset discards the current attempt but preserves records preceding its checkpoint.");
 });
 
-Deno.test("newly recorded events carry short ids that folding preserves", async function () {
+Deno.test("recorded events carry no ids and folding preserves them as-is", async function () {
   const seed = init({ file: "./tests/fixtures/journal.sok", from: 1, to: 2 });
   const game = sokoban(seed, load);
   await _.act(game, { type: "load" });
   moveOnce(game);
   _.act(game, { type: "next" });
   const state = _.deref(game);
-  assert(state.events.every(event => typeof event.eventId === "string" && event.eventId.length === 5),
-    "Loaded, moved, and selected records must carry 5-character eventIds.");
-  assert(new Set(state.events.map(event => event.eventId)).size === state.events.length,
-    "Recorded eventIds must be distinct within the session.");
+  assert(state.events.every(event => !("eventId" in event)),
+    "Loaded, moved, and selected records carry no event ids.");
   const restored = sokoban(transported(seed));
   for (const event of transported(state.events)) {
     _.actuate(restored, event);
   }
-  equal(_.deref(restored), state, "Replay must preserve recorded eventIds rather than restamping them.");
+  equal(_.deref(restored), state, "Direct actuation must reproduce the recorded worlds exactly.");
 });
 
 Deno.test("blocked movement and out-of-range navigation do not add events", async function () {

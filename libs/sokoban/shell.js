@@ -32,24 +32,38 @@ function trigger(self, key, options) {
   emit(self, key, options);
 }
 
-// The actuate half of IActor: fold a verified event into the Journal
-// exactly once. Stamp a short eventId on newly recorded events (directly
-// actuated events keep theirs — random ids are a shell fact, not a core
-// one), fold through pure core actuate in a single swap over the atom so
-// a reducer rejection records nothing, composing a flush onto level
-// changes (loaded/selected) so changing level clears the Journal.
-function actuate(self, event) {
-  const recorded = event.eventId == null ? { eventId: String(_.uid()), ...event } : event;
+// Commit an already-actuated world into the Journal. Core act/actuate
+// folded the transition and recorded its event inside the world; events
+// are a record, never consumed here. Swap the finished world in as the
+// new revision in a single step, composing a flush onto level changes
+// (loaded/selected) so changing level clears the Journal. An unchanged
+// world (accepted no-op) records nothing. Lifecycle notifications named
+// by the recorded event fire after the swap.
+function commit(self, current, next) {
+  if (next === current) {
+    return current;
+  }
   $.swap(self.$state, journal => {
-    const revised = _.fmap(journal, state => s.actuate(state, recorded));
-    return _.includes(levelChanges, recorded.type) ? _.flush(revised) : revised;
+    const revised = _.fmap(journal, () => next);
+    return _.includes(levelChanges, next.events.at(-1).type) ? _.flush(revised) : revised;
   });
+  const event = next.events.at(-1);
+  if (self.listeners[event.type] != null) {
+    emit(self, event.type);
+  }
   return deref(self);
 }
 
-// The load case of act(): the one effectful command. Fetch levels through
-// the adapter (like backgammon's dice roll inside act), then actuate the
-// enriched loaded event core act built, like every case.
+// The actuate half of IActor, for event-driven consumers: fold a verified
+// event through core actuate and commit the resulting world.
+function actuate(self, event) {
+  const current = deref(self);
+  return commit(self, current, s.actuate(current, event));
+}
+
+// The load effect of act(): fetch levels through the adapter (like
+// backgammon's dice roll inside act), then run the enriched command
+// through core act like every command and commit its world.
 async function load(self) {
   const adapter = self.$load;
   if (adapter == null || typeof adapter.load !== "function") {
@@ -57,10 +71,8 @@ async function load(self) {
   }
   emit(self, "load");
   const { levels } = await adapter.load(deref(self));
-  const next = s.act(deref(self), { type: "load", details: { levels } });
-  const actuated = _.actuate(self, next.events.at(-1));
-  emit(self, "loaded");
-  return actuated;
+  const current = deref(self);
+  return commit(self, current, s.act(current, { type: "load", details: { levels } }));
 }
 
 function reset(self) {
@@ -114,38 +126,15 @@ function act(self, command) {
   if (type === "reset") {
     return reset(self);
   }
-  // Each domain case follows the backgammon shape: core act validates and
-  // actuates, returning the new world (unchanged = accepted no-op); the
-  // shell then actuates the recorded event into its Journal via _.actuate.
-  switch (type) {
-    case "load":
-      return load(self);
-    case "move": {
-      const current = deref(self);
-      const next = s.act(current, command);
-      return next === current ? current : _.actuate(self, next.events.at(-1));
-    }
-    case "compact": {
-      const current = deref(self);
-      const next = s.act(current, command);
-      return next === current ? current : _.actuate(self, next.events.at(-1));
-    }
-    case "next":
-    case "prev": {
-      const current = deref(self);
-      const next = s.act(current, command);
-      if (next === current) {
-        return current;
-      }
-      const actuated = _.actuate(self, next.events.at(-1));
-      emit(self, "selected");
-      return actuated;
-    }
-    default:
-      // Core owns the command grammar and rejects unknown types.
-      s.act(deref(self), command);
-      return deref(self);
+  // The shell is command-agnostic: every domain command is understood by
+  // core act, which validates, actuates, and returns the new world
+  // (unchanged = accepted no-op; unknown types reject there). The shell
+  // only performs the load effect above, then commits the world.
+  if (type === "load") {
+    return load(self);
   }
+  const current = deref(self);
+  return commit(self, current, s.act(current, command));
 }
 
 function dispatch(self, command) {

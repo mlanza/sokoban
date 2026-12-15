@@ -808,9 +808,7 @@ The initial connection endpoint and response shape remain to be defined.
 
 Server-sent events belong to the interactive model. Their implementation is deferred with interactive clients; they are not required for the first intermittent-client slice.
 They are used to push updates from [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) to interactive clients only.
-The current [libs/sokoban/shell.js](./libs/sokoban/shell.js) emits id-less events. Adding ids there is the first implementation task.
-[libs/sokoban/shell.js](./libs/sokoban/shell.js) will assign each event a short opaque 5-character `eventId` using Atomic’s `uid` helper in [libs/atomic/core.js](./libs/atomic/core.js) (`uid` is the default instance of `uids(5)`), not a GUID.
-[bin/sokoban-daemon.js](./bin/sokoban-daemon.js) preserves that id and adds `sessionId` to the transport envelope.
+[libs/sokoban/shell.js](./libs/sokoban/shell.js) emits id-less events; recorded events carry no generated ids and are identified by position. [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) adds transport framing around each appended record: `sessionId` and a `seq` (the record's index in the session's event list), which mirrors use to deduplicate echoed frames.
 
 ### Snapshot and events
 
@@ -854,13 +852,12 @@ Later, [bin/sokoban-daemon.js](./bin/sokoban-daemon.js) pushes an event over SSE
 
 ```json
 {
-  "eventId": "x4p9a",
-  "type": "moved",
-  "details": {
-    "direction": "up",
-    "player": { "x": 2, "y": 2 }
-  },
-  "sessionId": "s7h1q8"
+  "seq": 41,
+  "sessionId": "s7h1q8",
+  "event": {
+    "type": "moved",
+    "details": { "directions": ["up"] }
+  }
 }
 ```
 
@@ -1185,7 +1182,7 @@ Concurrency is six hexadecimal characters from SHA-256 over the board's JSON rep
 
 ### Browser adapter seam
 
-The first browser seam is implemented through [Web Client Selection](./libs/sokoban/main/client-selection.js.md) and [Client Adapters](./libs/sokoban/interactive-client.js.md). `main.js` uses a common ready-state factory and Atomic protocols rather than creating its own shell. Explicit `?backend=embedded` and the default browser URL both use the existing embedded game. The daemon serves authenticated SSE streams (race-safe initial snapshot, appended-event frames, snapshot fallback for history operations), mints distinct browser/interactive identities on declared joins authorized by a valid session key, and answers local CORS preflight. The browser daemon adapter performs real attachment and writes: it mints its browser identity, attaches at the stream snapshot, mirrors live events (deduplicated by eventId) without loading a local game, and issues tracked-concurrency HTTP commands. A headless Chrome check against a spawned daemon proved daemon-mode rendering, URL apiKey stripping, browser writes landing, and daemon-side moves updating the page over SSE. The shared client was then generalized from browser client to interactive client (facade and daemon transport renamed host-generic, each host configuring its identity kind), and `client-cli -i` runs it under a terminal [TUI](./libs/sokoban/tui.js.md) — pure views plus a redraw-only shell, no animation — as a separate composition path from the intermittent CLI.
+The first browser seam is implemented through [Web Client Selection](./libs/sokoban/main/client-selection.js.md) and [Client Adapters](./libs/sokoban/interactive-client.js.md). `main.js` uses a common ready-state factory and Atomic protocols rather than creating its own shell. Explicit `?backend=embedded` and the default browser URL both use the existing embedded game. The daemon serves authenticated SSE streams (race-safe initial snapshot, appended-event frames, snapshot fallback for history operations), mints distinct browser/interactive identities on declared joins authorized by a valid session key, and answers local CORS preflight. The browser daemon adapter performs real attachment and writes: it mints its browser identity, attaches at the stream snapshot, mirrors live events (deduplicated by frame seq) without loading a local game, and issues tracked-concurrency HTTP commands. A headless Chrome check against a spawned daemon proved daemon-mode rendering, URL apiKey stripping, browser writes landing, and daemon-side moves updating the page over SSE. The shared client was then generalized from browser client to interactive client (facade and daemon transport renamed host-generic, each host configuring its identity kind), and `client-cli -i` runs it under a terminal [TUI](./libs/sokoban/tui.js.md) — pure views plus a redraw-only shell, no animation — as a separate composition path from the intermittent CLI.
 
 ### Validation and component ownership
 

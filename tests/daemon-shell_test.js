@@ -321,7 +321,7 @@ Deno.test("daemon mints browser identities, answers CORS preflight, and streams 
   const moved = await request(`/sessions/${a.sessionId}/commands`, "POST", a.apiKey, { concurrency: a.concurrency, command: move });
   assert(moved.status === 200 && moved.data.events.length === 1, "Setup move succeeds.");
   const eventFrame = await nextFrame("event");
-  assert(eventFrame.event.type === "moved" && eventFrame.event.eventId === moved.data.events[0].eventId, "Stream broadcasts the recorded event with its eventId.");
+  assert(eventFrame.event.type === "moved" && JSON.stringify(eventFrame.event) === JSON.stringify(moved.data.events[0]) && typeof eventFrame.seq === "number", "Stream broadcasts the recorded event with its seq.");
   assert(eventFrame.concurrency === moved.data.concurrency, "Event frames carry the post-event concurrency token.");
   const undone = await request(`/sessions/${a.sessionId}/commands`, "POST", a.apiKey, { concurrency: moved.data.concurrency, command: { type: "undo" } });
   assert(undone.status === 200, "Undo succeeds.");
