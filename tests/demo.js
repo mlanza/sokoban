@@ -22,9 +22,7 @@
 // levels are required.
 //
 // Pacing: --fps <n> sends n moves per second in total across the
-// active boards (the default, 4, preserves the previous behaviour:
-// a ~120 ms post-move sleep, i.e. a 250 ms start-to-start interval
-// once the intermittent CLI's spawn latency is counted).
+// active boards (the default, 10: a 100 ms start-to-start interval).
 // --fps-per-window <n> instead sends n moves per second per
 // browser window whose board is still in rotation (a solved
 // board's window, still up for its 10 s hold, is not counted), so
@@ -133,7 +131,7 @@ const fpsPerWindow = parseRate("--fps-per-window", argValue("--fps-per-window"))
 if (fps !== null && fpsPerWindow !== null) failArg("--fps and --fps-per-window are mutually exclusive; pass only one");
 const pace = fpsPerWindow !== null
   ? { label: `--fps-per-window ${fpsPerWindow}`, perWindow: fpsPerWindow }
-  : { label: `--fps ${fps ?? 4} aggregate`, aggregate: fps ?? 4 };
+  : { label: `--fps ${fps ?? 10} aggregate`, aggregate: fps ?? 10 };
 function moveIntervalMs(activeBoards, floorMs = 0) {
   const boards = Math.max(1, activeBoards);
   const totalFps = pace.perWindow ? pace.perWindow * boards : pace.aggregate;
