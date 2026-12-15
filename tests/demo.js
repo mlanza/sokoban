@@ -415,10 +415,14 @@ for (const s of sessions) {
 }
 await Deno.writeTextFile(`${DEMO_DIR}/windows.json`, JSON.stringify(windows));
 
+// Only this run's sessions must attach: an attached daemon may also hold
+// stale sessions from earlier runs whose browser clients are long gone.
+const runSessionIds = new Set(sessions.map(s => s.sessionId));
 let attached = false;
 for (let i = 0; i < 50 && !attached; i++) {
   info = await daemonInspect();
-  attached = info?.sessions?.every(s => s.clients.some(c => c.kind === "browser" && c.status === "connected"));
+  attached = info?.sessions?.filter(s => runSessionIds.has(s.sessionId)).length === runSessionIds.size
+    && [...runSessionIds].every(id => info.sessions.find(s => s.sessionId === id).clients.some(c => c.kind === "browser" && c.status === "connected"));
   if (!attached) await sleep(200);
 }
 if (!attached) throw new Error("browser windows did not attach to all four sessions");
