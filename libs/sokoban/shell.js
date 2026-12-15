@@ -1,6 +1,5 @@
 import _ from "../atomic_/core.js";
 import $ from "../atomic_/shell.js";
-import { IActor, ICompactible, IRevertible, uid } from "../atomic/core.js";
 import { act as coreAct, actuateWorld, checkpoint, solved, checkpointWorld } from "./core.js";
 
 const validTriggers = ["load", "loaded", "selected"];
@@ -37,7 +36,7 @@ function trigger(self, key, options) {
 // establishes a level-entry checkpoint. The fold happens in a single swap
 // over the atom, so a reducer rejection records nothing.
 function actuate(self, event) {
-  const recorded = event.eventId == null ? { eventId: String(uid()), ...event } : event;
+  const recorded = event.eventId == null ? { eventId: String(_.uid()), ...event } : event;
   $.swap(self.$state, journal => {
     const revised = _.fmap(journal, state => actuateWorld(state, recorded));
     return checkpoint(recorded) ? _.flush(revised) : revised;
@@ -164,9 +163,9 @@ function deref(self) {
 
 $.doto(Sokoban,
   _.implement(_.IDeref, { deref }),
-  _.implement(IActor, { act, actuate, undone, events }),
-  _.implement(ICompactible, { compact }),
-  _.implement(IRevertible, { undo, redo, undoable, redoable }),
+  _.implement(_.IActor, { act, actuate, undone, events }),
+  _.implement(_.ICompactible, { compact }),
+  _.implement(_.IRevertible, { undo, redo, undoable, redoable }),
   _.implement($.ISubscribe, { sub }),
   _.implement($.IEvented, { on, trigger }),
   _.implement($.IDispatch, { dispatch }));
