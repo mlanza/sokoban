@@ -1,6 +1,6 @@
 import _ from "../atomic_/core.js";
 import $ from "../atomic_/shell.js";
-import { actuate } from "./core.js";
+import { actuate, aggregate } from "./core.js";
 import { interactiveClient } from "./interactive-client.js";
 
 function parseEnvelope(response, fallback) {
@@ -133,8 +133,10 @@ export async function connect(config = {}, dependencies = {}) {
   if (!endpoint || !sessionId || !apiKey) {
     throw new Error("Daemon browser client requires endpoint, sessionId, and apiKey.");
   }
+  // The mirror atom holds a core Journal (via aggregate); subscribers see
+  // plain [current, prior] worlds, mapped off the Journal history pairs.
   const state = $.atom(null);
-  const history = $.hist(state);
+  const history = $.map(pair => [pair[0] == null ? null : _.deref(pair[0]), pair[1] == null ? null : _.deref(pair[1])], $.hist(state));
   let connection = null;
   // Records the mirror already holds, by position: event frames carry
   // their seq (index in the session record), so echoes of records the
@@ -144,7 +146,7 @@ export async function connect(config = {}, dependencies = {}) {
   function applySnapshot(frame) {
     concurrency = frame.concurrency ?? concurrency;
     applied = (frame.state?.events ?? []).length;
-    $.swap(state, () => frame.state);
+    $.swap(state, () => frame.state == null ? null : aggregate(frame.state));
   }
   async function resync() {
     if (connection?.snapshot == null) return;
@@ -203,7 +205,7 @@ export async function connect(config = {}, dependencies = {}) {
   return interactiveClient({
     backend: "daemon",
     capabilities: connection.sendCommand == null ? [] : ["move", "next", "prev", "reset", "undo", "redo"],
-    read: () => _.deref(state),
+    read: () => { const journal = _.deref(state); return journal == null ? null : _.deref(journal); },
     subscribe: observer => $.sub(history, observer),
     perform,
     close: async () => {

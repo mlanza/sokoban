@@ -417,12 +417,14 @@ function selectWorld(state, level) {
   return { ...state, ...selected, moves: 0 };
 }
 
-// The actuate half of the actor pair, and the single fold for every world
-// event: loaded/selected establish a level's board, moved advances the
-// active board, compacted drops top-level collections. Each realization is
-// pulled together here; board stepping stays private (applyMove). Folds the
-// event into a new world and appends it to the world's record.
-export function actuate(state, event) {
+// Actuate over the Journal (the IActor actuate): the single fold pulling
+// every event realization together — loaded/selected establish a level's
+// board, moved advances the active board, compacted drops top-level
+// collections (board stepping stays private, applyMove). Folds the event
+// into the current world, appends it to the world's record, fmaps the
+// result in as the new Journal revision, and flushes on level changes.
+export function actuate(journal, event) {
+  const state = _.deref(journal);
   let next;
   switch (event.type) {
     case "loaded":
@@ -457,27 +459,59 @@ export function actuate(state, event) {
     default:
       throw new Error(`Unsupported world event: ${event.type}`);
   }
-  return { ...next, events: (state.events ?? []).concat([event]) };
+  next = { ...next, events: (state.events ?? []).concat([event]) };
+  const revised = _.fmap(journal, () => next);
+  return _.includes(levelChanges, event.type) ? _.flush(revised) : revised;
 }
 
-// The act half of the actor pair, pure apart from throwing on rejection,
-// like backgammon's act: validate a command against the current world,
-// translate it into its past-tense event, and actuate it — each case ends
-// by calling actuate and returning the new world. An accepted no-op
-// returns the world unchanged (same value). Folding recorded events
-// never reruns act. Effects arrive as facts in the command (load carries
-// adapter-supplied levels), so the core performs no I/O. Meta-commands
-// (undo/redo/reset) are Journal operations, not domain commands, and are
-// rejected here.
-export function act(state, command) {
+// Level-change events seal history: actuating one flushes the Journal to
+// the new world, and undo refuses to reverse past one. Policy lives here,
+// beside the rules — the fold composition is fmap, then flush on seal.
+const levelChanges = ["loaded", "selected"];
+
+// The aggregate is the Journal itself — the one extra layer, holding the
+// current world plus its meta-history. No wrapper container: commands —
+// undo/redo/reset included — are sent into act over the Journal, and the
+// shell only swaps Journals through it.
+export function aggregate(seed) {
+  return _.journal(seed);
+}
+
+function undoable(journal) {
+  const type = _.deref(journal).events?.at(-1)?.type;
+  return _.undoable(journal) && !_.includes(levelChanges, type);
+}
+
+// The act half of the actor pair over the Journal, pure apart from
+// throwing on rejection, like backgammon's act: validate a command
+// against the current world, translate it into its past-tense event, and
+// fold it (each domain case ends by calling actuate); undo/redo/reset are
+// ordinary commands here, guarded by the Journal predicates and folded
+// as cursor moves/flush. An accepted no-op returns the Journal unchanged.
+// Effects arrive as facts in the command (load carries adapter-supplied
+// levels), so the core performs no I/O.
+export function act(journal, command) {
   const { type, details } = command ?? {};
+  const state = _.deref(journal);
   switch (type) {
+    case "undo":
+      if (!undoable(journal)) {
+        throw new RangeError("Nothing to undo.");
+      }
+      return _.undo(journal);
+    case "redo":
+      if (!_.redoable(journal)) {
+        throw new RangeError("Nothing to redo.");
+      }
+      return _.redo(journal);
+    case "reset":
+      return _.comp(_.flush, _.revert)(journal);
     case "load": {
       const levels = details?.levels;
       if (levels == null) {
         throw new Error("Load requires levels.");
       }
-      return actuate(state, { type: "loaded", details: { levels } });
+      return actuate(journal, { type: "loaded", details: { levels } });
     }
     case "move": {
       // Moves always carry directions, an array even for a single step.
@@ -499,25 +533,25 @@ export function act(state, command) {
         const next = applyMove(board, direction);
         if (next === board) {
           if (directions.length > 1) throw new RangeError("Move made no change.");
-          return state;
+          return journal;
         }
         board = next;
       }
-      return actuate(state, { type: "moved", details: { directions: [...directions] } });
+      return actuate(journal, { type: "moved", details: { directions: [...directions] } });
     }
     case "next":
     case "prev": {
       const level = state.level + (type === "next" ? 1 : -1);
       if (selection(state, level) == null) {
-        return state;
+        return journal;
       }
-      return actuate(state, { type: "selected", details: { level } });
+      return actuate(journal, { type: "selected", details: { level } });
     }
     case "compact":
       if (!["source", "levels", "prev", "next"].some(key => key in state)) {
-        return state;
+        return journal;
       }
-      return actuate(state, { type: "compacted" });
+      return actuate(journal, { type: "compacted" });
     default:
       throw new Error(`Invalid command: ${type}`);
   }

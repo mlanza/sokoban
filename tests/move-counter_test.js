@@ -1,6 +1,6 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { actuate, init } from "../libs/sokoban/core.js";
+import { actuate, aggregate, init } from "../libs/sokoban/core.js";
 import { sokoban } from "../libs/sokoban/shell.js";
 import load from "../libs/sokoban/load.js";
 
@@ -28,7 +28,7 @@ Deno.test("world move counter increments successful movement and follows Journal
   $.dispatch(game, { type: "move", details: { directions: ["up"] } });
   $.dispatch(game, { type: "next" });
   assert(_.deref(game).moves === 0, "A new level starts a zero counter.");
-  assert(JSON.stringify(moved.events.reduce(actuate, seed)) === JSON.stringify(moved), "Folding the records reproduces the stored counter with the rest of the world.");
+  assert(JSON.stringify(_.deref(moved.events.reduce(actuate, aggregate(seed)))) === JSON.stringify(moved), "Folding the records reproduces the stored counter with the rest of the world.");
 });
 
 Deno.test("plural move increments the counter by the sum of its steps", async () => {
@@ -39,10 +39,10 @@ Deno.test("plural move increments the counter by the sum of its steps", async ()
   $.dispatch(game, { type: "move", details: { directions: ["up", "right"] } });
   const moved = _.deref(game);
   assert(moved.moves === 2, "One realized plural event counts each direction once.");
-  assert(JSON.stringify(moved.events.reduce(actuate, seed)) === JSON.stringify(moved), "Folding reproduces the summed counter from the one plural event.");
+  assert(JSON.stringify(_.deref(moved.events.reduce(actuate, aggregate(seed)))) === JSON.stringify(moved), "Folding reproduces the summed counter from the one plural event.");
   $.dispatch(game, { type: "undo" });
   assert(_.deref(game).moves === 0, "Undoing the one plural event restores the prior counter.");
-  const next = actuate({ ...loaded, moves: 37, events: [] }, { type: "moved", details: { directions: ["up", "right"] } });
+  const next = _.deref(actuate(aggregate({ ...loaded, moves: 37, events: [] }), { type: "moved", details: { directions: ["up", "right"] } }));
   assert(next.moves === 39, "Direct plural actuation sums its steps from the stored value.");
 });
 
@@ -50,6 +50,6 @@ Deno.test("counter is incremented from its stored value, never recomputed from h
   const game = sokoban(init({ file: "./tests/fixtures/journal.sok" }), load);
   await $.dispatch(game, { type: "load" });
   const world = { ..._.deref(game), moves: 37, events: [] };
-  const next = actuate(world, { type: "moved", details: { directions: ["up"] } });
+  const next = _.deref(actuate(aggregate(world), { type: "moved", details: { directions: ["up"] } }));
   assert(next.moves === 38 && world.moves === 37, "Increment the existing counter without reading event history or mutating input.");
 });

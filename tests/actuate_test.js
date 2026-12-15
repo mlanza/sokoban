@@ -1,6 +1,6 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { actuate, init, moves, levelAt } from "../libs/sokoban/core.js";
+import { actuate, aggregate, init, moves, levelAt } from "../libs/sokoban/core.js";
 import load from "../libs/sokoban/load.js";
 import { sokoban } from "../libs/sokoban/shell.js";
 
@@ -20,7 +20,7 @@ function transported(value) {
 
 function assertReplay(seed, game) {
   const state = _.deref(game);
-  equal(transported(state.events).reduce(actuate, transported(seed)), state,
+  equal(_.deref(transported(state.events).reduce(actuate, aggregate(transported(seed)))), state,
     "Seed plus serialized events must reproduce the complete world.");
   assert(!("initial" in state), "World state must not keep an initial board.");
 }
@@ -76,7 +76,7 @@ Deno.test("load, moves, next, prev, and reset form a foldable progression", asyn
   equal(_.deref(game).board, levelAt(_.deref(game).levels, 0), "Reset must restore from levels.");
   assertReplay(seed, game);
   const state = _.deref(game);
-  equal(transported(state.events.slice(captured.events.length)).reduce(actuate, captured), state,
+  equal(_.deref(transported(state.events.slice(captured.events.length)).reduce(actuate, aggregate(captured))), state,
     "Later captured state plus subsequent events must reproduce the world.");
   equal(state.events.map(event => event.type),
     ["loaded", "moved", "selected", "moved", "selected"],
@@ -92,7 +92,7 @@ Deno.test("recorded events carry no ids and folding preserves them as-is", async
   const state = _.deref(game);
   assert(state.events.every(event => !("eventId" in event)),
     "Loaded, moved, and selected records carry no event ids.");
-  equal(transported(state.events).reduce(actuate, transported(seed)), state,
+  equal(_.deref(transported(state.events).reduce(actuate, aggregate(transported(seed)))), state,
     "Folding the records must reproduce the recorded world exactly.");
 });
 

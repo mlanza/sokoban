@@ -5,10 +5,10 @@ Responsibilities, specification, design decisions, validation, and remaining dev
 ## Responsibilities and boundaries
 
 The functional core is the home of the application's domain logic. All of its functions must be pure: given the same input data, they produce the same result without observable side effects or mutation of caller-owned data.
-It defines game data, tile semantics, movement rules, level selection, reset behavior, domain validation, and state-inspecting queries. Domain logic is married to the `act`/`actuate` pair — the whole actor surface: `act(state, command)` validates a command against the current world, translates it into its past-tense event, and actuates it — each case ends by calling `actuate` and returning the new world (the unchanged world for an accepted no-op) — and `actuate(state, event)` is the single fold realizing every world event into a new world and recording it. There is no separate replay API; folding a record sequence is `events.reduce(actuate, seed)` at the call site. Domain algorithms may live in focused pure helpers, such as [solve.js](./solve.js), which the core exposes through its public surface.
+It defines game data, tile semantics, movement rules, level selection, reset behavior, domain validation, and state-inspecting queries. Domain logic is married to the `act`/`actuate` pair — the whole actor surface: `act(journal, command)` validates against the current world, translates into its past-tense event, and actuates it over the Journal — each domain case ends by calling `actuate` (fmap the world realization in, flush on level change) and returning the new Journal (unchanged for an accepted no-op), while undo/redo/reset fold as cursor moves. `actuate(journal, event)` is the single fold pulling every event realization together into the current world and recording it. There is no separate replay API; folding a record sequence is `_.deref(events.reduce(actuate, aggregate(seed)))` at the call site. Domain algorithms may live in focused pure helpers, such as [solve.js](./solve.js), which the core exposes through its public surface.
 
 The atom contains the application's world state. The core is the layer of logic that makes changing that state possible: it receives ordinary data and computes the replacement world value. The [shell](./shell.js.md) owns the atom and performs the swap; the core never owns, dereferences, or updates an atom.
-The shell's private Journal does not change this boundary. The shell maps a pure world transformation over Journal, while the core sees only the current world data and an event.
+The core also owns reversibility: the aggregate *is* an Atomic Journal holding the current world (`aggregate(seed)` is `_.journal(seed)` — no wrapper type), and core `act` folds commands — undo/redo/reset included — over that Journal. The shell's atom contains the Journal opaquely and swaps only through core `act`; `_.deref(journal)` is the current world.
 
 The core has no DOM, browser state, file reading, network access, process wiring, or event-listener dispatch. Random identifiers and timestamps must not be generated here; any such facts needed by a domain transformation must arrive as input data.
 Source loading belongs to the injected [load adapter](./load.js). Browser rendering belongs to [main.js](../../main.js), CLI I/O to [sokoban.js](../../bin/sokoban.js) following [[Atomic CLIs]], and mutable coordination/history to [shell.js](./shell.js).
@@ -32,20 +32,20 @@ Snapshots, HTTP envelopes, concurrency tokens, and client identity are transport
 
 ### World reduction
 
-`actuate(world, event)` is the one fold for every world event; board stepping (whether the worker can walk or push a crate, preserving the board when blocked) is private machinery inside the `moved` realization. It does not own Journal or notifications. `actuate` computes a new world and appends the supplied event to its record:
+`actuate(journal, event)` is the one fold for every world event; board stepping (whether the worker can walk or push a crate, preserving the board when blocked) is private machinery inside the `moved` realization. It does not own notifications. `actuate` realizes the event into the current world, appends it to the world's record, fmaps the result in as the new Journal revision, and flushes on level changes:
 
 - `loaded` installs parsed levels and establishes the configured level's board
 - `selected` changes the selected level and establishes its starting board
 - `moved` advances the active board
-- Historical `resetted` records restore the selected level's starting board from levels for compatibility; new shell resets rewind to the Journal checkpoint rather than producing this event
+- Historical `resetted` records restore the selected level's starting board from levels for compatibility; the core `reset` command instead rewinds the Journal to its oldest revision rather than producing this event
 - `compacted` removes the top-level source/level/navigation fields while preserving the event record
 
-`act` owns command intent: moves always carry `details.directions` as an array (often of one; there is no singular form), and `act` trial-composes them against the board reducer (any blocked step rejects a multi-step move whole; a single blocked step is an accepted no-op), decides navigation/compaction no-ops, and rejects unknown commands. `moved` events mirror that array shape. Meta-commands (`undo`/`redo`/`reset`) are Journal operations, not domain commands, and `act` rejects them. Effects arrive as facts inside the command — `load` carries adapter-supplied `levels` — so `act` is pure apart from throwing on rejection.
+`act` owns command intent: moves always carry `details.directions` as an array (often of one; there is no singular form), and `act` trial-composes them against the board reducer (any blocked step rejects a multi-step move whole; a single blocked step is an accepted no-op), decides navigation/compaction no-ops, and rejects unknown commands. `moved` events mirror that array shape. `act` over the Journal also owns reversibility: `undo`/`redo`/`reset` are ordinary commands there, guarded by the Journal predicates (unavailable history throws `RangeError`), and actuating a level change (`loaded`/`selected`) flushes the Journal onto the new world — the seal undo cannot cross. That policy lives in the core fold, not the shell. Effects arrive as facts inside the command — `load` carries adapter-supplied `levels` — so `act` is pure apart from throwing on rejection.
 Invalid domain inputs can be rejected by the pure functions without modifying their inputs. Error-to-HTTP or CLI-output translation belongs outside the core.
 
 ### Folding records
 
-Any sequence of recorded events folds through `actuate` (`events.reduce(actuate, seed)`); there is no dedicated replay function. The seed can be the original initialized world or a later captured world followed by only its subsequent events. The invariant is that a seed plus its subsequent perfect event records reproduces the complete resulting world, including its event record, without file access.
+Any sequence of recorded events folds through `actuate` over the Journal (`_.deref(events.reduce(actuate, aggregate(seed)))`); there is no dedicated replay function. The seed can be the original initialized world or a later captured world followed by only its subsequent events. The invariant is that a seed plus its subsequent perfect event records reproduces the complete resulting world, including its event record, without file access.
 Events are not filtered or rewritten to make folding convenient. They contain the facts necessary to reproduce their transitions. Journal reset restores an earlier world together with its matching event record; it does not append a forward reset event.
 
 
@@ -67,7 +67,7 @@ Queries return facts or possible command descriptions; returning a command descr
 - Parsed levels are recorded in `loaded`, so folding records needs neither the source file nor a catalog service
 - Loaded levels replace the redundant `initial` board and support reset and navigation consistently
 - Navigation preserves progression instead of clearing earlier events
-- Undo/redo belong to the shell's Journal, not to domain-event reduction; restored worlds still obey the folding invariant
+- Undo/redo/reset belong to the core Journal, folded as commands by `act`; restored worlds still obey the folding invariant. The shell never reads Journal internals
 - Purity is about observable behavior: temporary local working data is acceptable, but caller-owned inputs must remain unchanged
 
 ## Validation

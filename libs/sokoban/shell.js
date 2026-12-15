@@ -3,15 +3,13 @@ import $ from "../atomic_/shell.js";
 import * as s from "./core.js";
 
 const validTriggers = ["load", "loaded", "selected"];
-// Level-change events: actuating one clears the Journal to the new world,
-// and undo refuses to reverse past one.
-const levelChanges = ["loaded", "selected"];
 
 function Sokoban(seed, load = null) {
-  // The seed world is the Journal's sole initial revision: a transported
-  // world starts at its floor, so undo cannot cross construction and there
-  // is no earlier revision (or selection) to revert to.
-  this.$state = $.atom(_.journal(seed));
+  // The atom holds the Journal produced by the core aggregate factory;
+  // the shell never operates on it directly. A transported seed starts
+  // at its sole-revision floor, so undo cannot cross construction and
+  // there is no earlier revision to revert to.
+  this.$state = $.atom(s.aggregate(seed));
   this.$load = load;
   this.$world = $.map(_.deref, this.$state);
   this.$hist = $.hist(this.$world);
@@ -32,31 +30,16 @@ function trigger(self, key, options) {
   emit(self, key, options);
 }
 
-// Commit an already-actuated world into the Journal. Core act/actuate
-// folded the transition and recorded its event inside the world; events
-// are a record, never consumed here. Swap the finished world in as the
-// new revision in a single step, composing a flush onto level changes
-// (loaded/selected) so changing level clears the Journal. An unchanged
-// world (accepted no-op) records nothing. Lifecycle notifications named
-// by the recorded event fire after the swap.
-function commit(self, current, next) {
-  if (next === current) {
-    return current;
-  }
-  $.swap(self.$state, journal => {
-    const revised = _.fmap(journal, () => next);
-    return _.includes(levelChanges, next.events.at(-1).type) ? _.flush(revised) : revised;
-  });
-  const event = next.events.at(-1);
-  if (self.listeners[event.type] != null) {
-    emit(self, event.type);
-  }
-  return deref(self);
+// Swap one command through core act over the Journal. The shell never
+// touches the Journal inside: undo/redo/reset, guards, and the
+// level-change flush are all core act cases.
+function applyCommand(self, command) {
+  $.swap(self.$state, world => s.act(world, command));
 }
 
 // The load effect of dispatch(): fetch levels through the adapter (like
-// backgammon's dice roll inside act), then run the enriched command
-// through core act like every command and commit its world.
+// backgammon's dice roll inside act), then swap the enriched command
+// through core act like every command.
 async function load(self) {
   const adapter = self.$load;
   if (adapter == null || typeof adapter.load !== "function") {
@@ -64,68 +47,28 @@ async function load(self) {
   }
   emit(self, "load");
   const { levels } = await adapter.load(deref(self));
-  const current = deref(self);
-  commit(self, current, s.act(current, { type: "load", details: { levels } }));
+  applyCommand(self, { type: "load", details: { levels } });
+  emit(self, "loaded");
 }
-
-function reset(self) {
-  // Restart the attempt, including its event record; no undoable reset event.
-  $.swap(self.$state, _.comp(_.flush, _.revert));
-  emit(self, "reset");
-  return deref(self);
-}
-
-function undoable(self) {
-  const journal = _.deref(self.$state);
-  const event = _.deref(journal).events?.at(-1);
-  return _.undoable(journal) && undone(self, event);
-}
-
-function redoable(self) {
-  return _.redoable(_.deref(self.$state));
-}
-
-function undo(self) {
-  if (!undoable(self)) {
-    throw new RangeError("Nothing to undo.");
-  }
-  $.swap(self.$state, _.undo);
-  return deref(self);
-}
-
-function redo(self) {
-  if (!redoable(self)) {
-    throw new RangeError("Nothing to redo.");
-  }
-  $.swap(self.$state, _.redo);
-  return deref(self);
-}
-
-const metactls = {undo, redo, reset, load};
 
 // The shell's client protocol: receive a command and apply it. No state
 // is returned — callers read the new world with _.deref (the load case is
 // async, so its promise signals completion). Dispatch is command-agnostic:
-// meta-commands operate on the Journal itself (undo/redo move its cursor,
-// reset restarts the attempt — undo is a command, not a protocol verb
-// exposed here); every domain command is understood by core act, which
-// validates, actuates, and returns the new world (unchanged = accepted
-// no-op; unknown types reject there). The shell only performs the load
-// effect, then commits the world.
+// every command — undo/redo/reset included — is understood by core act;
+// the shell only performs the load effect and fires lifecycle
+// notifications (selected from the records the command appended, reset
+// because reset records no event).
 function dispatch(self, command) {
-  const { type } = command;
-  const action = _.get(metactls, type);
-  if (action){
-    action(self);
-    return;
+  if (command.type === "load") {
+    return load(self);
   }
-  const current = deref(self);
-  commit(self, current, s.act(current, command));
-}
-
-function undone(self, event) {
-  // A level change is a history boundary; policy is checked dynamically, not recorded.
-  return event != null && !_.includes(levelChanges, event.type);
+  const before = _.deref(self).events.length;
+  applyCommand(self, command);
+  if (command.type === "reset") {
+    emit(self, "reset");
+  } else if (_.deref(self).events.slice(before).some(event => event.type === "selected")) {
+    emit(self, "selected");
+  }
 }
 
 function on(self, key, callback) {
