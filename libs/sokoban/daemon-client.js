@@ -205,7 +205,7 @@ export async function connect(config = {}, dependencies = {}) {
     capabilities: connection.sendCommand == null ? [] : ["move", "next", "prev", "reset", "undo", "redo"],
     read: () => _.deref(state),
     subscribe: observer => $.sub(history, observer),
-    act: perform,
+    perform,
     close: async () => {
       if (pingTimer != null) clearInterval(pingTimer);
       await connection.close?.();

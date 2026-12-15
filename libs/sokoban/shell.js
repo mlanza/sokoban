@@ -54,14 +54,7 @@ function commit(self, current, next) {
   return deref(self);
 }
 
-// The actuate half of IActor, for event-driven consumers: fold a verified
-// event through core actuate and commit the resulting world.
-function actuate(self, event) {
-  const current = deref(self);
-  return commit(self, current, s.actuate(current, event));
-}
-
-// The load effect of act(): fetch levels through the adapter (like
+// The load effect of dispatch(): fetch levels through the adapter (like
 // backgammon's dice roll inside act), then run the enriched command
 // through core act like every command and commit its world.
 async function load(self) {
@@ -72,7 +65,7 @@ async function load(self) {
   emit(self, "load");
   const { levels } = await adapter.load(deref(self));
   const current = deref(self);
-  return commit(self, current, s.act(current, { type: "load", details: { levels } }));
+  commit(self, current, s.act(current, { type: "load", details: { levels } }));
 }
 
 function reset(self) {
@@ -82,14 +75,10 @@ function reset(self) {
   return deref(self);
 }
 
-function compact(self) {
-  return _.act(self, { type: "compact" });
-}
-
 function undoable(self) {
   const journal = _.deref(self.$state);
   const event = _.deref(journal).events?.at(-1);
-  return _.undoable(journal) && _.undone(self, event);
+  return _.undoable(journal) && undone(self, event);
 }
 
 function redoable(self) {
@@ -112,37 +101,34 @@ function redo(self) {
   return deref(self);
 }
 
-function act(self, command) {
+// The shell's client protocol: receive a command and apply it. No state
+// is returned — callers read the new world with _.deref (the load case is
+// async, so its promise signals completion). Dispatch is command-agnostic:
+// meta-commands operate on the Journal itself (undo/redo move its cursor,
+// reset restarts the attempt — undo is a command, not a protocol verb
+// exposed here); every domain command is understood by core act, which
+// validates, actuates, and returns the new world (unchanged = accepted
+// no-op; unknown types reject there). The shell only performs the load
+// effect, then commits the world.
+function dispatch(self, command) {
   const { type } = command;
-  // Meta commands operate on the Journal itself and record no game event:
-  // undo/redo move its cursor, reset restarts the attempt. They go through
-  // their public protocol verbs where one exists.
   if (type === "undo") {
-    return _.undo(self);
+    undo(self);
+    return;
   }
   if (type === "redo") {
-    return _.redo(self);
+    redo(self);
+    return;
   }
   if (type === "reset") {
-    return reset(self);
+    reset(self);
+    return;
   }
-  // The shell is command-agnostic: every domain command is understood by
-  // core act, which validates, actuates, and returns the new world
-  // (unchanged = accepted no-op; unknown types reject there). The shell
-  // only performs the load effect above, then commits the world.
   if (type === "load") {
     return load(self);
   }
   const current = deref(self);
-  return commit(self, current, s.act(current, command));
-}
-
-function dispatch(self, command) {
-  return _.act(self, command);
-}
-
-function events(self) {
-  return _.toArray(deref(self).events);
+  commit(self, current, s.act(current, command));
 }
 
 function undone(self, event) {
@@ -167,11 +153,11 @@ function deref(self) {
   return _.deref(_.deref(self.$state));
 }
 
+// Client surface only. IActor/ICompactible/IRevertible are used internally
+// (core act/actuate over pure worlds; Journal undo/redo/flush) and are not
+// exposed: commands arrive via dispatch, state leaves via deref.
 $.doto(Sokoban,
   _.implement(_.IDeref, { deref }),
-  _.implement(_.IActor, { act, actuate, undone, events }),
-  _.implement(_.ICompactible, { compact }),
-  _.implement(_.IRevertible, { undo, redo, undoable, redoable }),
   _.implement($.ISubscribe, { sub }),
   _.implement($.IEvented, { on, trigger }),
   _.implement($.IDispatch, { dispatch }));

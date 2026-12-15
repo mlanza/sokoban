@@ -13,6 +13,6 @@ export async function connect(config = {}, dependencies = {}) {
     capabilities: ["load", "move", "reset", "next", "prev", "compact", "undo", "redo"],
     read: () => _.deref(game),
     subscribe: observer => $.sub(game, observer),
-    act: command => $.dispatch(game, command),
+    perform: command => $.dispatch(game, command),
   });
 }
