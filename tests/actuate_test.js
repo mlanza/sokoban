@@ -1,6 +1,6 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { init, replayWorld, moves, levelAt } from "../libs/sokoban/core.js";
+import { actuate, init, moves, levelAt } from "../libs/sokoban/core.js";
 import load from "../libs/sokoban/load.js";
 import { sokoban } from "../libs/sokoban/shell.js";
 
@@ -20,7 +20,7 @@ function transported(value) {
 
 function assertReplay(seed, game) {
   const state = _.deref(game);
-  equal(replayWorld(transported(seed), transported(state.events)), state,
+  equal(transported(state.events).reduce(actuate, transported(seed)), state,
     "Seed plus serialized events must reproduce the complete world.");
   assert(!("initial" in state), "World state must not keep an initial board.");
 }
@@ -55,10 +55,10 @@ Deno.test("load records levels and establishes the selected board in one event",
   // Component event actuation has no adapter or file reader.
   const restored = sokoban(transported(seed));
   _.actuate(restored, transported(event));
-  equal(_.deref(restored), state, "Component and replay must use the same reduction.");
+  equal(_.deref(restored), state, "Component and direct folding must use the same reduction.");
 });
 
-Deno.test("load, moves, next, prev, and reset form a replayable progression", async function () {
+Deno.test("load, moves, next, prev, and reset form a foldable progression", async function () {
   const seed = init({ file: "./tests/fixtures/journal.sok", from: 1, to: 2 });
   const game = sokoban(seed, load);
   await _.act(game, { type: "load" });
@@ -82,14 +82,14 @@ Deno.test("load, moves, next, prev, and reset form a replayable progression", as
   equal(_.deref(game).board, levelAt(_.deref(game).levels, 0), "Reset must restore from levels.");
   assertReplay(seed, game);
   const state = _.deref(game);
-  equal(replayWorld(captured, transported(state.events.slice(captured.events.length))), state,
+  equal(transported(state.events.slice(captured.events.length)).reduce(actuate, captured), state,
     "Later captured state plus subsequent events must reproduce the world.");
   equal(state.events.map(event => event.type),
     ["loaded", "moved", "selected", "moved", "selected"],
     "Reset discards the current attempt but preserves records preceding its checkpoint.");
 });
 
-Deno.test("newly recorded events carry short ids that replay preserves", async function () {
+Deno.test("newly recorded events carry short ids that folding preserves", async function () {
   const seed = init({ file: "./tests/fixtures/journal.sok", from: 1, to: 2 });
   const game = sokoban(seed, load);
   await _.act(game, { type: "load" });

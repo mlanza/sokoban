@@ -533,13 +533,6 @@ export function act(state, command) {
   }
 }
 
-// Transitional aliases; removed once callers fold through actuate directly.
-export const actuateWorld = actuate;
-
-export function replayWorld(seed, events = []) {
-  return events.reduce(actuate, seed);
-}
-
 // Rehydrate a level-entry baseline from a transported world, not Journal data.
 export function checkpointWorld(state) {
   const records = state?.events ?? [];
@@ -557,10 +550,6 @@ export function checkpointWorld(state) {
     events: [],
   };
   return records.slice(0, boundary + 1).reduce(actuate, seed);
-}
-
-export function replay(seed, events = []) {
-  return replayWorld(seed, events);
 }
 
 function walkTiles(state) {

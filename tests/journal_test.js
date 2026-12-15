@@ -1,6 +1,6 @@
 import _ from "../libs/atomic_/core.js";
 import $ from "../libs/atomic_/shell.js";
-import { init, moves, replayWorld } from "../libs/sokoban/core.js";
+import { actuate, init, moves } from "../libs/sokoban/core.js";
 import load from "../libs/sokoban/load.js";
 import { sokoban } from "../libs/sokoban/shell.js";
 
@@ -16,7 +16,7 @@ function moveOnce(game) {
   _.act(game, command);
 }
 function assertReplay(seed, state) {
-  assert(JSON.stringify(replayWorld(seed, state.events)) === JSON.stringify(state), "Checkpoint worlds must retain their corresponding replayable records.");
+  assert(JSON.stringify(state.events.reduce(actuate, seed)) === JSON.stringify(state), "Checkpoint worlds must retain records that fold back to them.");
   assert(!(state instanceof _.Journal) && !("history" in state), "Journal must not leak.");
 }
 
