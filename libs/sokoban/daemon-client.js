@@ -167,17 +167,25 @@ export async function connect(config = {}, dependencies = {}) {
     if (envelope.data?.state != null) {
       applySnapshot({ state: envelope.data.state, concurrency: envelope.data.concurrency });
     } else if (Array.isArray(envelope.data?.events)) {
-      for (const event of envelope.data.events) applyEvent(event);
+      for (const event of envelope.data.events) applyEvent(event, { concurrency: envelope.data.concurrency });
       concurrency = envelope.data.concurrency ?? concurrency;
     }
   }
   function applyEvent(event, frame = null) {
-    if (frame?.concurrency != null) concurrency = frame.concurrency;
     const seq = frame?.seq;
     if (seq != null && seq < applied) return;
     if (seq != null && seq > applied) {
       void resync();
       return;
+    }
+    // Seq-less frames (daemons predating seq framing): an echo of the last
+    // applied record arrives carrying the concurrency token already
+    // applied. Identical consecutive records are safe — each carries a
+    // fresh token.
+    if (seq == null && frame?.concurrency != null && frame.concurrency === concurrency) {
+      const journal = _.deref(state);
+      const last = journal == null ? null : _.deref(journal).events.at(-1);
+      if (last != null && JSON.stringify(last) === JSON.stringify(event)) return;
     }
     try {
       $.swap(state, current => actuate(current, event));
@@ -185,6 +193,7 @@ export async function connect(config = {}, dependencies = {}) {
     } catch {
       void resync();
     }
+    if (frame?.concurrency != null) concurrency = frame.concurrency;
   }
   const transport = dependencies.transport ?? {
     connect: (daemon, handlers) => realConnect(daemon, handlers, dependencies.fetcher ?? fetch),

@@ -211,7 +211,9 @@ Deno.test("daemon adapter writes through HTTP with tracked concurrency and adopt
   assert(commands[0].concurrency === "tok0" && commands[0].command.type === "move", "First write sends the tracked concurrency token.");
   equal(_.deref(client).events.at(-1), writeEvent, "Write response events apply to the mirror.");
   const echoed = _.deref(client);
-  streamController.enqueue(frame({ kind: "event", sessionId: "s1", event: writeEvent, seq: world.events.length, concurrency: "tok1" }));
+  // Seq-less echo frame (older daemon): same concurrency token + same
+  // record as just applied via the write response must still dedupe.
+  streamController.enqueue(frame({ kind: "event", sessionId: "s1", event: writeEvent, concurrency: "tok1" }));
   await new Promise(resolve => setTimeout(resolve, 25));
   assert(_.deref(client) === echoed, "SSE echo of the client's own event is deduplicated.");
   mode = "meta";
