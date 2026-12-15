@@ -49,14 +49,9 @@ function actuate(self, event) {
   return deref(self);
 }
 
-// Issue a domain command: core act() validates it against the current
-// world and returns its event, or null for an accepted no-op. Accepted
-// events go through the public actuate protocol; no-ops record nothing.
-function issue(self, command) {
-  const event = s.act(deref(self), command);
-  return event == null ? deref(self) : _.actuate(self, event);
-}
-
+// The load case of act(): the one effectful command. Fetch levels through
+// the adapter (like backgammon's dice roll inside act), then actuate the
+// enriched loaded event through the same core act path as every case.
 async function load(self) {
   const adapter = self.$load;
   if (adapter == null || typeof adapter.load !== "function") {
@@ -64,7 +59,7 @@ async function load(self) {
   }
   emit(self, "load");
   const { levels } = await adapter.load(deref(self));
-  const actuated = issue(self, { type: "load", details: { levels } });
+  const actuated = _.actuate(self, s.act(deref(self), { type: "load", details: { levels } }));
   emit(self, "loaded");
   return actuated;
 }
@@ -77,7 +72,7 @@ function reset(self) {
 }
 
 function compact(self) {
-  return issue(self, { type: "compact" });
+  return _.act(self, { type: "compact" });
 }
 
 function undoable(self) {
@@ -120,20 +115,35 @@ function act(self, command) {
   if (type === "reset") {
     return reset(self);
   }
-  // Load is the one effectful command: fetch levels through the adapter,
-  // then issue the enriched command through the same core act path.
-  if (type === "load") {
-    return load(self);
-  }
-  if (type === "next" || type === "prev") {
-    const before = deref(self);
-    const actuated = issue(self, command);
-    if (actuated !== before) {
-      emit(self, "selected");
+  // Each domain case follows the backgammon shape: core act validates
+  // against the current world and builds the event (null = accepted
+  // no-op, nothing recorded); an accepted event is actuated.
+  switch (type) {
+    case "load":
+      return load(self);
+    case "move": {
+      const event = s.act(deref(self), command);
+      return event == null ? deref(self) : _.actuate(self, event);
     }
-    return actuated;
+    case "compact": {
+      const event = s.act(deref(self), command);
+      return event == null ? deref(self) : _.actuate(self, event);
+    }
+    case "next":
+    case "prev": {
+      const event = s.act(deref(self), command);
+      if (event == null) {
+        return deref(self);
+      }
+      const actuated = _.actuate(self, event);
+      emit(self, "selected");
+      return actuated;
+    }
+    default:
+      // Core owns the command grammar and rejects unknown types.
+      s.act(deref(self), command);
+      return deref(self);
   }
-  return issue(self, command);
 }
 
 function dispatch(self, command) {
