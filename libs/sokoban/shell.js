@@ -1,25 +1,14 @@
 import _ from "../atomic_/core.js";
 import $ from "../atomic_/shell.js";
 import { IActor, ICompactible, IRevertible, uid } from "../atomic/core.js";
-import { up, down, right, left, actuate as applyEvent, actuateWorld, selection, solved, checkpointWorld } from "./core.js";
+import { act as coreAct, actuateWorld, checkpoint, solved, checkpointWorld } from "./core.js";
 
-const moveByDirection = { up, down, right, left };
 const validTriggers = ["load", "loaded", "selected"];
-// Event commands: act() validates each, builds its event, and actuates it.
-const validCommands = ["load", "move", "compact", "next", "prev"];
-// Level-entry events establish a Journal checkpoint: actuating one flushes
-// history to the new world, and undone() refuses to reverse past one.
-// This list is the single source for both policies.
-const checkpointTypes = ["loaded", "selected"];
-
-function checkpoint(event) {
-  return event != null && _.includes(checkpointTypes, event.type);
-}
 
 function Sokoban(seed, load = null) {
-  const checkpoint = checkpointWorld(seed);
-  const journal = _.journal(checkpoint);
-  this.$state = $.atom(_.eq(checkpoint, seed) ? journal : _.fmap(journal, () => seed));
+  const baseline = checkpointWorld(seed);
+  const journal = _.journal(baseline);
+  this.$state = $.atom(_.eq(baseline, seed) ? journal : _.fmap(journal, () => seed));
   this.$load = load;
   this.$world = $.map(_.deref, this.$state);
   this.$hist = $.hist(this.$world);
@@ -41,11 +30,12 @@ function trigger(self, key, options) {
 }
 
 // The actuate half of IActor: fold a verified event into the Journal (the
-// event list) exactly once. act() validates and builds the event; actuate
-// trusts it, stamps a short eventId on newly recorded events (replay keeps
-// its own), folds it through the pure core reducer, and flushes the Journal
-// when the event establishes a level-entry checkpoint. The fold happens in a
-// single swap, so a reducer rejection records nothing.
+// event list) exactly once. Core act() builds the event; actuate trusts it,
+// stamps a short eventId on newly recorded events (replay keeps its own —
+// random ids are a shell fact, not a core one), folds it through the pure
+// core reducer actuateWorld, and flushes the Journal when the event
+// establishes a level-entry checkpoint. The fold happens in a single swap
+// over the atom, so a reducer rejection records nothing.
 function actuate(self, event) {
   const recorded = event.eventId == null ? { eventId: String(uid()), ...event } : event;
   $.swap(self.$state, journal => {
@@ -55,46 +45,22 @@ function actuate(self, event) {
   return deref(self);
 }
 
-function move(self, details) {
-  const plural = Array.isArray(details?.directions);
-  const directions = plural ? details.directions : [details?.direction];
-  if (plural && directions.length === 0) {
-    throw new Error("Move requires at least one direction.");
-  }
-  for (const direction of directions) {
-    if (moveByDirection[direction] == null) {
-      throw new Error(`Invalid move direction: ${direction}`);
-    }
-  }
-  const state = deref(self);
-  if (state.board == null) {
-    throw new Error("No board loaded.");
-  }
-  // Compose the whole command against the board first: any blocked step rejects a plural move whole, before anything is recorded.
-  let board = state.board;
-  for (const direction of directions) {
-    const next = applyEvent(board, { type: "moved", details: { direction } });
-    if (next === board) {
-      if (plural) throw new RangeError("Move made no change.");
-      return state;
-    }
-    board = next;
-  }
-  const event = plural
-    ? { type: "moved", details: { directions: [...directions] } }
-    : { type: "moved", details: { direction: directions[0] } };
-  return _.actuate(self, event);
+// Issue a domain command: core act() validates it against the current
+// world and returns its event, or null for an accepted no-op. Accepted
+// events go through the public actuate protocol; no-ops record nothing.
+function issue(self, command) {
+  const event = coreAct(deref(self), command);
+  return event == null ? deref(self) : _.actuate(self, event);
 }
 
 async function load(self) {
-  const state = deref(self);
   const adapter = self.$load;
   if (adapter == null || typeof adapter.load !== "function") {
     throw new Error("No load adapter provided.");
   }
   emit(self, "load");
-  const { levels } = await adapter.load(state);
-  const actuated = _.actuate(self, { type: "loaded", details: { levels } });
+  const { levels } = await adapter.load(deref(self));
+  const actuated = issue(self, { type: "load", details: { levels } });
   emit(self, "loaded");
   return actuated;
 }
@@ -107,22 +73,7 @@ function reset(self) {
 }
 
 function compact(self) {
-  const state = deref(self);
-  if (!["source", "levels", "prev", "next"].some(key => key in state)) {
-    return state;
-  }
-  return _.actuate(self, { type: "compacted" });
-}
-
-function navigate(self, offset) {
-  const state = deref(self);
-  const level = state.level + offset;
-  if (selection(state, level) == null) {
-    return state;
-  }
-  const nextState = _.actuate(self, { type: "selected", details: { level } });
-  emit(self, "selected");
-  return nextState;
+  return issue(self, { type: "compact" });
 }
 
 function undoable(self) {
@@ -165,21 +116,20 @@ function act(self, command) {
   if (type === "reset") {
     return reset(self);
   }
-  if (!_.includes(validCommands, type)) {
-    throw new Error(`Invalid command: ${type}`);
+  // Load is the one effectful command: fetch levels through the adapter,
+  // then issue the enriched command through the same core act path.
+  if (type === "load") {
+    return load(self);
   }
-  switch (type) {
-    case "load":
-      return load(self);
-    case "move":
-      return move(self, command.details ?? {});
-    case "compact":
-      return _.compact(self);
-    case "next":
-      return navigate(self, 1);
-    case "prev":
-      return navigate(self, -1);
+  if (type === "next" || type === "prev") {
+    const before = deref(self);
+    const actuated = issue(self, command);
+    if (actuated !== before) {
+      emit(self, "selected");
+    }
+    return actuated;
   }
+  return issue(self, command);
 }
 
 function dispatch(self, command) {
