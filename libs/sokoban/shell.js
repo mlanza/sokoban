@@ -5,7 +5,8 @@ import { up, down, right, left, actuate as applyEvent, actuateWorld, selection, 
 
 const moveByDirection = { up, down, right, left };
 const validTriggers = ["load", "loaded", "selected"];
-const validCommands = ["load", "move", "reset", "compact", "next", "prev"];
+// Event commands: act() validates each, builds its event, and actuates it.
+const validCommands = ["load", "move", "compact", "next", "prev"];
 // Level-entry events establish a Journal checkpoint: actuating one flushes
 // history to the new world, and undone() refuses to reverse past one.
 // This list is the single source for both policies.
@@ -152,12 +153,17 @@ function redo(self) {
 
 function act(self, command) {
   const { type } = command;
-  // Meta commands move the Journal cursor, never the game-event reducer.
+  // Meta commands operate on the Journal itself and record no game event:
+  // undo/redo move its cursor, reset restarts the attempt. They go through
+  // their public protocol verbs where one exists.
   if (type === "undo") {
-    return undo(self);
+    return _.undo(self);
   }
   if (type === "redo") {
-    return redo(self);
+    return _.redo(self);
+  }
+  if (type === "reset") {
+    return reset(self);
   }
   if (!_.includes(validCommands, type)) {
     throw new Error(`Invalid command: ${type}`);
@@ -167,10 +173,8 @@ function act(self, command) {
       return load(self);
     case "move":
       return move(self, command.details ?? {});
-    case "reset":
-      return reset(self);
     case "compact":
-      return compact(self);
+      return _.compact(self);
     case "next":
       return navigate(self, 1);
     case "prev":
