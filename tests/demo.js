@@ -521,9 +521,11 @@ console.log("DEMO DONE levels=", levels.join(","), "pace=", pace.label, "solved=
 for (const s of sessions) {
   await Deno.writeTextFile(`${DEMO_DIR}/cred${s.slot}.json`, JSON.stringify({ sessionId: s.sessionId, apiKey: s.apiKey, concurrency: s.concurrency, daemon }));
 }
-const stopped = await run("bin/daemon-admin", ["--agent", "stop", "--endpoint", daemon]);
-if (stopped.code !== 0) throw new Error(`game daemon shutdown failed: ${stopped.stderr}`);
+// Stop speech only. The game daemon stays alive so the closing line is
+// true: the final board is still playable from its browser window
+// (keys submit commands to the daemon-backed session). Stopping the
+// daemon here would discard the in-memory session mid-takeover.
 const speechStopped = await run("speak", ["--daemon-stop"]);
 if (speechStopped.code !== 0) throw new Error(`speech daemon shutdown failed: ${speechStopped.stderr}`);
-console.log("game and speech daemon shutdown requested; web server left running");
-console.log(`final L${s4.level} window left open; game session is no longer live`);
+console.log("speech daemon shutdown requested; web server and game daemon left running");
+console.log(`final L${s4.level} window left open; session left live for takeover (stop the game daemon with bin/daemon-admin stop when done)`);
