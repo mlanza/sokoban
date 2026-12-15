@@ -12,6 +12,17 @@ Recorded events reproduce their world transitions without file access. Worlds re
 
 `reset` is a Journal-level restart, not an ordinary undoable event. It restores the entire level-entry checkpoint, including its event record, and clears the abandoned attempt. It emits the existing reset lifecycle notification but no new `resetted` record. The core still reduces historical `resetted` events for replay compatibility.
 
+## Act / actuate protocol
+
+The shell follows the IActor pattern of the Meeplitis backgammon table: `act` issues a command, and only an accepted command is actuated.
+
+- `act(self, command)` validates and translates; it never folds state itself. Event commands (`load`, `move`, `compact`, `next`, `prev`) build a past-tense event — enriching it from effects where needed, as when `load` obtains levels through its adapter — and pass it to `_.actuate`. A no-op singular move, boundary navigation, or repeated compaction returns the current world without actuating; a plural move with any blocked step rejects whole before actuating.
+- `actuate(self, event)` trusts the event. It stamps a short `eventId` on newly recorded events (replayed events keep theirs), folds the event through the pure core reducer `actuateWorld` into the Journal in a single swap so a reducer rejection records nothing, and flushes the Journal when the event is a level entry. Direct `_.actuate` replay uses this same path, without adapter or file access.
+- Internal callers use the public protocol verbs (`_.act`, `_.actuate`, `_.compact`, `_.undo`, `_.redo`, `_.undone`) rather than the private implementations, so protocol dispatch stays the one road in.
+- Meta-commands are not events and never actuate: `undo`/`redo` move the Journal cursor through their IRevertible verbs, and `reset` is a Journal restart with no protocol verb and no recorded event (see below).
+
+Two deliberate deviations from backgammon's generic actuate: the shell stamps `eventId` rather than an `undoable` flag, and undo policy at a checkpoint is checked dynamically by `undone` against the checkpoint event types instead of being recorded on the event. That single `checkpointTypes` list drives both the flush in `actuate` and `undone`, so the boundary lives in one place.
+
 ## Level-entry checkpoints and Journal
 
 The private atom contains Atomic's Journal; dereferencing the component or subscribing exposes plain current/prior worlds, never the Journal.
