@@ -460,13 +460,15 @@ export function actuate(state, event) {
   return { ...next, events: (state.events ?? []).concat([event]) };
 }
 
-// The act half of the actor pair, pure apart from throwing on rejection:
-// validate a command against the current world and translate it into its
-// past-tense event, or return null when the command is an accepted no-op.
-// actuate folds the resulting event; folding recorded events never reruns act. Effects
-// arrive as facts in the command (load carries adapter-supplied levels), so
-// the core performs no I/O. Meta-commands (undo/redo/reset) are Journal
-// operations, not domain commands, and are rejected here.
+// The act half of the actor pair, pure apart from throwing on rejection,
+// like backgammon's act: validate a command against the current world,
+// translate it into its past-tense event, and actuate it — each case ends
+// by calling actuate and returning the new world. An accepted no-op
+// returns the world unchanged (same value). Folding recorded events
+// never reruns act. Effects arrive as facts in the command (load carries
+// adapter-supplied levels), so the core performs no I/O. Meta-commands
+// (undo/redo/reset) are Journal operations, not domain commands, and are
+// rejected here.
 export function act(state, command) {
   const { type, details } = command ?? {};
   switch (type) {
@@ -475,7 +477,7 @@ export function act(state, command) {
       if (levels == null) {
         throw new Error("Load requires levels.");
       }
-      return { type: "loaded", details: { levels } };
+      return actuate(state, { type: "loaded", details: { levels } });
     }
     case "move": {
       // Moves always carry directions, an array even for a single step.
@@ -497,25 +499,25 @@ export function act(state, command) {
         const next = applyMove(board, direction);
         if (next === board) {
           if (directions.length > 1) throw new RangeError("Move made no change.");
-          return null;
+          return state;
         }
         board = next;
       }
-      return { type: "moved", details: { directions: [...directions] } };
+      return actuate(state, { type: "moved", details: { directions: [...directions] } });
     }
     case "next":
     case "prev": {
       const level = state.level + (type === "next" ? 1 : -1);
       if (selection(state, level) == null) {
-        return null;
+        return state;
       }
-      return { type: "selected", details: { level } };
+      return actuate(state, { type: "selected", details: { level } });
     }
     case "compact":
       if (!["source", "levels", "prev", "next"].some(key => key in state)) {
-        return null;
+        return state;
       }
-      return { type: "compacted" };
+      return actuate(state, { type: "compacted" });
     default:
       throw new Error(`Invalid command: ${type}`);
   }

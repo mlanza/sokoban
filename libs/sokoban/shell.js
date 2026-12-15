@@ -32,14 +32,12 @@ function trigger(self, key, options) {
   emit(self, key, options);
 }
 
-// The actuate half of IActor: fold a verified event into the Journal (the
-// event list) exactly once. Core act() builds the event; actuate trusts it,
-// stamps a short eventId on newly recorded events (replay keeps its own —
-// random ids are a shell fact, not a core one), folds it through the pure
-// core reducer actuate, composing a Journal flush onto level changes
-// (loaded/selected): changing level clears the Journal to the new world.
-// The fold happens in a single swap over the atom, so a reducer rejection
-// records nothing.
+// The actuate half of IActor: fold a verified event into the Journal
+// exactly once. Stamp a short eventId on newly recorded events (directly
+// actuated events keep theirs — random ids are a shell fact, not a core
+// one), fold through pure core actuate in a single swap over the atom so
+// a reducer rejection records nothing, composing a flush onto level
+// changes (loaded/selected) so changing level clears the Journal.
 function actuate(self, event) {
   const recorded = event.eventId == null ? { eventId: String(_.uid()), ...event } : event;
   $.swap(self.$state, journal => {
@@ -51,7 +49,7 @@ function actuate(self, event) {
 
 // The load case of act(): the one effectful command. Fetch levels through
 // the adapter (like backgammon's dice roll inside act), then actuate the
-// enriched loaded event through the same core act path as every case.
+// enriched loaded event core act built, like every case.
 async function load(self) {
   const adapter = self.$load;
   if (adapter == null || typeof adapter.load !== "function") {
@@ -59,7 +57,8 @@ async function load(self) {
   }
   emit(self, "load");
   const { levels } = await adapter.load(deref(self));
-  const actuated = _.actuate(self, s.act(deref(self), { type: "load", details: { levels } }));
+  const next = s.act(deref(self), { type: "load", details: { levels } });
+  const actuated = _.actuate(self, next.events.at(-1));
   emit(self, "loaded");
   return actuated;
 }
@@ -115,27 +114,30 @@ function act(self, command) {
   if (type === "reset") {
     return reset(self);
   }
-  // Each domain case follows the backgammon shape: core act validates
-  // against the current world and builds the event (null = accepted
-  // no-op, nothing recorded); an accepted event is actuated.
+  // Each domain case follows the backgammon shape: core act validates and
+  // actuates, returning the new world (unchanged = accepted no-op); the
+  // shell then actuates the recorded event into its Journal via _.actuate.
   switch (type) {
     case "load":
       return load(self);
     case "move": {
-      const event = s.act(deref(self), command);
-      return event == null ? deref(self) : _.actuate(self, event);
+      const current = deref(self);
+      const next = s.act(current, command);
+      return next === current ? current : _.actuate(self, next.events.at(-1));
     }
     case "compact": {
-      const event = s.act(deref(self), command);
-      return event == null ? deref(self) : _.actuate(self, event);
+      const current = deref(self);
+      const next = s.act(current, command);
+      return next === current ? current : _.actuate(self, next.events.at(-1));
     }
     case "next":
     case "prev": {
-      const event = s.act(deref(self), command);
-      if (event == null) {
-        return deref(self);
+      const current = deref(self);
+      const next = s.act(current, command);
+      if (next === current) {
+        return current;
       }
-      const actuated = _.actuate(self, event);
+      const actuated = _.actuate(self, next.events.at(-1));
       emit(self, "selected");
       return actuated;
     }
