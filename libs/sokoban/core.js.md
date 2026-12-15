@@ -5,7 +5,7 @@ Responsibilities, specification, design decisions, validation, and remaining dev
 ## Responsibilities and boundaries
 
 The functional core is the home of the application's domain logic. All of its functions must be pure: given the same input data, they produce the same result without observable side effects or mutation of caller-owned data.
-It defines game data, tile semantics, movement rules, level selection, reset behavior, world-event reduction, replay, domain validation, and state-inspecting queries. Domain algorithms may live in focused pure helpers, such as [solve.js](./solve.js), which the core exposes through its public surface.
+It defines game data, tile semantics, movement rules, level selection, reset behavior, world-event reduction, replay, domain validation, and state-inspecting queries. Domain logic is married to the `act`/`actuateWorld` pair: `act(state, command)` validates a command against the current world and translates it into its past-tense event (or `null` for an accepted no-op), and `actuateWorld(state, event)` folds that event into a new world and records it. Replay folds events without rerunning `act`. Domain algorithms may live in focused pure helpers, such as [solve.js](./solve.js), which the core exposes through its public surface.
 
 The atom contains the application's world state. The core is the layer of logic that makes changing that state possible: it receives ordinary data and computes the replacement world value. The [shell](./shell.js.md) owns the atom and performs the swap; the core never owns, dereferences, or updates an atom.
 The shell's private Journal does not change this boundary. The shell maps a pure world transformation over Journal, while the core sees only the current world data and an event.
@@ -45,7 +45,7 @@ Board reduction does not own world history, level selection, Journal, or notific
 - Historical `resetted` records restore the selected level's starting board from levels for compatibility; new shell resets rewind to the Journal checkpoint rather than producing this event
 - `compacted` removes the top-level source/level/navigation fields while preserving the event record
 
-The shell validates command intent and suppresses no-op commands before recording events. The core reduces the resulting records; replay does not rerun those commands or their I/O.
+`act` owns command intent: it assigns directions, trial-composes plural moves against the board reducer (a blocked step rejects the whole command), decides navigation/compaction no-ops, and rejects unknown commands. Meta-commands (`undo`/`redo`/`reset`) are Journal operations, not domain commands, and `act` rejects them. Effects arrive as facts inside the command — `load` carries adapter-supplied `levels` — so `act` is pure apart from throwing on rejection.
 Invalid domain inputs can be rejected by the pure functions without modifying their inputs. Error-to-HTTP or CLI-output translation belongs outside the core.
 
 ### Seeded replay
@@ -76,6 +76,7 @@ Queries return facts or possible command descriptions; returning a command descr
 - Loaded levels replace the redundant `initial` board and support reset and navigation consistently
 - Navigation preserves progression instead of clearing earlier events
 - Undo/redo belong to the shell's Journal, not to domain-event reduction; restored worlds still obey the replay invariant
+- `checkpoint(event)` (loaded/selected level entries) is the single source for the history-boundary policy the shell applies when swapping actuated worlds over its Journal
 - Purity is about observable behavior: temporary local working data is acceptable, but caller-owned inputs must remain unchanged
 
 ## Validation

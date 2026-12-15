@@ -14,14 +14,15 @@ Recorded events reproduce their world transitions without file access. Worlds re
 
 ## Act / actuate protocol
 
-The shell follows the IActor pattern of the Meeplitis backgammon table: `act` issues a command, and only an accepted command is actuated.
+Following the Meeplitis backgammon table, `act`/`actuate` are pure functions in [Core](./core.js.md); the shell only holds the world in its atom and operates on it via `swap`. Only an accepted command is actuated.
 
-- `act(self, command)` validates and translates; it never folds state itself. Event commands (`load`, `move`, `compact`, `next`, `prev`) build a past-tense event — enriching it from effects where needed, as when `load` obtains levels through its adapter — and pass it to `_.actuate`. A no-op singular move, boundary navigation, or repeated compaction returns the current world without actuating; a plural move with any blocked step rejects whole before actuating.
-- `actuate(self, event)` trusts the event. It stamps a short `eventId` on newly recorded events (replayed events keep theirs), folds the event through the pure core reducer `actuateWorld` into the Journal in a single swap so a reducer rejection records nothing, and flushes the Journal when the event is a level entry. Direct `_.actuate` replay uses this same path, without adapter or file access.
-- Internal callers use the public protocol verbs (`_.act`, `_.actuate`, `_.compact`, `_.undo`, `_.redo`, `_.undone`) rather than the private implementations, so protocol dispatch stays the one road in.
+- Core `act(state, command)` validates against the current world and returns the past-tense event, or `null` for an accepted no-op (singular blocked move, boundary navigation, repeated compaction). The shell's `issue` helper passes accepted events to `_.actuate` and returns the current world unchanged for no-ops; a plural move with any blocked step rejects whole in core before anything is recorded.
+- The shell's `actuate(self, event)` is Journal mechanics around core `actuateWorld`: it stamps a short `eventId` on newly recorded events (replayed events keep theirs; random IDs are a shell fact, not a core one), swaps the pure fold over the Journal in a single step so a reducer rejection records nothing, and flushes when core `checkpoint(event)` is true. Direct `_.actuate` replay uses this same path, without adapter or file access.
+- `load` is the one effectful command: the shell fetches levels through its adapter and issues the enriched command through the same core `act` path, mirroring backgammon's dice enrichment. Lifecycle notifications (`load`/`loaded`/`selected`/`reset`) are shell concerns emitted around actuation.
+- Internal callers use the public protocol verbs (`_.act`, `_.actuate`, `_.undo`, `_.redo`, `_.undone`) rather than private implementations, so protocol dispatch stays the one road in. `ICompactible.compact` delegates to the same `issue` path as the `compact` command rather than routing `act` back through `_.compact`.
 - Meta-commands are not events and never actuate: `undo`/`redo` move the Journal cursor through their IRevertible verbs, and `reset` is a Journal restart with no protocol verb and no recorded event (see below).
 
-Two deliberate deviations from backgammon's generic actuate: the shell stamps `eventId` rather than an `undoable` flag, and undo policy at a checkpoint is checked dynamically by `undone` against the checkpoint event types instead of being recorded on the event. That single `checkpointTypes` list drives both the flush in `actuate` and `undone`, so the boundary lives in one place.
+Two deliberate deviations from backgammon's generic actuate: the shell stamps `eventId` rather than an `undoable` flag, and undo policy at a checkpoint is checked dynamically by `undone` against core's `checkpoint` predicate instead of being recorded on the event.
 
 ## Level-entry checkpoints and Journal
 
