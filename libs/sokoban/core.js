@@ -382,12 +382,6 @@ function applyMove(state, direction) {
   return empty(targetWhat) ? _.assoc(state, "worker", target) : state;
 }
 
-function applyMoves(state, directions) {
-  return directions.reduce(function (next, direction) {
-    return applyMove(next, direction);
-  }, state);
-}
-
 // Compacted snapshots retain the perfect event record, including loaded levels.
 export function levelsOf(state) {
   return state.levels ?? state.events?.findLast(event => event.type === "loaded")?.details.levels ?? null;
@@ -423,7 +417,12 @@ function selectWorld(state, level) {
   return { ...state, ...selected, moves: 0 };
 }
 
-export function actuateWorld(state, event) {
+// The actuate half of the actor pair, and the single fold for every world
+// event: loaded/selected establish a level's board, moved advances the
+// active board, compacted drops top-level collections. Each realization is
+// pulled together here; board stepping stays private (applyMove). Folds the
+// event into a new world and appends it to the world's record.
+export function actuate(state, event) {
   let next;
   switch (event.type) {
     case "loaded":
@@ -446,7 +445,7 @@ export function actuateWorld(state, event) {
         let board = state.board;
         let increments = 0;
         for (const stepDirection of steps) {
-          const stepped = actuate(board, { type: "moved", details: { direction: stepDirection } });
+          const stepped = applyMove(board, stepDirection);
           if (stepped !== board) increments += 1;
           board = stepped;
         }
@@ -474,7 +473,7 @@ export function checkpoint(event) {
 // The act half of the actor pair, pure apart from throwing on rejection:
 // validate a command against the current world and translate it into its
 // past-tense event, or return null when the command is an accepted no-op.
-// actuateWorld folds the resulting event; replay never reruns act. Effects
+// actuate folds the resulting event; folding recorded events never reruns act. Effects
 // arrive as facts in the command (load carries adapter-supplied levels), so
 // the core performs no I/O. Meta-commands (undo/redo/reset) are Journal
 // operations, not domain commands, and are rejected here.
@@ -505,7 +504,7 @@ export function act(state, command) {
       // Compose the whole command against the board first: any blocked step rejects a plural move whole, before anything is recorded.
       let board = state.board;
       for (const direction of directions) {
-        const next = actuate(board, { type: "moved", details: { direction } });
+        const next = applyMove(board, direction);
         if (next === board) {
           if (plural) throw new RangeError("Move made no change.");
           return null;
@@ -534,8 +533,11 @@ export function act(state, command) {
   }
 }
 
+// Transitional aliases; removed once callers fold through actuate directly.
+export const actuateWorld = actuate;
+
 export function replayWorld(seed, events = []) {
-  return events.reduce(actuateWorld, seed);
+  return events.reduce(actuate, seed);
 }
 
 // Rehydrate a level-entry baseline from a transported world, not Journal data.
@@ -554,15 +556,7 @@ export function checkpointWorld(state) {
     next: null,
     events: [],
   };
-  return replayWorld(seed, records.slice(0, boundary + 1));
-}
-
-// Board reduction handles movement; world reduction owns selection and reset.
-// A moved event mirrors its command: singular direction (legacy) or a directions array composed as one transition.
-export function actuate(state, event) {
-  if (event?.type !== "moved") return state;
-  const { direction, directions } = event.details ?? {};
-  return applyMoves(state, directions ?? (direction == null ? [] : [direction]));
+  return records.slice(0, boundary + 1).reduce(actuate, seed);
 }
 
 export function replay(seed, events = []) {

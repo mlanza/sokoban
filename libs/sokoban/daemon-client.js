@@ -1,6 +1,6 @@
 import _ from "../atomic_/core.js";
 import $ from "../atomic_/shell.js";
-import { actuateWorld } from "./core.js";
+import { actuate } from "./core.js";
 import { interactiveClient } from "./interactive-client.js";
 
 function parseEnvelope(response, fallback) {
@@ -170,7 +170,7 @@ export async function connect(config = {}, dependencies = {}) {
     if (frame?.concurrency != null) concurrency = frame.concurrency;
     if (event?.eventId != null && seen.has(event.eventId)) return;
     try {
-      $.swap(state, current => actuateWorld(current, event));
+      $.swap(state, current => actuate(current, event));
       if (event?.eventId != null) seen.add(event.eventId);
     } catch {
       void resync();

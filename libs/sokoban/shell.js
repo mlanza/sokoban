@@ -32,13 +32,13 @@ function trigger(self, key, options) {
 // event list) exactly once. Core act() builds the event; actuate trusts it,
 // stamps a short eventId on newly recorded events (replay keeps its own —
 // random ids are a shell fact, not a core one), folds it through the pure
-// core reducer actuateWorld, and flushes the Journal when the event
+// core reducer actuate, and flushes the Journal when the event
 // establishes a level-entry checkpoint. The fold happens in a single swap
 // over the atom, so a reducer rejection records nothing.
 function actuate(self, event) {
   const recorded = event.eventId == null ? { eventId: String(_.uid()), ...event } : event;
   $.swap(self.$state, journal => {
-    const revised = _.fmap(journal, state => s.actuateWorld(state, recorded));
+    const revised = _.fmap(journal, state => s.actuate(state, recorded));
     return s.checkpoint(recorded) ? _.flush(revised) : revised;
   });
   return deref(self);
