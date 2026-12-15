@@ -1,18 +1,18 @@
 import _ from "../atomic_/core.js";
 import $ from "../atomic_/shell.js";
-import { act as coreAct, actuateWorld, checkpoint, solved, checkpointWorld } from "./core.js";
+import * as s from "./core.js";
 
 const validTriggers = ["load", "loaded", "selected"];
 
 function Sokoban(seed, load = null) {
-  const baseline = checkpointWorld(seed);
+  const baseline = s.checkpointWorld(seed);
   const journal = _.journal(baseline);
   this.$state = $.atom(_.eq(baseline, seed) ? journal : _.fmap(journal, () => seed));
   this.$load = load;
   this.$world = $.map(_.deref, this.$state);
   this.$hist = $.hist(this.$world);
   this.$solved = $.map(function (state) {
-    return state.board != null && solved(state.board);
+    return state.board != null && s.solved(state.board);
   }, this.$world);
   this.listeners = { load: [], loaded: [], reset: [], selected: [] };
 }
@@ -38,8 +38,8 @@ function trigger(self, key, options) {
 function actuate(self, event) {
   const recorded = event.eventId == null ? { eventId: String(_.uid()), ...event } : event;
   $.swap(self.$state, journal => {
-    const revised = _.fmap(journal, state => actuateWorld(state, recorded));
-    return checkpoint(recorded) ? _.flush(revised) : revised;
+    const revised = _.fmap(journal, state => s.actuateWorld(state, recorded));
+    return s.checkpoint(recorded) ? _.flush(revised) : revised;
   });
   return deref(self);
 }
@@ -48,7 +48,7 @@ function actuate(self, event) {
 // world and returns its event, or null for an accepted no-op. Accepted
 // events go through the public actuate protocol; no-ops record nothing.
 function issue(self, command) {
-  const event = coreAct(deref(self), command);
+  const event = s.act(deref(self), command);
   return event == null ? deref(self) : _.actuate(self, event);
 }
 
@@ -141,7 +141,7 @@ function events(self) {
 
 function undone(self, event) {
   // A level entry is a history boundary; policy is checked dynamically, not recorded.
-  return event != null && !checkpoint(event);
+  return event != null && !s.checkpoint(event);
 }
 
 function on(self, key, callback) {
