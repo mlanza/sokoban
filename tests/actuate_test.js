@@ -119,7 +119,7 @@ Deno.test("blocked movement and out-of-range navigation do not add events", asyn
   const board = { fixtures: [["#", "#", "#"], ["#", " ", "#"], ["#", "#", "#"]], worker: [1, 1], crates: [], dests: [] };
   const enclosed = sokoban({ ...seed, board });
   const before = _.deref(enclosed);
-  _.act(enclosed, { type: "move", details: { direction: "up" } });
+  _.act(enclosed, { type: "move", details: { directions: ["up"] } });
   assert(_.deref(enclosed) === before, "Blocked movement must not record an event.");
 });
 

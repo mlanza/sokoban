@@ -64,7 +64,7 @@ Deno.test("rejections and no-op navigation preserve redo; a new move branches hi
   await _.act(game, { type: "load" });
   moveOnce(game);
   _.undo(game);
-  try { _.act(game, { type: "move", details: { direction: "invalid" } }); } catch { /* Expected rejection. */ }
+  try { _.act(game, { type: "move", details: { directions: ["invalid"] } }); } catch { /* Expected rejection. */ }
   _.act(game, { type: "next" });
   assert(_.redoable(game), "Rejected moves and boundary navigation preserve redo.");
   moveOnce(game);

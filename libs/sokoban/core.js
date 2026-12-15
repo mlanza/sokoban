@@ -439,9 +439,8 @@ export function actuate(state, event) {
         throw new Error("No board loaded.");
       }
       {
-        // Each direction actuates (or not) on its own; the counter sums the steps that actually moved, tallied as the worker location is recorded.
-        const { direction, directions } = event.details ?? {};
-        const steps = directions ?? (direction == null ? [] : [direction]);
+        // Each step actuates (or not) on its own; the counter sums the steps that actually moved, tallied as the worker location is recorded.
+        const steps = Array.isArray(event.details?.directions) ? event.details.directions : [];
         let board = state.board;
         let increments = 0;
         for (const stepDirection of steps) {
@@ -488,9 +487,9 @@ export function act(state, command) {
       return { type: "loaded", details: { levels } };
     }
     case "move": {
-      const plural = Array.isArray(details?.directions);
-      const directions = plural ? details.directions : [details?.direction];
-      if (plural && directions.length === 0) {
+      // Moves always carry directions, an array even for a single step.
+      const directions = details?.directions;
+      if (!Array.isArray(directions) || directions.length === 0) {
         throw new Error("Move requires at least one direction.");
       }
       for (const direction of directions) {
@@ -501,19 +500,17 @@ export function act(state, command) {
       if (state.board == null) {
         throw new Error("No board loaded.");
       }
-      // Compose the whole command against the board first: any blocked step rejects a plural move whole, before anything is recorded.
+      // Compose the whole command against the board first: any blocked step rejects a multi-step move whole, before anything is recorded. A single blocked step is an accepted no-op.
       let board = state.board;
       for (const direction of directions) {
         const next = applyMove(board, direction);
         if (next === board) {
-          if (plural) throw new RangeError("Move made no change.");
+          if (directions.length > 1) throw new RangeError("Move made no change.");
           return null;
         }
         board = next;
       }
-      return plural
-        ? { type: "moved", details: { directions: [...directions] } }
-        : { type: "moved", details: { direction: directions[0] } };
+      return { type: "moved", details: { directions: [...directions] } };
     }
     case "next":
     case "prev": {
