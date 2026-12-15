@@ -446,7 +446,7 @@ export function actuateWorld(state, event) {
         let board = state.board;
         let increments = 0;
         for (const stepDirection of steps) {
-          const stepped = applyMove(board, stepDirection);
+          const stepped = actuate(board, { type: "moved", details: { direction: stepDirection } });
           if (stepped !== board) increments += 1;
           board = stepped;
         }
