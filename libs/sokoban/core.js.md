@@ -40,7 +40,7 @@ Snapshots, HTTP envelopes, concurrency tokens, and client identity are transport
 - Historical `resetted` records restore the selected level's starting board from levels for compatibility; new shell resets rewind to the Journal checkpoint rather than producing this event
 - `compacted` removes the top-level source/level/navigation fields while preserving the event record
 
-`act` owns command intent: it assigns directions, trial-composes plural moves against the board reducer (a blocked step rejects the whole command), decides navigation/compaction no-ops, and rejects unknown commands. Meta-commands (`undo`/`redo`/`reset`) are Journal operations, not domain commands, and `act` rejects them. Effects arrive as facts inside the command — `load` carries adapter-supplied `levels` — so `act` is pure apart from throwing on rejection.
+`act` owns command intent: moves always carry `details.directions` as an array (often of one; there is no singular form), and `act` trial-composes them against the board reducer (any blocked step rejects a multi-step move whole; a single blocked step is an accepted no-op), decides navigation/compaction no-ops, and rejects unknown commands. `moved` events mirror that array shape. Meta-commands (`undo`/`redo`/`reset`) are Journal operations, not domain commands, and `act` rejects them. Effects arrive as facts inside the command — `load` carries adapter-supplied `levels` — so `act` is pure apart from throwing on rejection.
 Invalid domain inputs can be rejected by the pure functions without modifying their inputs. Error-to-HTTP or CLI-output translation belongs outside the core.
 
 ### Folding records
