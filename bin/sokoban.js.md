@@ -58,7 +58,7 @@ Multi-move errors identify the move index and direction. The CLI produces no suc
 
 Run `deno task check` from the repository root for the complete source/test/CLI check, or `deno task check-cli-agent` for CLI contract checks alone.
 [CLI contract checks](../tests/check-cli-agent.js) run real Deno invocations, inspect help, verify initialization and a selected range, exercise init-loading, compact, move, and query behavior, and confirm undo/redo remain unavailable.
-The shared [replay tests](../tests/replay_test.js) and [Journal tests](../tests/journal_test.js) verify the component behavior used by the CLI.
+The shared [actuate tests](../tests/actuate_test.js) and [Journal tests](../tests/journal_test.js) verify the component behavior used by the CLI.
 
 ## TODOs
 

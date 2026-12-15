@@ -43,7 +43,7 @@ A few ideas are now better separated:
 - `compact` is an agent aid for conserving context, not a real game action.
   - It removes redundant top-level metadata and records `compacted`, preserving the event chronicle.
 - `events` are a perfect audit trail: they show how the state came to be and let us inspect provenance.
-  - They also reproduce the complete world through pure seeded replay, without file access.
+  - Folding them through core `actuate` over a seed also reproduces the complete world, without file access.
   - `init` seeds the log empty; load and navigation append records rather than clearing it.
 - Atomic Journal is invisible inside the shell; undo/redo restore revisions without adding game events.
   - `loaded` is the history boundary that cannot be undone.
@@ -72,7 +72,7 @@ I do not think these are defects, but they are the places I would keep an eye on
 - [`README.md`](./README.md) shows the intended CLI usage and the agent-facing shorthand.
 - [`actor.md`](./actor.md) preserves the memory of the shell/actor shape and the rationale behind the current direction.
 - [`libs/sokoban/shell.js.md`](./libs/sokoban/shell.js.md) documents the current component contract and loading design history.
-- [`tests/replay_test.js`](./tests/replay_test.js) verifies the complete recorded progression and seeded replay.
+- [`tests/actuate_test.js`](./tests/actuate_test.js) verifies the complete recorded progression under folding.
 - [`tests/check-cli-agent.js`](./tests/check-cli-agent.js) is the contract check for the CLI agent shape.
 - [[Atomic CLIs]] specifies the generic pattern; consult it before shaping any new CLI/host surface, and leave binding specifics in that surface's companion.
 

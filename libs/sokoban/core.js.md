@@ -5,7 +5,7 @@ Responsibilities, specification, design decisions, validation, and remaining dev
 ## Responsibilities and boundaries
 
 The functional core is the home of the application's domain logic. All of its functions must be pure: given the same input data, they produce the same result without observable side effects or mutation of caller-owned data.
-It defines game data, tile semantics, movement rules, level selection, reset behavior, world-event reduction, replay, domain validation, and state-inspecting queries. Domain logic is married to the `act`/`actuateWorld` pair: `act(state, command)` validates a command against the current world and translates it into its past-tense event (or `null` for an accepted no-op), and `actuateWorld(state, event)` folds that event into a new world and records it. Replay folds events without rerunning `act`. Domain algorithms may live in focused pure helpers, such as [solve.js](./solve.js), which the core exposes through its public surface.
+It defines game data, tile semantics, movement rules, level selection, reset behavior, domain validation, and state-inspecting queries. Domain logic is married to the `act`/`actuate` pair — the whole actor surface: `act(state, command)` validates a command against the current world and translates it into its past-tense event (or `null` for an accepted no-op), and `actuate(state, event)` is the single fold realizing every world event into a new world and recording it. There is no separate replay API; folding a record sequence is `events.reduce(actuate, seed)` at the call site. Domain algorithms may live in focused pure helpers, such as [solve.js](./solve.js), which the core exposes through its public surface.
 
 The atom contains the application's world state. The core is the layer of logic that makes changing that state possible: it receives ordinary data and computes the replacement world value. The [shell](./shell.js.md) owns the atom and performs the swap; the core never owns, dereferences, or updates an atom.
 The shell's private Journal does not change this boundary. The shell maps a pure world transformation over Journal, while the core sees only the current world data and an event.
@@ -22,7 +22,7 @@ A world distinguishes the loaded level collection (`levels`), the active puzzle 
 There is no separate `initial` board field. Recorded levels supply the starting board for load, selection, and reset.
 Snapshots, HTTP envelopes, concurrency tokens, and client identity are transport concerns outside the core. In particular, the daemon's removal of top-level `levels` from a snapshot is not a change to the core's world model or event record.
 
-## Pure transformations and replay
+## Pure transformations
 
 ### Structuring levels
 
@@ -30,14 +30,9 @@ Snapshots, HTTP envelopes, concurrency tokens, and client identity are transport
 `levelAt` obtains a structured, validated starting board. `selection` computes the selected board and previous/next facts within the configured range, returning `null` when no selection is available.
 `levelsOf` uses top-level levels when present; a compacted world can recover them from its intact `loaded` record without source-file access.
 
-### Board reduction
-
-`actuate` applies board-level movement events. Movement logic determines whether the worker can walk or push a crate and preserves the board value when a move is blocked.
-Board reduction does not own world history, level selection, Journal, or notifications.
-
 ### World reduction
 
-`actuateWorld(world, event)` computes a new world and appends the supplied event to its record:
+`actuate(world, event)` is the one fold for every world event; board stepping (whether the worker can walk or push a crate, preserving the board when blocked) is private machinery inside the `moved` realization. It does not own Journal or notifications. `actuate` computes a new world and appends the supplied event to its record:
 
 - `loaded` installs parsed levels and establishes the configured level's board
 - `selected` changes the selected level and establishes its starting board
@@ -48,18 +43,16 @@ Board reduction does not own world history, level selection, Journal, or notific
 `act` owns command intent: it assigns directions, trial-composes plural moves against the board reducer (a blocked step rejects the whole command), decides navigation/compaction no-ops, and rejects unknown commands. Meta-commands (`undo`/`redo`/`reset`) are Journal operations, not domain commands, and `act` rejects them. Effects arrive as facts inside the command — `load` carries adapter-supplied `levels` — so `act` is pure apart from throwing on rejection.
 Invalid domain inputs can be rejected by the pure functions without modifying their inputs. Error-to-HTTP or CLI-output translation belongs outside the core.
 
-### Seeded replay
+### Folding records
 
-`replayWorld(seed, events)` reduces events in order using `actuateWorld`; `replay` exposes the same world-replay behavior.
-The seed can be the original initialized world or a later captured world followed by only its subsequent events.
-The invariant is that a seed plus its subsequent perfect event records reproduces the complete resulting world, including its event record, without file access.
-Events are not filtered or rewritten to make replay convenient. They contain the facts necessary to reproduce their transitions. Journal reset restores an earlier world together with its matching event record; it does not append a forward reset event.
+Any sequence of recorded events folds through `actuate` (`events.reduce(actuate, seed)`); there is no dedicated replay function. The seed can be the original initialized world or a later captured world followed by only its subsequent events. The invariant is that a seed plus its subsequent perfect event records reproduces the complete resulting world, including its event record, without file access.
+Events are not filtered or rewritten to make folding convenient. They contain the facts necessary to reproduce their transitions. Journal reset restores an earlier world together with its matching event record; it does not append a forward reset event.
 
 `checkpointWorld(state)` reconstructs the latest loaded/selected baseline from a transported world's level-entry event prefix, using only pure reduction. It preserves configuration and historical records, restores the entry board/metadata, and performs no I/O. Seeds without a level-entry record remain their own baseline. The shell uses this for externally held world state; live Journal reset simply restores its retained revision.
 
 ## Stored move counter
 
-World state contains numeric `moves`, initialized to zero. Successful movement increments its existing value by one; blocked movement leaves it unchanged. No event-history counting is used. Load/selection sets it to zero; Journal undo/redo restores the revision's counter, and checkpoint reset restores zero. Compaction preserves it. The same pure world transition used during replay updates the stored counter so replay remains consistent.
+World state contains numeric `moves`, initialized to zero. Successful movement increments its existing value by one; blocked movement leaves it unchanged. No event-history counting is used. Load/selection sets it to zero; Journal undo/redo restores the revision's counter, and checkpoint reset restores zero. Compaction preserves it. The same pure world transition updates the stored counter whether live or folded from records, so both agree.
 
 ## Pure queries and domain validation
 
@@ -70,21 +63,21 @@ Queries return facts or possible command descriptions; returning a command descr
 ## Design decisions
 
 - Functional core / imperative shell separates calculating a replacement world from committing it to mutable state
-- The same pure world reduction serves live event application and replay, keeping game behavior independent of browser, CLI, daemon, or other hosting contexts
+- The one pure `actuate` fold serves live event application and folding recorded sequences alike, keeping game behavior independent of browser, CLI, daemon, or other hosting contexts
 - The functional core is the pure domain layer, not the stateful reusable component sometimes called a core; the latter's portability contract is described in [Shell](../../shell.md)
-- Parsed levels are recorded in `loaded`, so replay needs neither the source file nor a catalog service
+- Parsed levels are recorded in `loaded`, so folding records needs neither the source file nor a catalog service
 - Loaded levels replace the redundant `initial` board and support reset and navigation consistently
 - Navigation preserves progression instead of clearing earlier events
-- Undo/redo belong to the shell's Journal, not to domain-event reduction; restored worlds still obey the replay invariant
+- Undo/redo belong to the shell's Journal, not to domain-event reduction; restored worlds still obey the folding invariant
 - `checkpoint(event)` (loaded/selected level entries) is the single source for the history-boundary policy the shell applies when swapping actuated worlds over its Journal
 - Purity is about observable behavior: temporary local working data is acceptable, but caller-owned inputs must remain unchanged
 
 ## Validation
 
-Run `deno task check` from the repository root. It checks the source, exercises the pure core through replay and shell integration, and verifies the existing CLI contract.
+Run `deno task check` from the repository root. It checks the source, exercises the pure core through folding and shell integration, and verifies the existing CLI contract.
 
-- [Replay tests](../../tests/replay_test.js) compare complete worlds after load, moves, selection, reset, and compaction; serialize records; replay from later seeds; and check no-op/rejected-operation behavior
-- [Journal tests](../../tests/journal_test.js) verify that restored revisions retain world/event consistency and remain replayable
+- [Actuate tests](../../tests/actuate_test.js) compare complete worlds after load, moves, selection, reset, and compaction; serialize records; fold from later seeds; and check no-op/rejected-operation behavior
+- [Journal tests](../../tests/journal_test.js) verify that restored revisions retain world/event consistency and fold back to themselves
 - [Undo-boundary tests](../../tests/undo-boundary_test.js) verify shell policy without adding undo flags to core event records
 - [CLI contract checks](../../tests/check-cli-agent.js) exercise the core through the command/query boundary
 
@@ -93,4 +86,4 @@ These checks substantiate current behavior; they are not an exhaustive proof of 
 ## TODOs
 
 - TODO Expand direct core tests for deterministic results and preservation of caller-owned inputs
-- TODO Expand focused domain-query coverage beyond existing replay and CLI integration checks
+- TODO Expand focused domain-query coverage beyond existing folding and CLI integration checks
