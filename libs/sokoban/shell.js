@@ -101,6 +101,8 @@ function redo(self) {
   return deref(self);
 }
 
+const metactls = {undo, redo, reset, load};
+
 // The shell's client protocol: receive a command and apply it. No state
 // is returned — callers read the new world with _.deref (the load case is
 // async, so its promise signals completion). Dispatch is command-agnostic:
@@ -112,20 +114,10 @@ function redo(self) {
 // effect, then commits the world.
 function dispatch(self, command) {
   const { type } = command;
-  if (type === "undo") {
-    undo(self);
+  const action = _.get(metactls, type);
+  if (action){
+    action(self);
     return;
-  }
-  if (type === "redo") {
-    redo(self);
-    return;
-  }
-  if (type === "reset") {
-    reset(self);
-    return;
-  }
-  if (type === "load") {
-    return load(self);
   }
   const current = deref(self);
   commit(self, current, s.act(current, command));
