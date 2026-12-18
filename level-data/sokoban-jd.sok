@@ -46,6 +46,7 @@
 ```
 
 ## Level 4
+:: Solution: left down up right right right right down down left left left left down left up left up up up up right right down down down up up up left left down down down down right right up up right right right up left left down left down down right right up down left left left left up up up up right right down down down up up up left left down down down right down right up up right up right right down left down down left left up up right left down left left down right up left up up up right right down right right right down right down down left
 
 ``` text
 #####
@@ -59,6 +60,7 @@
 ```
 
 ## Level 5
+:: Solution: left left left left up left left down up right right down left left right right right right right down down down down left left up up up down down down right right up up up up left left left up left left down right right right right left left up left left left left down right right right right right down down down down left left up up left up down down right down right right right right up up up right up up left down down down down right down left left left up up up up right left down down down down right right up up up right up up left down left left left up left left left down right right right right left left left down down down right down down left up up up up down down down right right right up up up up right right up right down left down down down right down down left up left left left right up up up up right right down down down right down left left left up up up up left up left left left down right down down down down down right up left up up up up right right right down down down down left left down left up up up up down down down right right right up up up up left left left down down down down right right right right right up up up up left left left up left left down down down right down left down right right right right left up up up up right right down down down right down down left up up up up down down down left left left left up up left up up right right up left left left left down right right right
 
 ``` text
 ###########
@@ -73,6 +75,7 @@
 ```
 
 ## Level 6
+:: Solution: left up left up left up right right down up right right up right right down left down down right down down down left left left left left up up up up right up right right up right down left left left down left down down down down right right right right right up up left left left left up left up left up right right right right up right right down left left left left down left down down right right right right up up down down left left left left up up right down up up right right up right right down left down down down right down down left left left left left up up right up up up right right up right down left left left down left left up right right down down down left up down down down right right right right right up up left left left left up up up right right up right right down left down down right down down down left left left left left up up right up up up right right left left down down down left down down right right right right right up up up left up up left left left left left down right up right right right right down down right down down down left left left left left up up up down down down right right right right right up up left left left left right right right up up up right up left down left left left down left down down right up down right right right right down down left left left left left up up up
 
 ``` text
     #####
@@ -87,6 +90,7 @@
 ```
 
 ## Level 7
+:: Solution: right up right right up up left up right right right left left down down right down down down left down right right right down right right up left up up up left up up up left left left down down down right down down down right right down right up left left left up up up left left left down left left up right right right right up up up right right right up up up left up up right down down down down right down left down down down right right right up right right down left left left left down left up up up up left left up left down down down right down left left left left right right right right down down left down right right right down right right up left up up left up right right left left up up up up up up left up up right down down down down right down left left left up left down down down right down left left left right right right down down down right right down right up up up left up right
 
 ``` text
       ####
@@ -107,6 +111,7 @@
 ```
 
 ## Level 8
+:: Solution: up up right right right up down left left left down down right right right right right up up up left up down left down left left up right right down left left left left up right up up up right right right down down up up left left left down down down down right right up left down left down down right right right right right up up up up left left up up left left left down down down down right right right up up right right down left left down left left up left up up up right right right right down down left down left left right right up right up up left left left left down down down left down right right up right right up right right down left left left left right right up right up up left left left left down down down up up up right right right down down right down left left left right right right right down down down left left left left left left up up right up up down down left down down right up
 
 ``` text
  #######
@@ -121,6 +126,7 @@
 ```
 
 ## Level 9
+:: Solution: left up up up right up right right down left left left down down down right right up up down down left left up up up right up right right down left up left left down down down right down right up up up right up left
 
 ``` text
 #######
@@ -133,6 +139,7 @@
 ```
 
 ## Level 10
+:: Solution: left left down left left up right up up left up right right right down right right up right right down down left down left left left left down left up up up right right up right right right left left left down left left left up left left down right right right down down right right right right right up right up right up up left down left left left left down left up left left right right right right right down left left up right right right right right down down left left down left left left left left up up left up right right right down left right right right up right right right down down left left down left left left left left up up right right right right up right right down up left left down left left up right right right left down left left left left left up right right right right right down left left left left left left left up right right right right right right
 
 ``` text
          ####
@@ -146,6 +153,7 @@
 ```
 
 ## Level 11
+:: Solution: right left left left down left up up up right up right right down right down right right down down left up right up left down left left left down left left up up up right up right right down right down up left up left left down left down down down right right up left right right right up up left up up right down down up left left left down left left up right right right right down right down right right down down left up left left left down left left up up down down right right up right right up up left up left left left left down right up right right right down right down down right right up left down left left left down left left up up up up right right right down right down up left up left left left down down down down right right up left right right right up up left up up right down down down right right down down left up left left left down left left up up up left up right right right left left down down down down right right up right right up up left up down right down down right right up left down left left left down left left up up up up right right right down right down up up left left left left down down down down right right up left down left up up up down down right right right right up right right down left left left left left down left up up
 
 ``` text
     ####
@@ -159,6 +167,7 @@
 ```
 
 ## Level 12
+:: Solution: left down right up right down down right right left left down left up down down down right up right right up right right up up left down left left left down up right right down down left left up up right right right right down left up left left left down down right right up down left left up up up up left left down right up right down down right right down down left left up left up right down down down left up up right up up up left left down right up right down down down left up down down down right up right right up up left left down left down right up up up up left left down right up right down down down left up right up up left left down right down right right right down right right up left left left left down left down down right up left up up up left up right down down right right right down down left left down left up
 
 ``` text
 #####
@@ -172,6 +181,7 @@
 ```
 
 ## Level 13
+:: Solution: right right down right up up down down right right up up left up left left left up left left down right right right right down down left left left up down right right down down left left up up right right right up right right down down left left up up up up right down left down down down right right up up left up left left left up left left down right right right right down down left left left up down down down right right up right up up right right down down left left up up up up right down left down down down right right up up left up left down down up up left left up left left down right down down right right left left down down right right up right up up right right down down left right up up left up up left down left left up left left down right down down right right left left up up right right right up right down
 
 ``` text
 ########
@@ -185,6 +195,7 @@
 ```
 
 ## Level 14
+:: Solution: right up up left left down left left up left down down right down right right up right right up up left down left left right down down left down down right up up up down left left up left up up right down down up right right down down down left left left up up right down left down right up up up up left down down up right right right up right right down left left left right down down left left up left up up right down right right down down left left down left up right right right up up right right down left up left left left down down right right up right up left left right down down left left up up down down right right down down left up right up up up left left down down left down right up up up left down up right right right down down left right down down left up
 
 ``` text
 ########
@@ -198,6 +209,7 @@
 ```
 
 ## Level 15
+:: Solution: up left up up up right up left left up up left left down down right right right down right right up left up left down left left left up up right right down right down left right down down down right down down left up up up up right up up left left down right up left up left left down down down left down down right up right right left left up up right right up right right down left down down down right down down left up up up up up left up up left left down down down left down right right right left left up up up up right right down down right right up left down down down left left left up up right right left left up up right right down right down left up up left left down down down down right right right up down left left left up up up up right right down right right down right down left up up left left down right up left up left left down down right left down down right right right up down down right down down left up up up
 
 ``` text
  #####
@@ -213,6 +225,7 @@
 ```
 
 ## Level 16
+:: Solution: up right left down left down down right up down right right up left left right right up up left left down up right right right up up left down right down left down down down left left left up right right down right up up up right up up left left left down down down up up up right right right down down left down down left left up up up up right right down down down up up up left left down down right left down down down right right right up left up up left left down down right down right up down left left left left up up right left down right right right left up up right right right up up left down right down left up up left left down down down left down down right right up left down right right right up left up up up right up left down down down down down left left up right down right up up up up down down down down left left left left up right right right down right up up
 
 ``` text
   ######
@@ -226,6 +239,7 @@
 ```
 
 ## Level 17
+:: Solution: left left up up up left up left down down down left down down right up right right up up up left left down down left down right up up up right right right up right right up up left left left left left down down down up right right right down left down down right right down left down left up up up up right up left down left left up up up right right right right right down down left down left left left left down down left down down right up right right up right right down left down left up left left up up up right right right right up right up up left left left left left down down down right right up left down right right right up left left down left left down down left down right right right up up down right right down left down left up left left up up up right right right up right right up up left left left left left down down down right right up left down left down down left down right right right up up down down left left up up up up up left up right right right right left left left down down right right right down left down down right right down left left left right up up up up left left down down down left down down right up up up
 
 ``` text
 #########
@@ -241,6 +255,7 @@
 ```
 
 ## Level 18
+:: Solution: up right right down down down left down left left up right up up right up right right down left down down left down left left up left up up right up right right left down left left down down right down right right up left right right up up left up left left down right down down right right up up right up left left right down down down left left up up right up right down left left left left down down right down down right right up left up up down left left up up right right down down down down left up right up up up left left down down right left up up right right right up right right down left left left down down left left up up right up right down right right up left down left left left down down right right right right up down left left left left up up right right right up right right down left left
 
 ``` text
  #######
@@ -254,6 +269,7 @@
 ```
 
 ## Level 19
+:: Solution: down down left left left left down left down left down left down down right up right up right up right up down left down left down left left up right up right up right up right right right left up up up right right down down right down down left up up up down down left left left left down left down left down down right up right up right up down left down left left up right up right up right right right left left left down left down down right up right up down left left up right up right right down left up left down right down left up left down right down left up up right up right up right up up right up right right down left down down right down down left up left left up left down up right up up right up right right down left down down right down left left left down left right up up up up right up right down down down right down left left right up up up left left down down left down left down left down down right up right up right up up down down left down left left up right up right left down down right up right up down left left up right down down left down left down left left up right down right up left up right down right up up
 
 ``` text
       #####
@@ -271,6 +287,7 @@
 ```
 
 ## Level 20
+:: Solution: left left up left down down down left down right right right right right down right right up left up up up left left down right up right down up left left left left up left down down down right down right right right up up right up left left down right down down down right right up left down left up left left left up left left down right right right right right up up left up left left up left down down up right right right down right down down left left left left left up right up up right right right down right right up left left left left up left down down up right right right down right down down down right right up left down left up up up right up left left left left up left down right right right down right right down left down down right right up left down left up up up right up left left left left
 
 ``` text
  ####
@@ -284,6 +301,7 @@
 ```
 
 ## Level 21
+:: Solution: down right left up right right right down down right right up up left up up left left left down down right right down down right right up up right up left down down down left left up up right left left left up up right right right down right down left left left right down down left up right up right up up left left left down left down down right up right right right up right right down left left left left right down left down right right right up
 
 ``` text
  ######
@@ -296,6 +314,7 @@
 ```
 
 ## Level 22
+:: Solution: up left up up left up up right right right right down down down down left left down left up right right right up up up up left left left left down left left down down down right right right right left left left left up up up right right down right right down up left up left left left down down down right right right up right up left down down down right up left up up up left up up right down right right right down down down down left left left up up right down up left up left up up right down right right right down down down down left left down left up right up up left up left up up right down down left left left down down down right right
 
 ``` text
   ####
@@ -310,6 +329,7 @@
 ```
 
 ## Level 23
+:: Solution: down down down down down down left left up right down right up up up left down up right up right up up left down left left left down down right down right right up up right up left down down down left left up right down right down down left up right up up up right up up left down down down down up left left left up up right right left left down down right down right down down right right up left down left left up up right up right down up up right up up left down left left left down down right down right right up up right up left left left right right down down down left left down down right right up up up up right up left left right down down down left left down right down right up up up up right up left down down down left left up right
 
 ``` text
    ####
@@ -324,6 +344,7 @@
 ```
 
 ## Level 24
+:: Solution: left left down right up right right down down down left down left left up right up up left up up right down down down down left down right down right right up up left right down down left left up up up up left up up right down right right down down down left left up up left up right down down down right right up up left right down down left left down down right up left up up up left up up right down down right right up left down left down down left down right down right right up up up down left down left left up right up up left up up right down down down down left down right
 
 ``` text
 ####
@@ -338,6 +359,7 @@
 ```
 
 ## Level 25
+:: Solution: down right right right down left down down down left left left up up right up right left down left down down right up down right right up left left right right up up left left down up right up up left down down right right right up left down down down down left left left up right right down right up up up left left down up right right down down down left left left up right up up up up right down left down down down down right right up up up right up left down down down down left left up up up right left up up right down right down up left left down down down left left up right down right right left up up right up right right down left up left up left down down down left down down right right up left down right right right up left up up left right down down down left left up right down right up left left up left left down right right right left up up right up up left down down down left down down right right up left down right right right up left down left left up up up right right right up left down down down right down left
 
 ``` text
   ####
@@ -351,6 +373,7 @@
 ```
 
 ## Level 26
+:: Solution: down down right down left left down left up up up up up left up up right down right right right right up right right down left down up left left left down down right right down down left down left left left up up up up left up up right down right right right right up right down left left left down down right right down down right right up up left left down down left down left left left up up up up left up right right right down down down down up up up up left left down down down down down right right up up up up up right right up right right down left down up left left left down down down down right right up up left right down down right right up up left left down down right down down left left up left left left up up up up up right right down down down down up up up up right right up right down down up left left left left left down down down down down right right up right right up up left right down down right down right right up left up up left up up left left left down down down down right right right down right up down left down left left up left up up up up up left left down down down down down right right up right right right down right right up left down left down left left up left up up up up up right right right down down right down down right down left up up up left left down down right down right up left left up up left right right up up left left left down down down down up up up up left left down down down down down right right up right down up right right down right right up left left left up up right right down up left left down down right down right right up left
 
 ``` text
 #### #####
@@ -366,6 +389,7 @@
 ```
 
 ## Level 27
+:: Solution: right up left down left down down down right right right right up up up up up up left left left left down down down down down up up left left down right up right up up up right right right right down down down down down down left left left down left left up right up up left up right up right right down left left up up up right right right right down down down down down down left left left down left up up up left left up up right down right down down down right right right right up up up up up up left left left left down down down down down up up up right right down down left right up up left left down right up left up up right right right right down down down down down down left left left down left left up right up up right up up left left down left down right up up right right down left left up right up up right right right right down down down down down down left left left down left left up right up up right up left up up up right right right right down down down down down down left left left down left up up up
 
 ``` text
   #######
@@ -381,6 +405,7 @@
 ```
 
 ## Level 28
+:: Solution: down right down right down right down right right right up up up up up up left left left left left down down right down right down right down up left up left up left left down right down right down right down right right left left up left up left up up right down right down right down up left up left left down right up up left up up right right right right right down down down down down right down down left up up up up up up right up left left left left left up left down down down right down down down right down right right left left up left up up right down right down up left left down right up up left up left left down right up up up right right right right right down down down down down right down down left up up up up up up right up left left left left left up left down down down right down right down down down right right left left up up right down left down right up up left up left up left left down right down right left up up up up right right right right right down down down down down right down down left up up up up up up right up left left left left left up left down down down right down right down right down down right left up up left up left up left left down right down right left up up up up right right right right right down down down down down right down down left up up up up up up right up left left left left left up left down down
 
 ``` text
  ####
@@ -397,6 +422,7 @@
 ```
 
 ## Level 29
+:: Solution: up up up left left left left left left down left right up right right right right right right down down down left left left left left left left left left left left left up up up up up up right right right down down down right down down up right right up right right down left up right right right down left up right right right down left right down down left left left left left left left left right right right right right right right right up up up left left left left left down left up right right right down left up right right right down left right right down down left left left left left left left left left right right right right right right right right right up up up left left left left left left down left right up right right right right down right right down down left left left left left left left left left left right right up up down down left left left right right right up up left up up right down down right right up right right right right down right right down down left left left left left left left left left left left down left up up up up up up left up right right right up right down left left left down down down down down down right right right right right right right right right right right right up up up left left left left left left down left left down up right right up right right down left up right right right down left right right right down down left left left left left left left left right right right right right right right right up up up left left left left left down left up right right right down left right right right right down down left left left left left left left left left right right right right right right right right right up up up left left left left left left down left right up right right down right right right right down down left left left left left left left left left left right right up up down down left left left right right right up up left up up right down down right right up right right down right right right right down down left left left left left left left left left left left down left up up up up up up left up right down down down down down down right right right right right right right right right right right right up up up left left left left left left down left left down up right right up right right down left right right right right right down down left left left left left left left left right right right right right right right right up up left left left left left left right right right right right right down down left left left left left left left left left right right right right right right right right right up up left left left left left left left right right right right right right right down down left left left left left left left left left left right right up up down down left left left right right right up up left up up right down down right right right right right right right right down down left left left left left left left left left left left down left up right right right right right right right right right right right right up up left left left left left left left left down up right right right right right right right right down down left left left left left left left left left left left down left left up right up down right left up up down down right right left left up up up down down down right right right left left left up up up up down down down down right right right right left left left left up up up up up down down down down down right right right right right left left left left left up up up up up left up up right down right left down up right right left left down down down down down up up up up up right right up right right down left down up left right down down right down down down down right right left left left left left down left left up right right right right right up up up up left up up left left right right down down right down down left up up up down down down right down down left left left left up up up up up left up up right down down down down down down up up up up up right right up right right down left left left right right down down down down right down down left left left down left left up right right right left left up up up up up left up up right down down down down down down
 
 ``` text
 ########
@@ -413,6 +439,7 @@
 ```
 
 ## Level 30
+:: Solution: right up left left left down down down left down right right down right right up left up left right down down left up left up up up right up right right down left left up up left left down right right left down down down left down right right down right right up left up left right down down left up left up up up right right right up right right down left left left left up right right left left up left left down right down down down left down right right down right right up left up left right down down left up left up up up up right down left down down down right right up left down left up up up right up up left down down right right right up left down left up down right right right right up left left left down left left down down left down right right
 
 ``` text
 #####
@@ -427,6 +454,7 @@
 ```
 
 ## Level 31
+:: Solution: right down left up up up up up left left down right up right down down down down left left up right down right right down down left up right up left up up up right up left down left left up up right down left down right up right down down down down right right up left down left up left left down right right right down down left up right up left up left left down down right right up left up right up up right up left down left left up up right down left down right up right down down down right down left down down right up
 
 ``` text
 ####
@@ -442,6 +470,7 @@
 ```
 
 ## Level 32
+:: Solution: down down down up right right down down left left up up up up right down left down down down right right up up left up left down right right down down left left left down left left up up up right up right left down left down down down right right up left right right right right up up left left down up right up up left down left left down left left up right right right right down right right down down left left left down left left up up down down right right up right right right up up left left up up right down left left left left left down right down down down right right up right up up down down right right up up left up left down right right down down left left left down left left up up up up right right left left down down down down right right up right right right up up left left down up right up up left down
 
 ``` text
     ####
@@ -455,6 +484,7 @@
 ```
 
 ## Level 33
+:: Solution: right down down left left down down left down right right right down right right up left up left left down right down right up left left left left up right up up right right up up left down right down down down left down left left up right up up right left down down down right right up left down left up down right right down right right up left left up up right down left down down right right up left down left up left up left left down right right right down right right up left up left left right right down down left up right up up left up left up up right down down
 
 ``` text
   ####
@@ -469,6 +499,7 @@
 ```
 
 ## Level 34
+:: Solution: down left up right right right right down right right up left left left left left up up right down left down right up up left left left down right up right right down down left down left up right right right right down right right up left left left left left down down right up left up right up up left down down right right right down right right up left left left left up up left left left down right
 
 ``` text
 ######
@@ -481,6 +512,7 @@
 ```
 
 ## Level 35
+:: Solution: left up up right right right left left left up up right down up right right right up right right down left down down down left left up left left down left up right right right down right right up left left left left up up right right right up right down down up left left left left down down down left down down right up up up right right right right up up left left left left down up left left down right down right right right left left left up up right down left down right down down left up
 
 ``` text
      #####
@@ -495,6 +527,7 @@
 ```
 
 ## Level 36
+:: Solution: up right right down up left left down right down right right right down down right right up left up down down left up up right up right up up left down down down left left left left down down right up left up right right right down down right right up left down left up right up up right up up left down down down left left left down left up up left up up right down right down down left up down down down right up left up right right right down down right right up left down left up right up left left left up up left down down right right right right up right up up left down left down down right up left up right down down down down left up right up left left left down down left left up right down right up left up up left up down right right up left down down right right right down right up up right up down left left up right
 
 ``` text
 #### ####
@@ -508,6 +541,7 @@
 ```
 
 ## Level 37
+:: Solution: left left down down down right right right left left left up up up right right right right down right right up left left left left down right down down left left left up up up right right down right down down left down right right down right right up left up left left down right up right down up left left up up left up left left down down down right right right up up right up right right down left left up left down down down left left left up up up right right right down down down left down right right down right down right right up left up left left down right up up left left up up up right left left left left down down down right right down right up up up right up left left down right down down right right down down left up right up left down left up up up down down down right down right down right right up left down left up right up left left
 
 ``` text
 #########
@@ -522,6 +556,7 @@
 ```
 
 ## Level 38
+:: Solution: down left down down right up down down left left left down left up up right up up left left left down left down up right up up left down down right down down down left left up right down right up up up left up right right right up right down down down left down right up up up left left left down left down right down down left left up right down right up up up left up right right right up right down down down left up right up left down down down down right up right right down right up up left up up up right right down left up left down down down right up down down left left left down left up up down right right right up up up up right right down left up left down down down right down left
 
 ``` text
  ###########
@@ -535,6 +570,7 @@
 ```
 
 ## Level 39
+:: Solution: left up right up up up right right down left up left left left up up right down left down down down left left up right down right up up right up up left down right down right down right right up left down left down left down down right up
 
 ``` text
   ####
@@ -549,6 +585,7 @@
 ```
 
 ## Level 40
+:: Solution: left down left up up down right right right up right right down left left up right up up left up up right down down up left left left down left left up right right right right down right down down left down left left up left up down right down down left up up down right right right up right right down left left up right up up left up left left left left down right up right right right up right down down down down left down left left up left up up left up right right right left left down down down right down down left up up down right right right up right up up up up left down right down down down right down left left left left up left up up left up right right right right up right down down down up up left left left left down down down right down right right right right up left down left left left down left up up up up left up right right right right up right down down down down right down left left left right right up up up up left left left left down down down down down right up
 
 ``` text
     ####
@@ -563,6 +600,7 @@
 ```
 
 ## Level 41
+:: Solution: left up left down right right right up down left left up left up right up right up up up up left left left down down down down left down down right right down right up down right right up left up up down down down left left up up right up right up up up right up left left left right right down down down down left down left down down right up right up down left left left left up up left up up up left up up right right right down up left left left down down down right down down down down right right right right right up up down down left left up right down left left left up up left up up up left up up right right right down down up up left left left down down down right down down down down right right right up right up right up down left down down left left left up up right up right up left down down left down down right right up right up right up up down down left down down left left left up up right up up left right down down left down down right right up right up right up up up down down down left down down left left left up left left left left up up up up right right right down right right down down left down down right right up right up right up up up right up left down down down down left down down left left left up up right up up left left down up right right down down left down down right right up right up right up up up up left right down down down down left down down left left left up up right up up left left down down right down down right right up right up right up up up up left left right right down down down down left down down right up down left left left left up left up up up up left up up right right right down up left left left down down down right down down down down right right right up right right up down down right right up left down left left left left left up left left right up up up up left up up right right right down down up up left left left down down down right down down down down right right right up right up right up down left down down left left left up left left left right right up right right up right up left down down left down down right right up right up right up up down down left down down left left left up left left left down left up right right right up right right up up left right down down left down down right right up right up right up up up down down down left down down left left left up left left left left up down right right right up right right up up up up up left left left down down right down right right down down left down down right right up right up right up up up right up left down down down down left down down left left left up left left left left up up down down right right right up right right up up left left down up right right down down left down down right right up right up right up up up up left right down down down down left down down left left left up left left left left up up up down down down right right right down right right right up right up right up up up up left left right right down down down down left down down left left left up left left left left up up up left up right down down down down right right right right up right up up left left up left up up right right right down up left left left down down down right right right down down left down left left left left up up up up right left down down down down right right right right up right up up left left down down right down down right right up right up right up up up up left left left down up right right right down down down down left down down right up down left left left left up up left up up left up left left down down down down right right right up right right up right up left down down left left down down right right right up right right up down down left left left left left up up right right up up up up up left left left down up right right right down down down down down left left down down right right right up right up right up down down down left left left left left up up up up up left up up right right right down down down left right down down left left down down right right right up right up right up up down down down down left left left left left up up right right up up up up up left left left down down right down right right down down left left down down right right right up right up right up up up right up left left left right right down down down down down down left left left left left up up right right up up left left up left up up right right right down up left left left down down down right right right down down left left down left left left up up up up right left down down down down right right right up right right up up left left left up down right right right down down left left down down right right right up right up right up up up up left left left down up right right right down down down down down down left left left left left up up right right up right up left down down left left down down right up left left left left up up up up right right down right down down up up up left left left down down down down right right right down right right right up right up right up up up up left left left down down left right up up right right right down down down down down down left left left left left up left left left up up up up right right right down right right up up up left left left down up right right right down down down left left down up right right up up right right right down down down down down down left left left left left up left left left up up up up right right down right down down
 
 ``` text
    ######
@@ -579,6 +617,7 @@
 ```
 
 ## Level 42
+:: Solution: right down down up up left left down down left down down right up right right up up up left left down down left down right up up up right right down left right down down down right right up up up left left down down right left up up up left left down down left down down right up right right up up up left left down down left down right up up right up right down down
 
 ``` text
  #####
@@ -591,6 +630,7 @@
 ```
 
 ## Level 43
+:: Solution: down down left left up left left right up up right up left down left left up up right down left down down left down down right up right right right up down down right right up up left left down left left left up up right up right right down left right down right right down down left left up left up up down down left left up up right up up left down down down left down down right up right right up right up up left right down down left up down down right down right right up up left left up left left left up up right down left down down left down right right right up right right right down down left left up left up right up up left down right down right left down left left left up up right right up right down left left left down down right right up right up up left down left left up up right down left down right right up right down
 
 ``` text
  ####
@@ -604,6 +644,7 @@
 ```
 
 ## Level 44
+:: Solution: left left up up up up up down down down down down right right up up up up right up up up left left left left down left down down right left up up left left down down right right up up right up right right down left left up right right right right down down down left down down down down left left up up up up up down down down down down right right up up up up right up up up left left left left down left down down right left up up right up right right down left down down left left up up right up right down up right right right down down down left down down down down left left left left left left up up right right up up right right down down down up up up left left left left up up right right down up right up right right right right down down down left down down down down left left left left left right right right up up up up left left up up right up right right down left down down down down down up up up up up up right right right down down down left down down down down left left left left right right up up up up left left up up right up right down down down down down down up up up up up up right right right down down down left down down down down left left left right up up up up up up left left left left down down right right right left up up right right down down down down down up up up up up up right right right down down down left down down down down left left
 
 ``` text
    #######
@@ -619,6 +660,7 @@
 ```
 
 ## Level 45
+:: Solution: down left left left up up up right right right right right right down down down down right down down left up up down down right down down left up up right up up left up up up right up left left left left left left up left down down down left down right right right up right right down left down down down down right right left left up up right down left down right up up left up up left left down left up up up up right right right right right right down down down down right down down left up up down down right down down left up up right up up left up up up right up left left left left left left up up left left down right down down down left down right right right up right down down down right down down right left up up left up up left left left up up up right right right right right right down down down down right down down left up down right down down left up left left left up up up down down down right right right right up up left up up up up right up up left down left left left left left left up up right down left down down down down right right up right right down left left left down left up up up up right right left up up left left down right up right down left down right left down down down right right right down down down down right right right up right up up left up up up right up left left right down down down down right down down left up up up up up right up left
 
 ``` text
 #####
@@ -637,6 +679,7 @@
 ```
 
 ## Level 46
+:: Solution: left down down down right right up right down left left left up up up right right down down up up left left down down down right right up up up left left left up up up left left down down down left down right right right up right right right down down down left left up up down down right right up right right down left up left up up left left down down down right down down right right up up left up up up left left down down down left down right up up up left up up down right right right down down down left right right down down left left up left up up up down down down right down right right up up left up up up left left right right down down down right right up left down down down left left up left up right right left left up up up right right down down right down left left down left left up right right right left left up up left left left up up up up right right right down left down down up up up left left down down down down right right up right down down up up right right down down down left down left left up right up up up right right down down right right down left up left up up left left down down down down right down right right up down left left up left up up up up left up up left up left down down down left down right right right up right down down
 
 ``` text
  ######
@@ -653,6 +696,7 @@
 ```
 
 ## Level 47
+:: Solution: up left left down down down left down right up right right right right down right right up left left left left left left right down down right down down left up up up left up up up up right right down left up right right right down left left up left left down down down left down right up right right right right down right right up left left left left left down down right down down left up up up left up up up left up right right right down left up left down down down left left left up left left down right right right right down right up up up left up right right down left down down right right right right down right right up left left left left left down down right down down left up up up left up up up left up right down down down right right right right down right right up left left left left left down left up up up
 
 ``` text
     ########
@@ -681,6 +725,7 @@
 ```
 
 ## Level 49
+:: Solution: right up up up left left left down up left left left down down down down up up up up right right right right right right down down down left left down left left up left right down right right up left left right right right right up up up left left left down down right down down left left up right right up left up up left left left down down left down down right up right right right up up up left left left down down left down right right right left left up up up right right right right right right down down down down down down left left left left left left up up left up right right
 
 ``` text
  #########
@@ -695,6 +740,7 @@
 ```
 
 ## Level 50
+:: Solution: down right up right right right right right down right right up left left left right right up up up up left left down down left left up up right right right right down down down down left left left up down left left down left left up right right right right right right down right right up left up up up up left left left left down left left down down up up right right down left up up right right right down down left down down right right down right up up up up down down down left left left left left down left left up right right right right up up left up left left down down up right up up right right right right right up right right down left left left left down down left down down right right down right up up up up down down down left left left left left down left left up right right right right right right down right up up up down down left left left up up left left up left down down up right right right right up up left up left down right right right right up right right down left left left left left left right right down down left down down right right right up up up down down down left left left left left down left left up right right right right right right down right up up up down down left left left up up right up up right right up right right down left left left left left right down down left down down right right right up up up down down down left left left up up right up up right right left left left up left left down right right right down down left left up down left left up right up right left down down right up down right down down right right right up up up up left right up right right down left left
 
 ``` text
   ##########
@@ -709,6 +755,7 @@
 ```
 
 ## Level 51
+:: Solution: up up left left down right up right down down right right up right right down down right up left up left left down right right left left left down down left up left up right up up left left down right up right down down right right left left left down right up right right up right right down left left left left down left up right right right right right down right right up left left up up right down left down down right right up left down left up left right right up left left down left left left down down right up left up up up left left down right up right down down right right right up right right down down left up left left left down down left up left up right right right right right down right right up left up left right down down left up left left left left up up left left down right up right down left down right right right right right down right up
 
 ``` text
 ##### ####
@@ -721,6 +768,7 @@
 ```
 
 ## Level 52
+:: Solution: right right down down down right right up up left up left down down up right right down down down left left left up right right down right right up right up up up up left up left left down down left down down down right right up up left up left down down up right right down down down left left left up right up up up right up up right right down left up left down down left left up right right down left down down down down right right up up up left right down down down left left up up up right up up up right right down left up left down down left down down down down right right up up up left right down down down left left up right down right up left left up up right up up left down down down up up up right right right right down down down down left down left left up right down left left left up right up up up up left left down right up right down down down up right right down
 
 ``` text
    #####
@@ -735,6 +783,7 @@
 ```
 
 ## Level 53
+:: Solution: down down left left left left up up up right right down down up up left left down down down right right down right right up up up left right down down down left left up right down right up left left left left up up up right right down down up up left left down down down right right down right right up left left up up up left left down right up right down down up right down up right down
 
 ``` text
 #####
@@ -747,6 +796,7 @@
 ```
 
 ## Level 54
+:: Solution: right up up left right up up left right down down left up left left up up right down left down right right down right down down left up up right right up up left down down up up left right down down left up left left up up right down right left left down right right left left down right right
 
 ``` text
 ####
@@ -760,6 +810,7 @@
 ```
 
 ## Level 55
+:: Solution: up right right right up up left left left down up right right right down down left left up right left left up left left down right right right down down left up right up left up up right down left left left down right
 
 ``` text
   ####
@@ -772,6 +823,7 @@
 ```
 
 ## Level 56
+:: Solution: right up right right right up up up up left left left left down left left down down right right left left up up right right down up up right right right right down down down down left left up up left down right down right right up up up up left left left left down left left down down right right right left left left up up right right down right down left up up up right right right right down down down down left left down left up down left up right right right right up up up up left left left left down down right right down up left left up up right right right right down down down down left left down left left up right right up up left left down up right right down down left up left up up up right right right right down down down down left left down left left up up right down right right right up up up up left left left left down left left down down right right left left up up right right down up up right right right right down down down down left left up up left down right down right right up up up up left left left left down left left down down right right down right up left left left up up right right down up left left down down right right up up up right right right right down down down down left left
 
 ``` text
   #######
@@ -785,6 +837,7 @@
 ```
 
 ## Level 57
+:: Solution: left down down right right right right down right right up left left up left left down down right up right right down left up left left left left up up right up right right right down down up up left left left down left down down right right right right down right right up left left left left left right right right down right down down left up up right up left up up up left left left down left down left down down right up right right right right up up up left left left down left down left down right right right up right left down left left up up right up right right right down down down left left left right right right down right right up left left left left right right down right down down left up up right up left up left left down right right up up up left left left down left down left down down right up right right down right left up up right right down left right down right right up left left up up up left left left down left down left down right up up right up right right right down down down down right down down left up up
 
 ``` text
   ######
@@ -799,6 +852,7 @@
 ```
 
 ## Level 58
+:: Solution: right up left up left up up left up up right down right right right down down left down left left up up left up right right right left left down down down right right up right up right right up up left left down left left left down down down right down down right up left up left up up up right right right up right right down down left down down down left left down left up right right right up up up right up up left left down left left left down down down left down right right right left left up up up up right right right up right right down down left down left left down left down down right up left left up up up left up up right down right right right up right right down down left down down down left left left right right right up up left left down up right right up right up up left left down down right down down down left left up up right left down left left up up left up right right right left left down down down right right down down left up right right right up up left up right right up right right right down down left left up up up left left left down down up left left left down down down left down right up up up up right right right down right down down down left left up left right up right left down down down left up left up up up left up right right right left left down down down down right right right right up up left up right right up right right right down down left left up up left up left left down down right down down down left left up up right left down left down left up up up left up right right right left left down down down down right right right right up up left up right right up up left left down down right right up right right up left down right right down down left left up left left down down down left left up up right left down down right right up up left up right right up right up left right right right down down down left left up up right up right down left left left up right left up up right down down right left left down down left left up up right left down down right right up up right right down right right up left left left left down right up up up left down down right down down down right right up down left left up left left left up up right right up right down
 
 ``` text
       ####
@@ -815,6 +869,7 @@
 ```
 
 ## Level 59
+:: Solution: right up up left left left down down left left left up right right up right up up left down left down up right right down left down down right up up down down left left left up right right up up left down right right right right right down down left up right up left left left left down down right up down left left left up right right up right right right left left left up up right down left left down right right right left left down down right up down left left left up right right up right left down down right up
 
 ``` text
   ####
@@ -827,6 +882,7 @@
 ```
 
 ## Level 60
+:: Solution: up right right up up right right right right right right down down down down down down left left left left up up left left up down right right right up up left down left down left left up right right right left down right down down right right right right up up up up up up left left left left left left down down up up right right right right right right down down down down down down left left left left up up up up right right down down left right up up left left down left down left left up right up up up right right right right right right down down down down down down left left left left up up left left up left left up right down down right right right down down right right right right up up up up up up left left left left left left down down
 
 ``` text
   #########
@@ -841,6 +897,7 @@
 ```
 
 ## Level 61
+:: Solution: right up up left up down right down down left up left right right up up left down up right up up left down down right down down down left left up right down right up up up left down up right right right down left left up left up up right down left down right down down down left left up right down right up up up left down right right right up left down left down down left left up right down left left left up right right down right right up down left left up right
 
 ``` text
    ####
@@ -854,6 +911,7 @@
 ```
 
 ## Level 62
+:: Solution: up up right right down up left up right down left left left up up up right right right down down left down down right right right up up left down left up left down left down down down right right up up left up right left left left up up up right right right down down right right down down left left down down left left up up down down right right up up left up up right up up left left left down down down right left up up up right right right down down right right down down left left down down left left up up
 
 ``` text
 ######
@@ -890,6 +948,7 @@
 ```
 
 ## Level 64
+:: Solution: left down up right right down up left left down right down down left down right up up up left down down right down down right right up up up left right down down down left left up up left up up right down down up right right down down down left left left up up up right up up right down left down down left down down right right right up up up left right down down down left left left up up right up down left down down right up right left left up up right down left down right up up right up up left down up left down down down up up right down down
 
 ``` text
 #####
@@ -903,6 +962,7 @@
 ```
 
 ## Level 65
+:: Solution: left down left left up right right left up up right down up left up up right down left down down right right right up up left left down left down right left down down right up left up up right up up left down down up right right right down down down left left up up left up right down down down down left left up right down right up up up left down up up up right down left down down right down right right up left right up up left right down down down left left down left left up right
 
 ``` text
  ####
@@ -916,6 +976,7 @@
 ```
 
 ## Level 66
+:: Solution: up up down left left up right up up right right down down left right up up left left down down left down right down right right up up down right right up left left down down left left up right right left left up up up right right down down up left down up up left down down
 
 ``` text
  #####
@@ -928,6 +989,7 @@
 ```
 
 ## Level 67
+:: Solution: left down down right down down left up up up down down down left left up up up right up up right right down left down up up left left down down right right down right down down left up up up up down left left up up right right down down down down down left left up up up up down down down right down right up up up up down left up
 
 ``` text
 ######
@@ -941,6 +1003,7 @@
 ```
 
 ## Level 68
+:: Solution: right right right up down left left down down right up left up left left up up right right right right right left down down left right up up right up right right down left down down left down left left up right up up left left left left down down right right right down right up left left left down right right up left left left up up right right right right right up right right down left left left left left left right right right right right down down left left up down right right up up left left left left right right down down left down left left up right right right up up right right down down left down left up up down left left down down right up left up right down right up right right up up left left left right right right down down left left up down right right up up left left
 
 ``` text
      #####
@@ -954,6 +1017,7 @@
 ```
 
 ## Level 69
+:: Solution: up up up left left down left right up right right down right right up left left up up left left left left down down left down down right up right right right right down down left left up down right right up up up right right down left up left down up up up left left left left down down left down down right up right right right right down up up up up left left left left down down left down right right right up right left down left left up up up right right right right down down down left left up right right right right down left left up left left down down down down right right right up left up down left down left up up
 
 ``` text
  #######
@@ -968,6 +1032,7 @@
 ```
 
 ## Level 70
+:: Solution: up right right right right down right right up left left left left right up up down down right right up down left left up up right up right right down left down down left left left down left left up right right right right left left left up up left up up right down down down up up right right down down down right down right right up left up up up left left left right down down down left down left left up right up up left up up right down down down up up right right right right down left up left down down
 
 ``` text
 ####
@@ -981,6 +1046,7 @@
 ```
 
 ## Level 71
+:: Solution: down left down down down down down up up up up up right right down down down down left right up up up up left left left left left down down right down down left up up down down right down down down down right right right up up left left right right down down left left left up up up down left left left up up up up up up right right right right right down down down down down up right right up up up up left up left down down down down down up up up up left left left left left down down down down down down right right right up up left up up up down down down right down down left left left up up up up up up right right right right left left down down down down right down down down down right right right up up left left left up up left up up up up right right right down down down down down up right right up up up up left up left down down down down up up up left left left down down down down right down down down down right right right up up left right down down left left left up up up up left up up right down down down up up up left up up right right right down down down down down
 
 ``` text
      ####

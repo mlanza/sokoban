@@ -3,6 +3,7 @@
 
 ## Level 1
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko001.txt
+:: Solution: left up up left up right up right right right down down left left right right up up left left left down left down down right down right right up down left left up left up up right up right right right down down left down down left left up up down down right right up up left up down right down down left left up left up up right up right down left left down down right up down down right right up up left
 
 ``` text
  ######
@@ -16,6 +17,7 @@
 
 ## Level 2
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko002.txt
+:: Solution: left down down left left down down right up left up up up right right down down left down left up right right up up right right down down left down left up left left down right up right right right up up left left left left down down right right up down left left up up right right down down left down down left up up right right right down left up left left down down right up right up up up left left down down right down right up right right up up left
 
 ``` text
 #######
@@ -29,6 +31,7 @@
 
 ## Level 3
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko003.txt
+:: Solution: left down left down down down down left up right up up up right right down left up left down left left up right right down down down left up right up up left left down right up right down right right up left
 
 ``` text
    ####
@@ -43,6 +46,7 @@
 
 ## Level 4
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko004.txt
+:: Solution: down left left right up up left down left down left down down right up up left up up down right right left down right right up down down right up up up down left left up right
 
 ``` text
 ### ###
@@ -57,6 +61,7 @@
 
 ## Level 5
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko005.txt
+:: Solution: down left down up right right down left down left left down left left up up right down down up right right right up up left down right down left left down down right up up down left left left up up right down left down right up right right right up up left down right down left left left down left up right right right down left left
 
 ``` text
    #### 
@@ -71,6 +76,7 @@
 
 ## Level 6
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko006.txt
+:: Solution: up left up up right down right right right right down down left left up down right right up up left left left up left left down right left down down right up up left up right down down down right right up up left right down down left left up up right right right right down down left
 
 ``` text
 #####   
@@ -83,6 +89,7 @@
 
 ## Level 7
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko007.txt
+:: Solution: down left left up left up up right down down left down down right right up right up up left right right up up left left down left down right left left down down right up left up up right right down right down down left down left up right right up right up up
 
 ``` text
   #####
@@ -97,6 +104,7 @@
 
 ## Level 8
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko008.txt
+:: Solution: left down down up up right right down down left right right down down left left up left up up down down right down right right up up left left right up up left left left down left down down right right up right right right down down left left up left up right left up left up right right
 
 ``` text
 ####### 
@@ -110,6 +118,7 @@
 
 ## Level 9
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko009.txt
+:: Solution: down down left left up left up right right left left up up right right down up left left down down down right down right right up right up up left down left up down left down left up up down down right down right right up right up left left left down left up
 
 ``` text
 #####  
@@ -123,6 +132,7 @@
 
 ## Level 10
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko010.txt
+:: Solution: up down right up left left up up up right right down right right down down left left right right up up left left down left down left up up down down right right down down left up up right up up right right down down left
 
 ``` text
 #####  
@@ -137,6 +147,7 @@
 
 ## Level 11
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko011.txt
+:: Solution: up up right right right right down right down left down down right up up left up up left left down down right left up up right right down down right down down left up up left left up up left left down down right right up up right right right down down left up right up left down down down down right up up left up up left left down down right left up up left right right right down down right down down left up up left left up up right right right down down left up down down down right up
 
 ``` text
 ########
@@ -150,6 +161,7 @@
 
 ## Level 12
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko012.txt
+:: Solution: up down left left up up right right up right right down left left down down left left up up up right right down left up left down down up right right right right up left left down left left up left up up right down
 
 ``` text
 ####    
@@ -164,6 +176,7 @@
 
 ## Level 13
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko013.txt
+:: Solution: down right down down down left left up up right up up left down right down left up right right down up right right down left left up left left down down down right right up up right up left up left left down down right
 
 ``` text
  #####  
@@ -177,6 +190,7 @@
 
 ## Level 14
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko014.txt
+:: Solution: up up left left down left down right left down right down down right right up up left right down down left left up up left up up right up right right down down down left left down down right right up right up left up up up left left down down down down up up up up right right down down left right down left
 
 ``` text
  ##### 
@@ -191,6 +205,7 @@
 
 ## Level 15
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko015.txt
+:: Solution: up up right right left left down down right right up right right up right down left left left down left left up up right up right down right left left left down down right right up right up left left right down right right right up left down down down right up up left up left left
 
 ``` text
  ####   
@@ -204,6 +219,7 @@
 
 ## Level 16
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko016.txt
+:: Solution: left down down down right right up up left left down down left left down down right up left up right right up up right right down down left left up up up left left down right right down down right down left left down left left up right up right left down down right up right up up up right left down down down left left up right down right up
 
 ``` text
  ###### 
@@ -218,6 +234,7 @@
 
 ## Level 17
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko017.txt
+:: Solution: down down down right right down down left up up left left down right up right right down down left up right up left up left up up right down down down right right left down down left up left up right
 
 ``` text
  ####   
@@ -232,6 +249,7 @@
 
 ## Level 18
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko018.txt
+:: Solution: left up right left left up up up right right down down left right up up left left down down right down down right up up right right down left left up left left up up right right down up left left down down right right down right right up left left down down left left up up up down down right right
 
 ``` text
 #####  
@@ -245,6 +263,7 @@
 
 ## Level 19
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko019.txt
+:: Solution: down right right up up right right down down left up left left down right up right right up up up left left down down right down right up down left left down left left up right right up right right down down left up left up right
 
 ``` text
   #####
@@ -258,6 +277,7 @@
 
 ## Level 20
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko020.txt
+:: Solution: left left left down down down right right up right left down left left up right left up up right down down left down right up up up right right down down left down left down right up left left up up right down down right down down right right up right up up left left left down down right
 
 ``` text
 ######  
@@ -272,6 +292,7 @@
 
 ## Level 21
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko021.txt
+:: Solution: down right down left left right right down down left left up down right right up up up left up left left down left down down right up left up up right right right down down left left right right right down down left left up left up right right up up left left down up right right down right down down up left left down left left up right up up left down right down right right up right down
 
 ``` text
 ###### 
@@ -285,6 +306,7 @@
 
 ## Level 22
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko022.txt
+:: Solution: left left up down right right up left left left up left left down right down right right up left down left up right right right right down left left up left up up right down left down left left up right down right up down right down right right up left left up left left down down right up right right down left up up left
 
 ``` text
   ####  
@@ -297,6 +319,7 @@
 
 ## Level 23
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko023.txt
+:: Solution: right right down up left left down right right up right down left down down right right down down left left up up up up right down left down right up up up left down left left left down down right up left up right right
 
 ``` text
  ###### 
@@ -311,6 +334,7 @@
 
 ## Level 24
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko024.txt
+:: Solution: right up up up left left down down left down left left up right down right up right up up right right up up left down right down down down left left left down left left up right right right up up left down right down right down right up up up down down left left left down left left up right right right right down right up
 
 ``` text
     ####
@@ -325,6 +349,7 @@
 
 ## Level 25
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko025.txt
+:: Solution: left left left up left up up down down right down down left up up up left up up right down right right right down down right down left left left up left up left up right right left down down right down down left up up up left up right
 
 ``` text
 #####   
@@ -339,6 +364,7 @@
 
 ## Level 26
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko026.txt
+:: Solution: up up down left left up left left down right right right down right up left left up up right up up left down down down left down right right down right right up up up left right down down left up down left
 
 ``` text
   ####  
@@ -353,6 +379,7 @@
 
 ## Level 27
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko027.txt
+:: Solution: down left left up up left left down down right right right down right right up left up left down left left left up up right right down up left left down down right right up right right down down down left left up right up down right up right down
 
 ``` text
 #####   
@@ -366,6 +393,7 @@
 
 ## Level 28
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko028.txt
+:: Solution: up right right down down down left left right right up up up left left down down left left up right down right down right right up up up left left down up right right down down down down down left left up left up right right left down down right right up up up up right up left down down down left left left left up up right down left down right right right left down down right right up up up down left left left up up right down
 
 ``` text
   ######
@@ -380,6 +408,7 @@
 
 ## Level 29
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko029.txt
+:: Solution: down left left up down right right up left up left left up left down left down down right right right right up up left down up left left left down down right right right up up left left down left down right
 
 ``` text
  ####   
@@ -392,6 +421,7 @@
 
 ## Level 30
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko030.txt
+:: Solution: right right down right down down left up right up up left left left down down right right down right up left left left up up right right down up left left down down left down down right up up right right up up left left down up right right down down left left up up right right right right down left up left left left down down down left up right right right down right up left left left up up right right down up right right down left down left left right right up up left down up left left down down right right
 
 ``` text
  #######
@@ -405,6 +435,7 @@
 
 ## Level 31
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko031.txt
+:: Solution: up up left left down down down right right right up left up up right right right down down left left right right up up left left left down down right down left left right up right right right down left down down right up up up
 
 ``` text
 ########
@@ -419,6 +450,7 @@
 
 ## Level 32
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko032.txt
+:: Solution: right right down down left down down left left up right down right right right up up left left down up right up up right down right down left down down left left up left left down right right right down right up up up right up left up left left down down down up up up right right down down down down left left up up up right up right down down down
 
 ``` text
  ###### 
@@ -433,6 +465,7 @@
 
 ## Level 33
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko033.txt
+:: Solution: right right up up left down down up up up left left down right up right down right down down left left up right up right down right down down down left left up up left up right right up right down down down up up up left left up left left down right up right down left down right right
 
 ``` text
 #####  
@@ -447,6 +480,7 @@
 
 ## Level 34
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko034.txt
+:: Solution: up up up left up up right down down down up up right right down right right up left left left up left down left down down down down right right right right up up down down left left left left up up right down left down right right right left left up up left up up right right right right right down left
 
 ``` text
 #####   
@@ -461,6 +495,7 @@
 
 ## Level 35
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko035.txt
+:: Solution: left down right right right up left down left up right right right right down left left up left left left up up right right right down up left left left down down right right right down right right up left left up up left left left down down right up down down right right up left down left up right right right right down left left
 
 ``` text
 ######  
@@ -473,6 +508,7 @@
 
 ## Level 36
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko036.txt
+:: Solution: down right right down down left down down right up up up right right up up left down left left up left down left down down right up up left up right down down down right down right up up down right up right up up left down left left right down down right up
 
 ``` text
 ########
@@ -487,6 +523,7 @@
 
 ## Level 37
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko037.txt
+:: Solution: left left up left left left down down right up left up right right right down left left up left down
 
 ``` text
 ########
@@ -501,6 +538,7 @@
 
 ## Level 38
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko038.txt
+:: Solution: down down right down down left left up left up up up down down down right down right right up up left up left right down right down down left left up left left down right right up left up up left up up right down down down down right down left up up up right right up up left right down down down right down down left
 
 ``` text
 ###### 
@@ -515,6 +553,7 @@
 
 ## Level 39
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko039.txt
+:: Solution: down down down left left up up up right right right up right down right down down left left right right up up left left left left left down down down right right up up down down left left up up right up right right up right right down down down left left left up down right right right up up up left left down left right up right right down left right down down left up up down down left left up up right
 
 ``` text
    #####
@@ -528,6 +567,7 @@
 
 ## Level 40
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko040.txt
+:: Solution: down left left up left up up right down right down down left up left up left left down right right right down right right up left up left left right right down down left up right up left
 
 ``` text
   ####  
@@ -540,6 +580,7 @@
 
 ## Level 41
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko041.txt
+:: Solution: down right down left down left left up right down right up right up up left down down left down down right right up left up up right down left left left down left left up right right right left down down right right up up right up up left down down left left down down right right right up up left down right down left
 
 ``` text
     ####
@@ -553,6 +594,7 @@
 
 ## Level 42
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko042.txt
+:: Solution: up up left up up right down down left left left up right down right right up up left down down down up up left left up left left down down right right right up right down right down down left up up down down down left left up right down right up right up up up left left
 
 ``` text
 ########
@@ -567,6 +609,7 @@
 
 ## Level 43
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko043.txt
+:: Solution: down right down down left left right right right down left up up up left left down left down right right left left left down down right right right up right up up down down left down left left left up up right up right up right right left left down down right down right up up down down left down left left up left up right right right
 
 ``` text
    #### 
@@ -581,6 +624,7 @@
 
 ## Level 44
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko044.txt
+:: Solution: left down up left left down right down down up right right down down down right right up up up left left left right down down down left left left up right right left up up left up up right down down down up right right right right down down down left left up left left up up up up right down left down right
 
 ``` text
 ######  
@@ -595,6 +639,7 @@
 
 ## Level 45
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko045.txt
+:: Solution: right right down right right up left left up up right down down right down down down left left left up left left down right right up left left up up right right right down right up right down up left left up up right down left down down right right down up up left
 
 ``` text
    #### 
@@ -609,6 +654,7 @@
 
 ## Level 46
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko046.txt
+:: Solution: down left down down right down down left left up left up up right down down up right right up left up up right right down left up left down down right down left right down down left left left up up up right down down up right right up up left down right down left left up left down right right right down down left left up left
 
 ``` text
    #####
@@ -623,6 +669,7 @@
 
 ## Level 47
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko047.txt
+:: Solution: left left down left down down right up down down right right up left down left up left up up left left down down right right up up right up right right down left left left down down right up up down down right left left left left up up right
 
 ``` text
    #####
@@ -636,6 +683,7 @@
 
 ## Level 48
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko048.txt
+:: Solution: down left down right down left left left up up right left down down right right up right up up left down left left up left left down down right left up up right right down right right right down down left left left down left up right right right right up up left left left down up up left left down down right down right up up right right right down down left left right right up up left left left down left down down right up right right right up up left down right down left left
 
 ``` text
 ########
@@ -649,6 +697,7 @@
 
 ## Level 49
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko049.txt
+:: Solution: left right down down left up up right up up left left left left down down right right right down right up left left left left up up right right right down down left left down down left up up right right right right down down left up right up left left left
 
 ``` text
 #######
@@ -662,6 +711,7 @@
 
 ## Level 50
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko050.txt
+:: Solution: left left right down down left up left left up up right down up left up up right down down left down down right up right right down down right right up up left left left left down left up right right right down left up left left up up right down
 
 ``` text
 ####    
@@ -676,6 +726,7 @@
 
 ## Level 51
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko051.txt
+:: Solution: up up left left left down down right right left left up up right right down right right right down down left left up left up up left left down down right right up right right up right down down down left down left left left up down right right up up left up up left left down down right right up right down up right up right down
 
 ``` text
 ########
@@ -689,6 +740,7 @@
 
 ## Level 52
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/auto52/soko052.txt
+:: Solution: up right right up down down down right right right up up up left left up up left left down right left left down down down right up right up right right right down down down left left left up up left left up up up right right right down left up left left down down down right right up right left up left up left down down
 
 ``` text
 ######  

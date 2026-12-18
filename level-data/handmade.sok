@@ -2,6 +2,7 @@
 
 ## Level 1
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko001.txt
+:: Solution: left left left left left left down up left left down right up right right right right right right right right right right right right right down left up right right right down left up left left left left left left left left left left left left left left down down right left up up right right right right right right right right right right right right down down right left up up right right down left up left left left left left left left left left left left left left down down right up left up right right right right right right right right right right right right right left left left left left left left left left down left left up left left down down right up left up right right down left down down right up up right right up right right right right right right right right right down down left up right up left left left left left left left left right right right right right down right up right right down right right up left left left left right right down down left up right up left down down right down right up up right up left left
 
 ``` text
 ###################
@@ -14,6 +15,7 @@
 
 ## Level 2
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko002.txt
+:: Solution: down down left down left left up right left left up up up right right down down right right up up left up left down down up left left down down down right down right right up down left left up right left left up up up right right down down right left up up left left down down down right down right right up right up left down down left left up right up right right down left down left left up left up up up right right right right down
 
 ``` text
   #### 
@@ -28,6 +30,7 @@
 
 ## Level 3
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko003.txt
+:: Solution: right up right up up up left left down down right down down left left left up up right right up up right right down down right down left up up up left left down down right left up up right right down down left left left left up right down right right right up up left left down up right right down down left left up left left down down down right right right up down left left left up up up right right up right right down down right down left up up up left left down down right left up left left down right
 
 ``` text
   ##### 
@@ -41,6 +44,7 @@
 
 ## Level 4
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko004.txt
+:: Solution: left up up up left left down down right left up up right right up right right down down down down left left up down right right up up up right right down down left right up up left left up left left down right right left left left left down down right right up down left left up up right right up right right down down left right up up left left down left left down down right right down right right up down left left up left left up up right right up right right down left left
 
 ``` text
   #####  
@@ -54,6 +58,7 @@
 
 ## Level 5
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko005.txt
+:: Solution: right right right up right up up up left left down down right down down left left left up up right right down up up up right right down right right down down left left left down left up up left left down down right left up up right right down right right right right up up left left down left right up right right down down left left left
 
 ``` text
   #####  
@@ -67,6 +72,7 @@
 
 ## Level 6
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko006.txt
+:: Solution: up right up up up left left down down right left up up right right down down up up left up up right down down left left down down right right right right up up left up left up left left down down up right right right down right down down left left left left left left up up right left down down right right right down down left up down right right up
 
 ``` text
   #####  
@@ -82,6 +88,7 @@
 
 ## Level 7
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko007.txt
+:: Solution: right down down down left left up up left left up up right right up up right right down down down up up up left left down down right left left left down down right right up down down down right right up right right up up left left down left
 
 ``` text
   #####  
@@ -113,6 +120,7 @@
 
 ## Level 9
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko009.txt
+:: Solution: down left left up up left up left left left down down down right right up up right right down down right right up up left right down left down left left left up up right up up left down left left up up right up right right right down right down down down right down down left left left left up up right up left down down down right up up down down right right right up up left left down up right up up up left up left left left down left down down down down down right left up up up up up right up right right right down right down down down left down left left up up left right down down right right up right right down left left right down left
 
 ``` text
  ######  
@@ -128,6 +136,7 @@
 
 ## Level 10
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko010.txt
+:: Solution: left up up right up left left right down right right right down down left up down down left down left up up right down left left left up up up left up up right down down down down left down right right
 
 ``` text
 ####     
@@ -143,6 +152,7 @@
 
 ## Level 11
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko011.txt
+:: Solution: up left up left left down left down down down right left up up up right up right right down left left right right right down down down down left left up up up down down down right right up up up up left up left left down right down down down left left up up left up right down down down right right up up left right down down down right right up up left right down down left left up up
 
 ``` text
   ##### 
@@ -157,6 +167,7 @@
 
 ## Level 12
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko012.txt
+:: Solution: up right up left up left up up right right down left right down left down down down left left up right down left left left up right right down right right up up up down down right right down left left up up up right up up left down right down down left down down right right up left up up up left down right down down down left left left
 
 ``` text
    ##### 
@@ -188,6 +199,7 @@
 
 ## Level 14
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko014.txt
+:: Solution: up left up up down down right right up left down down right right right right up up right up up up left left left down left left down down right down down right right right up up left up right down right up down right left left down down right right up right up left left up left down right right down down left left left left left up up left up up right right up right right right down right right down up left left up left left left down left left down down right down down right right right right right up up left left down up right right down down left left left left left up up left up up right right up right right right down right right down right down left down left down left left up up right up down left down down right right up right up left left up left down right right down down left left left left left up up left up up right right up right right right down right right down down left left left down up right right right up up left left up left left left down left left down left left up right right right left down down right down down left up left up down right right up left down left left down right up right right down right right right up up right up down left down down left left left up left left down right right up up left up up left left down right up right down down right down down left left up up right right down left
 
 ``` text
     ######   
@@ -202,6 +214,7 @@
 
 ## Level 15
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko015.txt
+:: Solution: left up down right right up left up up right down up left left up up right right down left right down left down down down right right up left down left up up up right up up left down right down down left down down right right up left up up up left down
 
 ``` text
  ##### 
@@ -216,6 +229,7 @@
 
 ## Level 16
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko016.txt
+:: Solution: left left up up left right down left right down right right up left down left up left up up right down up left left left down down right down right up down right left up left left up up right right right down down right right down down left up right up left left left down right up right right down down left up right up left
 
 ``` text
 ######  
@@ -229,6 +243,7 @@
 
 ## Level 17
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko017.txt
+:: Solution: left up up up down right right up left down left down down right right up left up up right down up left up up right down down left down left left up right down right up down left left left down left left up right up down right right up right right down left left left right right right down down left up down right right right up left left up up right up up left down right down down left down down right right up left up up up left down
 
 ``` text
     ##### 
@@ -243,6 +258,7 @@
 
 ## Level 18
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko018.txt
+:: Solution: down left down left left left up left up up right down left down down right right right right up right right down down down left left up up right left left left left left up up right down left down right right right right down down right right up up down down left left up up left left down down left up up up down left left down right up right right down down left up right up left up left up up right down down down right down down left up left up up right down left down right up right right right down down right right up up left up up right down left down left left left left up left down up right up up left down right down down right right right right up up left down right down left left left left right right right up right right down up right right down left left up left left down down down right right up up right up left up left left down down right left up up right right down down left left up right down left left left left down down right up left up right right right right
 
 ``` text
  ####       
@@ -257,6 +273,7 @@
 
 ## Level 19
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko019.txt
+:: Solution: down left down down right right left left up up right down right down right left up left up up right down right down left up left left down down down down right right up right right right up up up left left right right down down down left left left up down right right right up up up left left down down left down right up up up right right down down left right up up left left down down left down down left left up up up up right right right down down left up right up left down down down down left left up up right left down down right right up up right up up left down down left left up up right left down right down right right right right down down left up right up left left
 
 ``` text
  ####   
@@ -271,6 +288,7 @@
 
 ## Level 20
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko020.txt
+:: Solution: up left up up right right up up up right right down down down right right up left up left up left left down down down left left down down right down right right right right up up right up up left up left left up left down right right right down right down down left up left up down right right up left up left right down down down down down left left up right down left left left up right right left left left up up right down left down right down right right right right up up right up up left up left up left left down left down down left down down right down right right right right up up up left up down right up down down down down left left up right down left left left up right right left left left up up right down left down right down right right right right up up right up up left left down right down down down left left left left up up up up up right up right right down down right down down down down left left up right down left left left up right right down right right up up up down down down left left up left left up up up up right up right right down down right left up up left left down right up right down left left left down down right up left up right right left down down left down down right right right down right up up
 
 ``` text
   #####  
@@ -286,6 +304,7 @@
 
 ## Level 21
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko021.txt
+:: Solution: up left up up right right right down down left left up down right right up up left down left left up right down down down down right down down left up up up up up down down down down down left left up up right down right right up left up up up right right up up left down right down down left right up up left down left left up right down down down down down left left up right down right up up up up down down down down left left down down right up left up right up right right down down left right up right right down left left up up left left down right left left down down right up left up right up right up up up right right up up left down right down down left right up up left down left left up right down left left left up right right down right down down up up right right up up left down right down left right down left
 
 ``` text
     #### 
@@ -303,6 +322,7 @@
 
 ## Level 22
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko022.txt
+:: Solution: right right up up up left right up up left down right right right down right right up left left left up left left down right down down left up down right down down left left left up up up right left down down down right right right right right right up up up left up left up left down down down up up right right down right down down down left left left left left left up up up right right down right up left left left down down down right right right right right right up up up left up left up left left down up right right down right down right down down down left left left left left left up up up right right left left down down down right right up left down right right right right right up up up left up left up left left down down down right down left up up up up right right down left up left down down up right down up right right down right right up left left left up left left down down down up right down up left up up right down down
 
 ``` text
   #####   
@@ -317,6 +337,7 @@
 
 ## Level 23
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko023.txt
+:: Solution: right right right right down down left left up down right right up up left left left left down down right right left left up left left down right right down down left up up right up up right right down down left right up up left left down down up up right right right right down down left left up up left left down down left left up up right right right right left left left left down right up right right right down down right right up up left right down left down left left right right right down down left up right up left
 
 ``` text
 #########
@@ -330,6 +351,7 @@
 
 ## Level 24
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko024.txt
+:: Solution: left down down up up right right down down up up left left down down down up up up right right down down down left left left left up right down right right right up up up left left down down left down down down right right right up up left left up left down right right right down down left left up down right right up up left left up up up right right down down down right right up left down left left left down down right right right up down left left left up up right right down up left left up up up right right down down up up left left down down left left down right right up up up right right down down down up up up left left down down down down down left up right up up up up right right down down down left right up right right down left
 
 ``` text
   #####  
@@ -344,6 +366,7 @@
 
 ## Level 25
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko025.txt
+:: Solution: up up right down left down down right down right right right up up left up left right down down up up left up left left down right left down down right up right left left up up right right down right down left up up left left down right down right right up left down right right down down left up right up left down down down down right up up down down right right up left left up left up up right down right down up left left down right down down left up up down down right right right up left down left left up up right up right down left left down down right up down right right up left up up left up left down right right down down down left left up right
 
 ``` text
 #####    
@@ -359,6 +382,7 @@
 
 ## Level 26
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko026.txt
+:: Solution: up up right right right right down right right down down left left up left up right left left up left left down right right right left left left down down right up up right right down left right right down right right up left left left up left up up right down right down up left left down left left up right down right right left left left down down right up up right right down left right right down right right up left left left up up right down left down right up left left left left down down right up right up right right down down right right up up left left left right down down right up right up left left
 
 ``` text
   ####   
@@ -372,6 +396,7 @@
 
 ## Level 27
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko027.txt
+:: Solution: left left up up right up right up up right right up right up up left left left down down up up left left down down right down right up left left up up right right right right right down down left left right right up up left left left left left down down right down right right left down down right up down left left down left down down right right right up up down down right right up up left up left left right right down right down down left left up up right up left up left up left up left up up right right right right right down down left left down down down right down right down down left left up up down down left left left up up right right up up down down left left down down right right right right right up up left up left right down right down down left left left left left up up right right up down left left down down right right right up up right up left down down down left left up left up right down down right right right up right up left up left up up up right right up up left left left left left down down right right left left up up right right down up left left down down right down right left up left up up right right down down up up right right right down down left left down down up up right right up up left down right down left up up left left left left down down right down right left up left up up right down right down up left left down right
 
 ``` text
 ########
@@ -389,6 +414,7 @@
 
 ## Level 28
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko028.txt
+:: Solution: up up up right up up left down right down left down down left left up up up right right down right right down down left left down down right up down right right up left up up up left left up left left down down down right left up up up right right down right right down down down down left left up up left left up up up right right up right down up right down down up left left left left down down down right right up up down down left left up up up right right up right right down down down down left left down down right up left up up up up up right right down down down down left down down right right up left down left up
 
 ``` text
   ##### 
@@ -422,6 +448,7 @@
 
 ## Level 30
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko030.txt
+:: Solution: right down right down left up up left left down left down down up up right up right right down down down down right up down left down down right right up left down left up right up up left up up right down up left up left left down right left left down down right up right left down down down down left left up right down right up up up down down right right up down down right right up left left left left down left left up right right up up left down right down right left down left left up right
 
 ``` text
   #####  
@@ -437,6 +464,7 @@
 
 ## Level 31
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko031.txt
+:: Solution: left left down down left left left up up left up up right right up up right up down left down down left left down down right down down right right up right up right up up left left up down right right down down left down down left left left up up left up up right right left left down down right down down right right up right up up down down down right up left up up right right down left up left down right down down left left left left up up left up up right right down right left up up right down left left left down down right down down right right right right up up up up left down right down down down left left left left up up left up up right right down right right up right down left left left up left left down down right down down right right up left down left up down right right right right up left up up right right down left up left left left up up right down left down right right down right right up left up left right down down left down up right up up left down left left up up right down up left up up right down up left up up right down left down down right down up left up up right down down left down down down right right up left down left up up up up down right down left down down right right up left down left up up down down right right down right right up left down left up right up left left down right down right down down left up left
 
 ``` text
   ####   
@@ -455,6 +483,7 @@
 
 ## Level 32
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko032.txt
+:: Solution: up right up left left up left left down down up left left down down down right right right left left left up up up right right up right right down right down down down down up up up up left up left left down left left down down down right right right right left left left left up up up right right down down up up left left down down down right right down down right right up down down right down down left up left left up up up up up down down down right right up right down left left left up up left left up up up right right up right right down right down down down up up up left up left left down left left down down down right right down down right right right down up left left left down down right right up right up left down down left left up up up up left left up up up right right up right right down right down down down down up up up up left up left left down right left left left down down down right right up up down down left left up up up right right down down down down down down down right right down right up
 
 ``` text
   #####  
@@ -506,6 +535,7 @@
 
 ## Level 35
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko035.txt
+:: Solution: left down up right right down up left left down down left left down down right right right down right right up up up up left up left left down down down up up up right right down right down down down down left left up left right down right right down down left left up left up right down down right right up up up up up up left up left left down down down down up up up up right right down right down right right down down down left right up up up left left up left up left left down down down down right down down down right right up up right right up up up left left down left up right right right down down down left left up up left up right down down down down down left left up up up left up up up up right right down up left left down down down down right down right left up left up up up up right right down right down down down down left left down left up right right right up up up up left up left left down down left left down down down right right right left left left up up up right right down down right down left up up up up up right right down left up left down down up right right right down down left up right up left up left left down down down down right down down down right right up up up up down down down down left left up up right left up left up up up up right right down down down right down down left left down left up right right right up up left up up right down up left up left left down down left left down down down right right right left left left up up up right right down down right down left up up up left left down down right left up up right right down down up up up up right right down left up left down down left left down down right right up down right down down left up up down down right down right right up up right right up up up left right down down down left left left left down left up
 
 ``` text
   #####   
@@ -522,6 +552,7 @@
 
 ## Level 36
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko036.txt
+:: Solution: left left down left down down right up down down right right up right up up left down left left down down right right up down left left up up right right down down left left down down left left up right down right up up right right up up left left down left down right up up right right up up left left down up right right down down left up left left down right left down right down down down left left up right down right up up up left down up up up right right right down down down left left right right down down right right up left down left up up up right down left left left up left up up right right right down up right down up left left left left down down right up left up right down down down down down left left up right up down down right up up right right down down right right up left down left up right up left
 
 ``` text
   #####  
@@ -537,6 +568,7 @@
 
 ## Level 37
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko037.txt
+:: Solution: down left left left left left up up left up up up right right right down right up left left left left down down right left up up right right right down right down down left up right up up left left left left down down right right right down right up left left left down down down right right right right right up up left right down down left left left up up down down right right right up up left left up left right down right right down down left left left left left up up up left up up right right right right down up left left up up right down left down left left down down down right down down right right right right right up up up up up left up left left up left down
 
 ``` text
   ####   
@@ -553,6 +585,7 @@
 
 ## Level 38
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko038.txt
+:: Solution: right up up up right right right down up left left left down down down left left up up right left down down right right right right right down right right up up up left left up left left left down left left down down right right right right up up right up left down down down left left left left up up right right right left left left down down right right right right right down right right up up up left left down left down left down right down down left up up right up up right up up left down left left up right down right right right right down down down left left up left down right right right up up up left left left left left left left down down right right right left left left up up right right down up right right right right right down down down left left up up down down right right up up up left left left left
 
 ``` text
   ######  
@@ -568,6 +601,7 @@
 
 ## Level 39
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko039.txt
+:: Solution: down right right down down down down left down left up right right up up up up left left up left left down left down down down down right right up up right right left left down down left left up up up up right up right right down right right down down left left left down down down right right up left left up up right down left down right up up right right up up left left up left left down right down down right right right up up left left right right down down left left down down left up right up right right up up left left up left left down left down down down down right left up up up up right up right right down right right down down left left up
 
 ``` text
  #####  
@@ -583,6 +617,7 @@
 
 ## Level 40
 :: Source: https://www.ne.jp/asahi/ai/yoshio/sokoban/handmade/soko040.txt
+:: Solution: down left left down down left left up up right right right up right right down left down left up left left left down down right right up down left left up up right right down right right up up up left left down right left down up right down right right up left down left left left left down down right right up down left left up up right right
 
 ``` text
   ##### 

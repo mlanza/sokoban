@@ -6,3 +6,4 @@ packaging/neutralino/bin/
 .ntabout
 .env
 .env.*
+node_modules/
