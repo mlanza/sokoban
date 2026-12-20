@@ -12,6 +12,6 @@ export const soundSources = {
 // Default one-shot gain (0.4 = 40%).
 export const soundVolume = 0.4;
 
-// Per-sound overrides: the rumble plays unreduced, and the final cheer sits
-// above the rest.
-export const soundLevels = {rumble: 1, yeah: 0.64};
+// Per-sound overrides: the push sits below the default, the rumble plays
+// unreduced, and the final cheer sits above the rest.
+export const soundLevels = {push: 0.3, rumble: 1, yeah: 0.64};

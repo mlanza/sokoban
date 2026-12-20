@@ -18,8 +18,8 @@ A push move announces both `walk` and `push`, so both sounds play together; a
 plain walk announces only `walk`. `rumble` rides the solve bump; `triumph`
 follows it on levels with a next level, while `yeah` replaces it on the final
 level, landing with the leap. Playback
-runs at 40% gain by default; the rumble plays at 100% and the cheer
-at 64%. `candidates/` keeps the untrimmed MP3 originals of the auditioned pool,
+runs at 40% gain by default; the push plays at 30%, the rumble at 100%, and
+the cheer at 64%. `candidates/` keeps the untrimmed MP3 originals of the auditioned pool,
 named by Mixkit sfx id, in case a different one is wanted later.
 
 ## Processing
