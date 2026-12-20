@@ -7,6 +7,8 @@ Host-side helpers used by the root web entry point, [main.js](../../../main.js),
 - `client-selection.js` — URL configuration (`configFromSearch`), apiKey stripping/remembering, and explicit embedded-vs-daemon module selection via `connect(config)`; see [client-selection.js.md](./client-selection.js.md)
 - `open-level.js` — one-shot `sessionStorage` handoff for a `.sok` file chosen outside the web app (the Neutralino File menu)
 - `controls.js` — pure DOM keyboard-event → undo/redo shortcut mapping (`historyCommand`)
+- `sounds.js` — preloads short one-shots and plays them on board gameplay events (`createSounds`)
+- `sound-set.js` — the game's sound files and per-sound playback levels, shared by `main.js` and the `sound-check` task
 - `reset.js` — reset/level transition timing and effect sequencing; see [reset.js.md](./reset.js.md)
 - `level-walk.js` — the orthogonal post-fade walk the worker takes between boards on a level change (also used for manual `prev`/`next`); see [level-walk.js.md](./level-walk.js.md)
 

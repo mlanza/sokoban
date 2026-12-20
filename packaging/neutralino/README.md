@@ -15,7 +15,7 @@ From the repository root, build with PowerShell:
 
 Run `dist/Sokoban/Sokoban.exe`. Keep `resources.neu` and the `level-data/` folder beside the executable. Windows needs the Microsoft Edge WebView2 runtime.
 The build uses the pinned Neutralino tooling below and requires Node/npm. It stages a fresh copy under ignored `.work/` and copies the Windows x64 runtime plus resource archive to `dist/Sokoban/`.
-The shared root [`fonts/`](../../fonts/README.md) is bundled, so the title font works offline. Both packagers include the `libs/sokoban/main/` host helpers (inside the bundled `libs/` tree) and the current undo/redo legend.
+The shared root [`fonts/`](../../fonts/README.md) is bundled, so the title font works offline. Both packagers include the `libs/sokoban/main/` host helpers (inside the bundled `libs/` tree), the current undo/redo legend, and the game's `audio/*.wav` one-shots (the `audio/candidates/` audition pool is deliberately left out).
 
 ## Layout
 

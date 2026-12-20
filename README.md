@@ -125,6 +125,7 @@ All checked-in tests and validation runners live in [`tests/`](./tests/). Agent-
 | `check-level-data` | gate | Deterministic level-data guard rails from `level-data/conversion-rules.md` (`tests/check-level-data.js`) |
 | `check-tui-pty` | manual check | Real pseudo-terminal TUI canary; Unix + `python3`, kept out of the gate for timing reasons (`tests/check-tui-pty.py`) |
 | `watch-solve` | manual | Watch the Atomic CLI solve one level (`tests/watch-solve.js`) |
+| `sound-check` | manual | Play every game sound in succession at its in-game gain (`tests/sound-check.js`) |
 | `fix-joints` | support task | Repair bridgeable diagonal wall joints in `level-data/`; dry run by default, `--write` rewrites (`tasks/fix-joints.js`) |
 | `demo` | live | The four-boards demo of [demo.md](./demo.md) (`tests/demo.js`): one run whose read-only pre-flight (verify plans, tools, server) is followed immediately, in the same invocation, by speaking aloud and launching the daemon, sessions, and browser windows live |
 | `serve` | dev server | Static file server on port 8080 (`serve.js`) |

@@ -35,6 +35,8 @@ cp "$repo_root/main.css" "$stage_resources/"
 cp -R "$repo_root/images" "$stage_resources/"
 cp -R "$repo_root/libs" "$stage_resources/"
 cp -R "$repo_root/sok" "$stage_resources/"
+mkdir -p "$stage_resources/audio"
+cp "$repo_root"/audio/*.wav "$stage_resources/audio/"
 cp "$icon_png" "$stage_resources/icons/appIcon.png"
 
 cp "$repo_root/main.js" "$stage_resources/web-main.js"

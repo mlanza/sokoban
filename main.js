@@ -9,6 +9,8 @@ import { fromText } from "./libs/sokoban/load.js";
 import { historyCommand } from "./libs/sokoban/main/controls.js";
 import { levelTransition, resetTransition } from "./libs/sokoban/main/reset.js";
 import { levelWalkEffects } from "./libs/sokoban/main/level-walk.js";
+import { createSounds } from "./libs/sokoban/main/sounds.js";
+import { soundLevels, soundSources, soundVolume } from "./libs/sokoban/main/sound-set.js";
 
 const div = dom.tag('div');
 
@@ -17,6 +19,12 @@ const board = dom.sel1("#board", el);
 const lvl = dom.sel1("#lvl", el);
 const src = dom.sel1("#source", el);
 const moveCount = dom.sel1("#move-count", el);
+
+// The board announces gameplay events ("walk", "push", "rumble",
+// "yeah"); the shell turns them into short one-shots aligned with the
+// walk/crate/bump animations.
+const sounds = createSounds(soundSources, {volume: soundVolume, levels: soundLevels});
+sounds.register(board, Object.keys(soundSources));
 
 let $s;
 let requestedSkin = null;
@@ -73,6 +81,10 @@ window.addEventListener("resize", () => {
 board.addEventListener("transitionend", fitBoard);
 
 let solvedTimer = null;
+let rumbleTimer = null;
+let triumphTimer = null;
+let yeahTimer = null;
+let announcedSolved = false;
 let historyOperation = null;
 let walkingTimer = null;
 let transitioning = false;
@@ -164,6 +176,35 @@ function syncStatus(state) {
   }
 
   const isSolved = gameBoard != null && s.solved(gameBoard);
+  // The bump that announces a solve lives in main.css (.5s delay), so the
+  // rumble rides it. Levels with a next level get the triumph right after;
+  // the final level gets the spoken cheer instead, at the 3s leap.
+  if (isSolved !== announcedSolved) {
+    announcedSolved = isSolved;
+    clearTimeout(rumbleTimer);
+    clearTimeout(triumphTimer);
+    clearTimeout(yeahTimer);
+    rumbleTimer = null;
+    triumphTimer = null;
+    yeahTimer = null;
+    if (isSolved) {
+      rumbleTimer = setTimeout(function(){
+        rumbleTimer = null;
+        board.dispatchEvent(new Event("rumble"));
+      }, 500);
+      if (next == null) {
+        yeahTimer = setTimeout(function(){
+          yeahTimer = null;
+          board.dispatchEvent(new Event("yeah"));
+        }, 3000);
+      } else {
+        triumphTimer = setTimeout(function(){
+          triumphTimer = null;
+          board.dispatchEvent(new Event("triumph"));
+        }, 800);
+      }
+    }
+  }
   dom.toggleClass(document.body, "solved", isSolved);
   dom.toggleClass(document.body, "final-level", isSolved && next == null);
   // Effective skin: an explicit ?skin= in the URL overrides the level's
@@ -188,6 +229,7 @@ function animateWorker(current, previous) {
   const worker = dom.sel1("#worker", board);
   const rewinding = historyOperation === "undo";
   clearTimeout(walkingTimer);
+  board.dispatchEvent(new Event("walk"));
   dom.addClass(worker, "walk");
   dom.toggleClass(worker, "rewind", rewinding);
   const dx = current[0] - previous[0];
@@ -221,6 +263,7 @@ $.sub($s, function([curr, prior]){
     const { board: priorBoard, level: priorLevel } = prior;
     if (level === priorLevel && _.eq(gameBoard.fixtures, priorBoard.fixtures)) {
       if (gameBoard.crates !== priorBoard.crates) {
+        board.dispatchEvent(new Event("push"));
         $.eachIndexed(function(idx, crate){
           const [x, y] = crate;
           const old = priorBoard.crates[idx];

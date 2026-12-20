@@ -23,6 +23,8 @@ foreach ($file in @('main.css')) {
 foreach ($directory in @('images', 'libs', 'sok')) {
   Copy-Item (Join-Path $repoRoot $directory) $resources -Recurse
 }
+New-Item -ItemType Directory -Force (Join-Path $resources 'audio') | Out-Null
+Copy-Item (Join-Path $repoRoot 'audio/*.wav') (Join-Path $resources 'audio')
 Copy-Item (Join-Path $repoRoot 'images/appIcon.png') (Join-Path $resources 'icons/appIcon.png')
 Copy-Item (Join-Path $PSScriptRoot 'neutralino.config.json') (Join-Path $stage 'neutralino.config.json')
 
