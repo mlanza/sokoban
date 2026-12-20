@@ -51,8 +51,8 @@ tile 21 (its centre is transparent), crate ← `spr_box` frame.
 
 ## Gaps
 
-1. **Water**: no cave water art. `%` fixtures occur only in
-   `level-data/levels.sok`. A cave skin must fall back to the
+1. **Water**: no cave water art. `%` fixtures occur in
+   `level-data/*.sok`. A cave skin must fall back to the
    current skin's water/ground-water tiles (copy those two cells
    into the generated tileset) or leave water levels mis-skinned.
 2. **Worker animation**: cave has idle + 2-frame walk + push; the

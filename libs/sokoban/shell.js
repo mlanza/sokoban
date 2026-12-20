@@ -46,8 +46,8 @@ async function load(self) {
     throw new Error("No load adapter provided.");
   }
   emit(self, "load");
-  const { levels } = await adapter.load(deref(self));
-  applyCommand(self, { type: "load", details: { levels } });
+  const { levels, title } = await adapter.load(deref(self));
+  applyCommand(self, { type: "load", details: { levels, title } });
   emit(self, "loaded");
 }
 

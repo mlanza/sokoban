@@ -40,7 +40,7 @@ cp "$icon_png" "$stage_resources/icons/appIcon.png"
 cp "$repo_root/main.js" "$stage_resources/web-main.js"
 cp "$script_dir/main.js" "$stage_resources/main.js"
 mkdir -p "$stage_resources/level-data"
-cp "$repo_root/level-data/levels.sok" "$stage_resources/level-data/levels.sok"
+cp "$repo_root"/level-data/*.sok "$stage_resources/level-data/"
 mkdir -p "$stage_resources/js"
 npm install --prefix "$stage_dir" --no-save @neutralinojs/lib@6.11.0 >/dev/null
 cp "$stage_dir/node_modules/@neutralinojs/lib/dist/neutralino.js" "$stage_resources/js/neutralino.js"
@@ -54,6 +54,8 @@ rm -rf "$bundle_dir"
 mkdir -p "$bundle_dir/Contents/MacOS" "$bundle_dir/Contents/Resources"
 cp "$binary_src" "$bundle_dir/Contents/MacOS/$app_name"
 cp "$resource_src" "$bundle_dir/Contents/MacOS/resources.neu"
+mkdir -p "$bundle_dir/Contents/MacOS/level-data"
+cp "$repo_root"/level-data/*.sok "$bundle_dir/Contents/MacOS/level-data/"
 make_icns "$icon_png" "$bundle_dir/Contents/Resources/icon.icns"
 
 cat > "$bundle_dir/Contents/Info.plist" <<EOF

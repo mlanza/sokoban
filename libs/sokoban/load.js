@@ -21,8 +21,20 @@ async function readText(file) {
 const load = {
   async load(state) {
     const source = await readText(state.file);
-    return { levels: structureSok(parse(source)).levels };
+    const { title, levels } = structureSok(parse(source));
+    return { title, levels };
   },
 };
+
+// A load dependency over already-read text, for hosts that pick a file
+// themselves (the Neutralino File menu hands text through open-level.js).
+export function fromText(text) {
+  return {
+    async load() {
+      const { title, levels } = structureSok(parse(text));
+      return { title, levels };
+    },
+  };
+}
 
 export default load;

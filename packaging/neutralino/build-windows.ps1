@@ -16,7 +16,7 @@ Copy-Item (Join-Path $PSScriptRoot 'main.js') (Join-Path $resources 'main.js')
 Copy-Item (Join-Path $repoRoot 'fonts') $resources -Recurse
 Copy-Item (Join-Path $repoRoot 'main.js') (Join-Path $resources 'web-main.js')
 New-Item -ItemType Directory -Force (Join-Path $resources 'level-data') | Out-Null
-Copy-Item (Join-Path $repoRoot 'level-data/levels.sok') (Join-Path $resources 'level-data/levels.sok')
+Copy-Item (Join-Path $repoRoot 'level-data/*.sok') (Join-Path $resources 'level-data')
 foreach ($file in @('main.css')) {
   Copy-Item (Join-Path $repoRoot $file) $resources
 }
@@ -44,6 +44,9 @@ try {
   New-Item -ItemType Directory -Force $OutputDirectory | Out-Null
   Copy-Item $binary (Join-Path $OutputDirectory 'Sokoban.exe') -Force
   Copy-Item $archive (Join-Path $OutputDirectory 'resources.neu') -Force
+  $levelData = Join-Path $OutputDirectory 'level-data'
+  New-Item -ItemType Directory -Force $levelData | Out-Null
+  Copy-Item (Join-Path $repoRoot 'level-data/*.sok') $levelData -Force
 } finally {
   Pop-Location
 }

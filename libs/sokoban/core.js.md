@@ -16,8 +16,8 @@ Source loading belongs to the injected [load adapter](./load.js). Browser render
 ## World-state contract
 
 `init` creates the seed world from supplied configuration. It performs no I/O and produces no corresponding event.
-The current seed contains `file`, `level`, `from`, `to`, `prev`, `next`, `source`, `levels`, `board`, and `events`. The file is configuration data, not a request for the core to read it.
-A world distinguishes the loaded level collection (`levels`), the active puzzle (`board`), its selected level and navigation facts, and the recorded progression (`events`).
+The current seed contains `file`, `title`, `level`, `from`, `to`, `prev`, `next`, `source`, `levels`, `board`, and `events`. The file is configuration data, not a request for the core to read it.
+A world distinguishes the loaded level collection (`levels`) and its `title`, the active puzzle (`board`), its selected level and navigation facts, and the recorded progression (`events`).
 
 There is no separate `initial` board field. Recorded levels supply the starting board for load, selection, and reset.
 Snapshots, HTTP envelopes, concurrency tokens, and client identity are transport concerns outside the core. In particular, the daemon's removal of top-level `levels` from a snapshot is not a change to the core's world model or event record.
@@ -34,13 +34,13 @@ Snapshots, HTTP envelopes, concurrency tokens, and client identity are transport
 
 `actuate(journal, event)` is the one fold for every world event; board stepping (whether the worker can walk or push a crate, preserving the board when blocked) is private machinery inside the `moved` realization. It does not own notifications. `actuate` realizes the event into the current world, appends it to the world's record, fmaps the result in as the new Journal revision, and flushes on level changes:
 
-- `loaded` installs parsed levels and establishes the configured level's board
+- `loaded` installs parsed levels and their collection title, then establishes the configured level's board
 - `selected` changes the selected level and establishes its starting board
 - `moved` advances the active board
 - Historical `resetted` records restore the selected level's starting board from levels for compatibility; the core `reset` command instead rewinds the Journal to its oldest revision rather than producing this event
 - `compacted` removes the top-level source/level/navigation fields while preserving the event record
 
-`act` owns command intent: moves always carry `details.directions` as an array (often of one; there is no singular form), and `act` trial-composes them against the board reducer (any blocked step rejects a multi-step move whole; a single blocked step is an accepted no-op), decides navigation/compaction no-ops, and rejects unknown commands. `moved` events mirror that array shape. `act` over the Journal also owns reversibility: `undo`/`redo`/`reset` are ordinary commands there, guarded by the Journal predicates (unavailable history throws `RangeError`), and actuating a level change (`loaded`/`selected`) flushes the Journal onto the new world — the seal undo cannot cross. That policy lives in the core fold, not the shell. Effects arrive as facts inside the command — `load` carries adapter-supplied `levels` — so `act` is pure apart from throwing on rejection.
+`act` owns command intent: moves always carry `details.directions` as an array (often of one; there is no singular form), and `act` trial-composes them against the board reducer (any blocked step rejects a multi-step move whole; a single blocked step is an accepted no-op), decides navigation/compaction no-ops, and rejects unknown commands. `moved` events mirror that array shape. `act` over the Journal also owns reversibility: `undo`/`redo`/`reset` are ordinary commands there, guarded by the Journal predicates (unavailable history throws `RangeError`), and actuating a level change (`loaded`/`selected`) flushes the Journal onto the new world — the seal undo cannot cross. That policy lives in the core fold, not the shell. Effects arrive as facts inside the command — `load` carries adapter-supplied `levels` and `title` — so `act` is pure apart from throwing on rejection.
 Invalid domain inputs can be rejected by the pure functions without modifying their inputs. Error-to-HTTP or CLI-output translation belongs outside the core.
 
 ### Folding records

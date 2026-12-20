@@ -28,7 +28,7 @@ deno run --allow-read --allow-net ./sok/cli.js --help
 Transform level data into JSON.
 
 ```sh
-cat ./level-data/levels.sok | sok
+cat ./level-data/boxxle.sok | sok
 ```
 
 ## Browser controls
@@ -128,6 +128,9 @@ All checked-in tests and validation runners live in [`tests/`](./tests/). Agent-
 | `fix-joints` | support task | Repair bridgeable diagonal wall joints in `level-data/`; dry run by default, `--write` rewrites (`tasks/fix-joints.js`) |
 | `demo` | live | The four-boards demo of [demo.md](./demo.md) (`tests/demo.js`): one run whose read-only pre-flight (verify plans, tools, server) is followed immediately, in the same invocation, by speaking aloud and launching the daemon, sessions, and browser windows live |
 | `serve` | dev server | Static file server on port 8080 (`serve.js`) |
+| `daemon` | manual | Foreground daemon on `--host`/`--port` (`bin/sokoban-daemon.js`); same as the `bin/sokoban-daemon` wrapper |
+| `build-macos` | manual | Build the macOS app bundle at `dist/Sokoban.app` (`packaging/neutralino/build-macos-app.sh`) |
+| `build-windows` | manual | Build the Windows app at `dist/Sokoban/` (`packaging/neutralino/build-windows.ps1`) |
 
 ## License
 MIT

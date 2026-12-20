@@ -277,6 +277,7 @@ export function surrounding(levels, index) {
 export function init({ file = null, level = 0, from = null, to = null, prev = null, next = null } = {}) {
   return {
     file,
+    title: null,
     level,
     from,
     to,
@@ -428,7 +429,7 @@ export function actuate(journal, event) {
   let next;
   switch (event.type) {
     case "loaded":
-      next = selectWorld({ ...state, levels: event.details.levels }, state.level);
+      next = selectWorld({ ...state, levels: event.details.levels, title: event.details.title ?? state.title ?? null }, state.level);
       break;
     case "selected":
       next = selectWorld(state, event.details.level);
@@ -511,7 +512,7 @@ export function act(journal, command) {
       if (levels == null) {
         throw new Error("Load requires levels.");
       }
-      return actuate(journal, { type: "loaded", details: { levels } });
+      return actuate(journal, { type: "loaded", details: { levels, title: details?.title ?? null } });
     }
     case "move": {
       // Moves always carry directions, an array even for a single step.

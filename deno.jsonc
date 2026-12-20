@@ -6,6 +6,10 @@
     // Dev server: static file server for the browser app on port 8080.
     "serve": "deno run --allow-net --allow-read serve.js",
 
+    // Foreground daemon: same permissions as the bin/sokoban-daemon wrapper.
+    // Flags pass straight through: `deno task daemon --port 4317`.
+    "daemon": "deno run --allow-net --allow-read bin/sokoban-daemon.js",
+
     // Gate tasks (also run, in order, by `check` below).
     "test": "deno test --allow-read tests/",
     "check-cli-agent": "deno run --allow-read --allow-run tests/check-cli-agent.js",
@@ -20,6 +24,11 @@
     // Support tasks (tasks/): maintain repo data, not product or tests.
     // Dry run by default; pass --write to rewrite level files.
     "fix-joints": "deno run --allow-read --allow-write tasks/fix-joints.js",
+
+    // Desktop packaging (packaging/neutralino/README.md): the build is
+    // OS-specific because Neutralino bundles platform shells.
+    "build-macos": "bash packaging/neutralino/build-macos-app.sh",
+    "build-windows": "powershell -NoProfile -ExecutionPolicy Bypass -File packaging/neutralino/build-windows.ps1",
 
     // Live demo (demo.md): one task, two phases in a single run —
     // pre-flight (verify plans/tools; reuse/start the static server;

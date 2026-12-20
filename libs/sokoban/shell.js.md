@@ -6,7 +6,7 @@ One-session headless component owning an atom holding the core Journal (via `agg
 
 ## Commands and events
 
-`load` reads/structures levels through its adapter and actuates one `loaded` event that also installs the active board. `next`/`prev` record `selected` and establish the chosen level's starting board. Moves record `moved`; compaction records `compacted`. No-op moves/navigation/compaction add no revisions or events. Rejected operations leave state/history unchanged. Recorded events carry no generated ids — they are the record, identified by position; transport-level dedupe uses frame sequence numbers (see the daemon), not event identity.
+`load` reads/structures levels and their collection title through its adapter and actuates one `loaded` event that also installs the active board. `next`/`prev` record `selected` and establish the chosen level's starting board. Moves record `moved`; compaction records `compacted`. No-op moves/navigation/compaction add no revisions or events. Rejected operations leave state/history unchanged. Recorded events carry no generated ids — they are the record, identified by position; transport-level dedupe uses frame sequence numbers (see the daemon), not event identity.
 
 Recorded events reproduce their world transitions without file access. Worlds retain the loaded collections inside event payloads, even after top-level compaction. There is no separate `initial` board or boot step. Lifecycle notifications are distinct from recorded events.
 

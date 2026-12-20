@@ -163,12 +163,12 @@ Per collection, `transform.js` in the collection folder:
 - Exit 1 with a clear message on malformed input: unknown tile
   character/image, missing or multiple workers, crate/goal count
   mismatch, empty board, no boards found.
-- Output shape exactly like `levels.sok`: `# Sokoban` collection
+- Output shape exactly like a checked-in collection: `# <Collection Name>`
   title, `## Level N` in source order, one `:: Source:` line per
   level citing that level's source URL, fenced ` ``` text ` board.
   No solutions unless the source carries them.
 - When the same source covers the whole file, put one `:: Source:`
-  line up top, right after `# Sokoban`, instead of repeating it on
+  line up top, right after `# <Collection Name>`, instead of repeating it on
   every level. `structureSok` propagates the collection source to
   levels without their own; a level's own `:: Source:` (when levels
   cite different URLs) still wins and stays per-level.

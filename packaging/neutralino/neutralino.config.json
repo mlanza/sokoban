@@ -12,7 +12,8 @@
   "nativeAllowList": [
     "app.*",
     "window.*",
-    "os.*"
+    "os.*",
+    "filesystem.readFile"
   ],
   "modes": {
     "window": {

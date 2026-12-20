@@ -4,6 +4,8 @@ import dom from "./libs/atomic_/dom.js";
 import {reg} from "./libs/cmd.js";
 import * as s from "./libs/sokoban/core.js";
 import { connect, configFromSearch, rememberDaemonApiKey, stripApiKey } from "./libs/sokoban/main/client-selection.js";
+import { takeOpenLevel } from "./libs/sokoban/main/open-level.js";
+import { fromText } from "./libs/sokoban/load.js";
 import { historyCommand } from "./libs/sokoban/main/controls.js";
 import { levelTransition, resetTransition } from "./libs/sokoban/main/reset.js";
 import { levelWalkEffects } from "./libs/sokoban/main/level-walk.js";
@@ -28,7 +30,8 @@ try {
   requestedSkin = config.skin;
   if (config.skin === "cave") dom.addClass(document.body, "skin-cave");
   if (config.skin === "auto52") dom.addClass(document.body, "skin-auto52");
-  $s = await connect(config);
+  const opened = takeOpenLevel(globalThis.sessionStorage);
+  $s = await connect(config, opened == null ? {} : { load: fromText(opened.text) });
 } catch (error) {
   const notice = document.createElement("p");
   notice.setAttribute("role", "alert");
@@ -148,9 +151,10 @@ reg({$s, s});
 
 //wire up component
 function syncStatus(state) {
-  const { level, board: gameBoard, next } = state;
+  const { level, title, board: gameBoard, next } = state;
 
-  dom.text(dom.sel1("title"), `Level ${level + 1} | Sokoban`);
+  const collection = title ?? "Sokoban";
+  dom.text(dom.sel1("title"), collection === "Sokoban" ? "Sokoban" : `${collection} — Sokoban`);
   dom.text(dom.sel1("span", lvl), level + 1);
   dom.text(moveCount, state.moves ?? 0);
 
